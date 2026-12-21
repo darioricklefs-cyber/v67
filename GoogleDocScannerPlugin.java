@@ -4,7 +4,9 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
@@ -406,6 +408,64 @@ public class GoogleDocScannerPlugin extends Plugin {
             ret.put("files", outArr);
             call.resolve(ret);
         }).start();
+    }
+
+
+    private static final String NATIVE_AUTH_PREFS = "red_railtime_native_prefs";
+
+    @PluginMethod
+    public void savePersistentAuth(PluginCall call) {
+        try {
+            SharedPreferences prefs = getContext().getSharedPreferences(NATIVE_AUTH_PREFS, Context.MODE_PRIVATE);
+            SharedPreferences.Editor ed = prefs.edit();
+            if (call.getData() != null && call.getData().has("sessionJson")) {
+                String s = call.getString("sessionJson", "");
+                if (s != null && !s.isEmpty()) ed.putString("session_json", s);
+                else ed.remove("session_json");
+            }
+            if (call.getData() != null && call.getData().has("cloudSyncJson")) {
+                String c = call.getString("cloudSyncJson", "");
+                if (c != null && !c.isEmpty()) ed.putString("cloud_sync_json", c);
+                else ed.remove("cloud_sync_json");
+            }
+            ed.commit();
+            JSObject ret = new JSObject();
+            ret.put("ok", true);
+            call.resolve(ret);
+        } catch (Exception ex) {
+            call.reject("Fehler beim Speichern der Sitzung: " + ex.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void loadPersistentAuth(PluginCall call) {
+        try {
+            SharedPreferences prefs = getContext().getSharedPreferences(NATIVE_AUTH_PREFS, Context.MODE_PRIVATE);
+            JSObject ret = new JSObject();
+            ret.put("sessionJson", prefs.getString("session_json", ""));
+            ret.put("cloudSyncJson", prefs.getString("cloud_sync_json", ""));
+            call.resolve(ret);
+        } catch (Exception ex) {
+            JSObject ret = new JSObject();
+            ret.put("sessionJson", "");
+            ret.put("cloudSyncJson", "");
+            call.resolve(ret);
+        }
+    }
+
+    @PluginMethod
+    public void clearPersistentSession(PluginCall call) {
+        try {
+            SharedPreferences prefs = getContext().getSharedPreferences(NATIVE_AUTH_PREFS, Context.MODE_PRIVATE);
+            prefs.edit().remove("session_json").commit();
+            JSObject ret = new JSObject();
+            ret.put("ok", true);
+            call.resolve(ret);
+        } catch (Exception ex) {
+            JSObject ret = new JSObject();
+            ret.put("ok", false);
+            call.resolve(ret);
+        }
     }
 
     private byte[] readFileBytes(File f) throws Exception {

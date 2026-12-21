@@ -473,7 +473,7 @@
                         <span id="login-shared-receipt-hint" class="hidden px-3 py-1 rounded-full bg-amber-950/85 border border-amber-400/50 text-[10px] font-bold text-amber-200">📥 Geteilte Rechnung/Beleg wartet – bitte kurz anmelden</span>
                         <span id="login-sync-status-hint" class="text-[10px] text-slate-400"></span>
                     </div>
-                    <div class="text-[11px] text-slate-500">RED Ricklefs Eisenbahn-Dienstleistungen GmbH · Varel · <span class="font-mono text-sky-400/80">v1.66.0</span></div>
+                    <div class="text-[11px] text-slate-500">RED Ricklefs Eisenbahn-Dienstleistungen GmbH · Varel · <span class="font-mono text-sky-400/80">v1.67.0</span></div>
                 </div>
             </div>
         </div>
@@ -1122,7 +1122,7 @@
             <div class="glass-panel rounded-2xl p-4 space-y-3 border border-sky-400/25">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h2 id="settings-main-heading" class="text-base font-extrabold text-white flex flex-wrap items-center gap-2">⚙️ Verwaltung &amp; Einstellungen <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-950/90 border border-sky-400/35 text-sky-300">App v1.66.0</span></h2>
+                        <h2 id="settings-main-heading" class="text-base font-extrabold text-white flex flex-wrap items-center gap-2">⚙️ Verwaltung &amp; Einstellungen <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-950/90 border border-sky-400/35 text-sky-300">App v1.67.0</span></h2>
                         <p id="settings-main-subtitle" class="text-[11px] text-sky-200/75">Aufgeräumt nach Bereichen – alle Funktionen sind optional ein- und ausschaltbar (auch einzeln pro Mitarbeiter).</p>
                     </div>
                     <div id="settings-chef-acc-btns" data-chef-only="1" class="flex gap-1.5">
@@ -3317,8 +3317,8 @@
             window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        const APP_VERSION = '1.66.0';
-        const APP_VERSION_CODE = 16600;
+        const APP_VERSION = '1.67.0';
+        const APP_VERSION_CODE = 16700;
         const STORAGE_KEY = 'red_railtime_state_v1';
         const SESSION_KEY = 'red_railtime_session_v1';
         const DS100_CACHE_KEY = 'red_railtime_ds100_cache_v5';
@@ -17609,6 +17609,142 @@ ZWBS|Brest-Severny|Bf`;
             } catch (e) { return null; }
         }
 
+
+        /* ===================== DAUERHAFTER LOGIN- & SYNC-SPEICHER (ANDROID SHAREDPREFERENCES + INDEXEDDB) ===================== */
+        async function savePersistentAuthBackup(sessionObj, cloudSyncObj) {
+            try {
+                const db = await openQualiPdfIdb();
+                const existing = await new Promise(resolve => {
+                    try {
+                        const tx = db.transaction(QUALI_META_IDB_STORE, 'readonly');
+                        const req = tx.objectStore(QUALI_META_IDB_STORE).get('persistent_auth_v1');
+                        req.onsuccess = () => resolve((req.result && typeof req.result === 'object') ? req.result : {});
+                        req.onerror = () => resolve({});
+                    } catch (e) { resolve({}); }
+                });
+                const next = Object.assign({}, existing);
+                if (sessionObj !== undefined) {
+                    if (sessionObj && sessionObj.id) next.session = { id: String(sessionObj.id), savedAt: Date.now() };
+                    else delete next.session;
+                }
+                if (cloudSyncObj !== undefined) {
+                    if (cloudSyncObj && cloudSyncObj.url) {
+                        next.cloudSync = {
+                            url: String(cloudSyncObj.url || '').trim(),
+                            secret: String(cloudSyncObj.secret || '').trim(),
+                            enabled: cloudSyncObj.enabled !== false
+                        };
+                    } else {
+                        delete next.cloudSync;
+                    }
+                }
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(QUALI_META_IDB_STORE, 'readwrite');
+                    tx.objectStore(QUALI_META_IDB_STORE).put(next, 'persistent_auth_v1');
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (e) {}
+
+            try {
+                const plugin = getNativeGoogleDocScannerPlugin();
+                if (plugin && typeof plugin.savePersistentAuth === 'function') {
+                    const payload = {};
+                    if (sessionObj !== undefined) {
+                        payload.sessionJson = (sessionObj && sessionObj.id) ? JSON.stringify({ id: String(sessionObj.id), savedAt: Date.now() }) : '';
+                    }
+                    if (cloudSyncObj !== undefined) {
+                        payload.cloudSyncJson = (cloudSyncObj && cloudSyncObj.url)
+                            ? JSON.stringify({ url: String(cloudSyncObj.url || '').trim(), secret: String(cloudSyncObj.secret || '').trim(), enabled: cloudSyncObj.enabled !== false })
+                            : '';
+                    }
+                    if (Object.keys(payload).length) {
+                        await plugin.savePersistentAuth(payload);
+                    }
+                }
+            } catch (e) {}
+        }
+
+        async function clearPersistentSessionBackup() {
+            await savePersistentAuthBackup(null, undefined);
+            try {
+                const plugin = getNativeGoogleDocScannerPlugin();
+                if (plugin && typeof plugin.clearPersistentSession === 'function') {
+                    await plugin.clearPersistentSession();
+                }
+            } catch (e) {}
+        }
+
+        async function loadPersistentAuthBackup() {
+            let session = null;
+            let cloudSync = null;
+            // 1. Primär: Nativer Android SharedPreferences-Speicher (überlebt Poco/HyperOS WebView-Cache-Bereinigung)
+            try {
+                const plugin = getNativeGoogleDocScannerPlugin();
+                if (plugin && typeof plugin.loadPersistentAuth === 'function') {
+                    const res = await plugin.loadPersistentAuth();
+                    if (res && res.sessionJson) {
+                        try {
+                            const ps = JSON.parse(String(res.sessionJson));
+                            if (ps && ps.id) session = { id: String(ps.id) };
+                        } catch (e) {}
+                    }
+                    if (res && res.cloudSyncJson) {
+                        try {
+                            const pc = JSON.parse(String(res.cloudSyncJson));
+                            if (pc && pc.url) cloudSync = { url: String(pc.url).trim(), secret: String(pc.secret || '').trim(), enabled: pc.enabled !== false };
+                        } catch (e) {}
+                    }
+                }
+            } catch (e) {}
+
+            // 2. Fallback: IndexedDB (auch für Browser & Tablets)
+            if (!session || !cloudSync) {
+                try {
+                    const db = await openQualiPdfIdb();
+                    const rec = await new Promise(resolve => {
+                        try {
+                            const tx = db.transaction(QUALI_META_IDB_STORE, 'readonly');
+                            const req = tx.objectStore(QUALI_META_IDB_STORE).get('persistent_auth_v1');
+                            req.onsuccess = () => resolve((req.result && typeof req.result === 'object') ? req.result : null);
+                            req.onerror = () => resolve(null);
+                        } catch (e) { resolve(null); }
+                    });
+                    if (rec) {
+                        if (!session && rec.session && rec.session.id) session = { id: String(rec.session.id) };
+                        if (!cloudSync && rec.cloudSync && rec.cloudSync.url) cloudSync = rec.cloudSync;
+                    }
+                } catch (e) {}
+            }
+            return { session, cloudSync };
+        }
+
+        async function recoverPersistentSessionOnBoot() {
+            try {
+                const { session, cloudSync } = await loadPersistentAuthBackup();
+                if (!isCloudSyncConfigured() && cloudSync && cloudSync.url) {
+                    appState.cloudSync = { url: cloudSync.url, secret: cloudSync.secret || '', enabled: cloudSync.enabled !== false };
+                    try { saveState(true); } catch (e) {}
+                    updateCloudSyncUI();
+                }
+                if (currentUser) return;
+                if (session && session.id) {
+                    syncRuntimeEmployeesObject(appState);
+                    if (!EMPLOYEES[session.id] && isCloudSyncConfigured() && appState.cloudSync.enabled && navigator.onLine) {
+                        await syncWithCloud(true, false);
+                        syncRuntimeEmployeesObject(appState);
+                    }
+                    if (!currentUser && EMPLOYEES[session.id]) {
+                        currentUser = EMPLOYEES[session.id];
+                        try { localStorage.setItem(SESSION_KEY, JSON.stringify({ id: currentUser.id })); } catch (e) {}
+                        enterApp();
+                    }
+                } else if (isCloudSyncConfigured() && appState.cloudSync.enabled && navigator.onLine) {
+                    syncWithCloud(true, false);
+                }
+            } catch (e) {}
+        }
+
         function hasQualiPdf(q) {
             return Boolean(q && (q.pdf || q.hasPdf || qualiPdfMemCache[q.id]));
         }
@@ -18323,6 +18459,7 @@ ZWBS|Brest-Severny|Bf`;
                 enabled: Boolean(document.getElementById('cloudsync-enabled').checked)
             };
             saveState(true);
+            savePersistentAuthBackup(undefined, isCloudSyncConfigured() ? appState.cloudSync : null);
             updateCloudSyncUI();
             if (isCloudSyncConfigured() && appState.cloudSync.enabled) {
                 showToast('🔄 Verbinde Cloud-Sync...', 'info');
@@ -18485,6 +18622,7 @@ ZWBS|Brest-Severny|Bf`;
             if (btn) { btn.disabled = true; btn.textContent = '⏳ Verbinde...'; }
             appState.cloudSync = { url: cfg.url, secret: cfg.secret || '', enabled: true };
             saveState(true);
+            savePersistentAuthBackup(undefined, appState.cloudSync);
             try {
                 const ok = await syncWithCloud(true, false);
                 if (ok) {
@@ -19050,7 +19188,11 @@ ZWBS|Brest-Severny|Bf`;
             refreshAllEmployeeSelects();
             refreshAllCustomerSelects();
             if (!currentUser) return;
-            if (!EMPLOYEES[currentUser.id] && currentUser.id !== 'emp_dario') {
+            const explicitDisabled = Boolean(
+                (appState && appState.employees && appState.employees[currentUser.id] && appState.employees[currentUser.id].active === false)
+                || (appState && appState.deletedIds && appState.deletedIds.employees && appState.deletedIds.employees[currentUser.id])
+            );
+            if (!EMPLOYEES[currentUser.id] && currentUser.id !== 'emp_dario' && explicitDisabled) {
                 logout();
                 showToast('Dein Zugang wurde vom Chef deaktiviert.', 'error');
                 return;
@@ -19752,7 +19894,8 @@ ZWBS|Brest-Severny|Bf`;
                 return;
             }
             currentUser = EMPLOYEES[empId];
-            localStorage.setItem(SESSION_KEY, JSON.stringify({ id: currentUser.id }));
+            try { localStorage.setItem(SESSION_KEY, JSON.stringify({ id: currentUser.id })); } catch (e) {}
+            savePersistentAuthBackup({ id: currentUser.id }, isCloudSyncConfigured() ? appState.cloudSync : undefined);
             enterApp();
         }
         function enterApp() {
@@ -19809,7 +19952,8 @@ ZWBS|Brest-Severny|Bf`;
             try { saveState(true); } catch (e) {}
             if (typeof cleanupShiftActDnd === 'function') cleanupShiftActDnd();
             if (typeof closeLiveCamScanner === 'function') { try { closeLiveCamScanner(); } catch (e) {} }
-            currentUser = null; localStorage.removeItem(SESSION_KEY);
+            currentUser = null; try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+            clearPersistentSessionBackup();
             stopGpsWatch(); stopCloudSyncLoop();
             if (liveTimerInterval) { clearInterval(liveTimerInterval); liveTimerInterval = null; }
             chefPerspectiveScope = 'emp_dario';
@@ -39049,10 +39193,14 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
             updateDs100SyncStatus();
             try {
                 const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-                if (s && s.id && EMPLOYEES[s.id]) { currentUser = EMPLOYEES[s.id]; enterApp(); }
+                if (s && s.id && EMPLOYEES[s.id]) {
+                    currentUser = EMPLOYEES[s.id];
+                    enterApp();
+                    savePersistentAuthBackup({ id: currentUser.id }, isCloudSyncConfigured() ? appState.cloudSync : undefined);
+                }
             } catch (e) {}
-            if (!currentUser && isCloudSyncConfigured() && appState.cloudSync.enabled && navigator.onLine) {
-                syncWithCloud(true, false);
+            if (!currentUser) {
+                recoverPersistentSessionOnBoot();
             }
             rebuildStationIndexes();
             loadCachedStationsFromIdb().then(idbList => {
