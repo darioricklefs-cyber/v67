@@ -1,0 +1,17 @@
+{
+  "name": "red-railtime",
+  "version": "1.66.0",
+  "description": "RED RailTime v67 (Final Release) – Komplett abgerundete Version für Bediener & EVU: Einheitliche Gastfahrt, BahnCard-100-/Ticket-Logik, Ril-100-Streckenkunde, Steuerberater-Reisekosten (GF/MA), Lexware-API, Android-Teilen-Ziel & übersichtliche RBU inkl. Kosten pro Umlauf (v1.66.0 / versionCode 16600)",
+  "private": true,
+  "scripts": {
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.0",
+    "@capacitor/android": "^6.1.0",
+    "@capacitor-community/background-geolocation": "^1.2.21"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.0"
+  }
+}

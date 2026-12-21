@@ -1,0 +1,11 @@
+{
+  "appId": "de.ricklefs.railtime",
+  "appName": "RED RailTime",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
