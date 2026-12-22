@@ -525,7 +525,7 @@
                         <span id="login-shared-receipt-hint" class="hidden px-3 py-1 rounded-full bg-amber-950/85 border border-amber-400/50 text-[10px] font-bold text-amber-200">📥 Geteilte Rechnung/Beleg wartet – bitte kurz anmelden</span>
                         <span id="login-sync-status-hint" class="text-[10px] text-slate-400"></span>
                     </div>
-                    <div class="text-[11px] text-slate-500">RED Ricklefs Eisenbahn-Dienstleistungen GmbH · Varel · <span class="font-mono text-sky-400/80">v1.93.0</span></div>
+                    <div class="text-[11px] text-slate-500">RED Ricklefs Eisenbahn-Dienstleistungen GmbH · Varel · <span class="font-mono text-sky-400/80">v2.3.0</span></div>
                 </div>
             </div>
         </div>
@@ -537,7 +537,7 @@
             <div class="flex items-center gap-3"><div id="header-logo-slot" class="w-32 sm:w-44 md:w-48 shrink-0"></div></div>
             <div class="flex flex-wrap items-center gap-2">
                 <span id="header-user-badge" class="px-3 py-1.5 rounded-xl bg-sky-950/80 border border-sky-400/30 text-xs font-bold text-sky-100"></span>
-                <span id="header-gps-pill" title="Aktueller erfasster Standort (Ril 100)" class="hidden px-2.5 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-400/40 text-[11px] font-mono font-bold text-emerald-200 max-w-[190px] truncate">📍 Standort aktiv</span>
+                <button type="button" id="header-gps-pill" onclick="handleHeaderGpsPillClick()" title="Aktueller erfasster Standort (Ril 100) – tippen zum Aktualisieren / Freigeben" class="hidden px-2.5 py-1.5 rounded-xl bg-emerald-950/85 border border-emerald-400/50 hover:border-emerald-300 text-[11px] font-mono font-bold text-emerald-200 max-w-[220px] truncate transition">🛰️ GPS sucht…</button>
                 <button type="button" id="header-home-btn" onclick="openMyHomeProfileModal()" title="Eigenen Wohnort &amp; Heimatbahnhof für exakte VMA-Berechnung hinterlegen"
                         class="px-2.5 py-1.5 rounded-xl bg-emerald-950/75 border border-emerald-400/35 hover:border-emerald-300 text-xs font-bold text-emerald-100 transition">🏠 Wohnort</button>
                 <button type="button" id="header-sync-btn" onclick="manualCloudSyncNow()" title="Echtzeit-Synchronisierung zwischen Tablet & Handy"
@@ -568,23 +568,6 @@
 
         <!-- ===================== TAB 1: SCHICHTEN & LIVE ===================== -->
         <section id="tab-shifts" class="space-y-5">
-            <!-- CHEF TEAM-LIVE-BOARD (NUR CHEF – WER IST WO & WAS MACHT ER GERADE) -->
-            <details id="chef-team-live-board" open class="hidden rt-acc glass-panel rounded-2xl overflow-hidden border border-emerald-400/35">
-                <summary class="cursor-pointer px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 hover:bg-emerald-950/25 transition select-none">
-                    <div class="flex flex-wrap items-center gap-2 min-w-0">
-                        <span class="text-sm sm:text-base font-extrabold text-white">📡 Team-Live-Übersicht (Chef)</span>
-                        <span id="chef-team-live-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-800 border border-sky-400/30 text-sky-200">0 im Dienst</span>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <button type="button" onclick="event.preventDefault(); event.stopPropagation(); syncAllTeamLiveFromCloud(true)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-sky-400/30 text-[10px] font-bold text-sky-200">🔄 Aktualisieren</button>
-                        <span class="rt-chev text-xs font-bold text-emerald-300">▾</span>
-                    </div>
-                </summary>
-                <div class="px-4 sm:px-5 pb-4 pt-2 border-t border-emerald-400/15 space-y-2.5">
-                    <div id="chef-team-live-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
-                </div>
-            </details>
-
             <!-- LIVE-DIENSTUHR & GPS -->
             <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -596,6 +579,35 @@
                         <p class="text-[11px] text-sky-200/75">Speichert Start- & Ziel-Betriebsstelle nach Ril 100 bei jedem Aktivitätswechsel sowie alle durchfahrenen Streckenabschnitte.</p>
                     </div>
                     <div id="live-timer-display" class="font-mono text-2xl sm:text-3xl font-extrabold text-sky-300 tracking-wider">00:00:00</div>
+                </div>
+
+                <div id="live-controls-bar" class="hidden space-y-3 pb-3 border-b border-sky-400/20">
+                    <div id="live-planned-match-bar" class="hidden px-3 py-2.5 rounded-xl bg-emerald-950/55 border border-emerald-400/45 space-y-2 text-[11px]">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <div id="live-planned-match-title" class="text-emerald-100 font-extrabold truncate">🔗 Vorgeplante Schicht erkannt</div>
+                                <div id="live-planned-match-sub" class="text-[10px] text-emerald-200/85 truncate"></div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span id="live-planned-progress-badge" class="hidden px-2 py-0.5 rounded-full bg-emerald-900/90 border border-emerald-400/50 text-[10px] font-mono font-bold text-emerald-100"></span>
+                                <button type="button" onclick="unlinkPlannedFromActiveLiveShift()" title="Verknüpfung zur vorgeplanten Schicht lösen (falls dies eine ungeplante Zusatzschicht ist)" class="px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-500/40 text-slate-200 font-bold text-[10px] shrink-0">✕ Trennen</button>
+                            </div>
+                        </div>
+                        <div id="live-planned-progress-list" class="hidden flex flex-wrap gap-1.5 pt-1.5 border-t border-emerald-400/20"></div>
+                    </div>
+                    <div id="live-car-detect-bar" class="hidden px-3 py-2 rounded-xl bg-amber-950/55 border border-amber-400/45 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <div class="min-w-0">
+                            <div id="live-car-detect-text" class="text-amber-100 font-bold truncate">🚗 PKW-Fahrt erkannt (für VMA)</div>
+                            <div class="text-[10px] text-amber-200/85">Intern für Personalunterlagen &amp; VMA – Kundenabrechnung erfolgt immer als Zugfahrt (Gastfahrt).</div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="confirmLiveCarTrip(true)" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px]">✓ PKW (VMA)</button>
+                            <button type="button" onclick="stampRailGuestFromLiveCar()" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[10px]">🚄 Gastf. stempeln</button>
+                            <button type="button" onclick="confirmLiveCarTrip(false)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[10px]">✕ Kein PKW</button>
+                        </div>
+                    </div>
+                    <div id="live-activity-buttons" class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2"></div>
+                    <div id="live-activities-preview" class="flex flex-wrap gap-1.5 text-[11px]"></div>
                 </div>
 
                 <div class="p-3 rounded-xl bg-[#051024]/75 border border-sky-400/20 space-y-2">
@@ -665,22 +677,24 @@
                     </div>
                 </div>
 
-                <div id="live-controls-bar" class="hidden space-y-3 pt-2 border-t border-sky-400/15">
-                    <div id="live-car-detect-bar" class="hidden px-3 py-2 rounded-xl bg-amber-950/55 border border-amber-400/45 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                        <div class="min-w-0">
-                            <div id="live-car-detect-text" class="text-amber-100 font-bold truncate">🚗 PKW-Fahrt erkannt (für VMA)</div>
-                            <div class="text-[10px] text-amber-200/80">PKW-Strecke wird für die VMA übernommen.</div>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="confirmLiveCarTrip(true)" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px]">✓ PKW (VMA)</button>
-                            <button type="button" onclick="stampRailGuestFromLiveCar()" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[10px]">🚄 Gastf. stempeln</button>
-                            <button type="button" onclick="confirmLiveCarTrip(false)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[10px]">✕ Kein PKW</button>
-                        </div>
-                    </div>
-                    <div id="live-activity-buttons" class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2"></div>
-                    <div id="live-activities-preview" class="flex flex-wrap gap-1.5 text-[11px]"></div>
-                </div>
             </div>
+
+            <!-- CHEF TEAM-LIVE-BOARD (NUR CHEF – WER IST WO & WAS MACHT ER GERADE) -->
+            <details id="chef-team-live-board" open class="hidden rt-acc glass-panel rounded-2xl overflow-hidden border border-emerald-400/35">
+                <summary class="cursor-pointer px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 hover:bg-emerald-950/25 transition select-none">
+                    <div class="flex flex-wrap items-center gap-2 min-w-0">
+                        <span class="text-sm sm:text-base font-extrabold text-white">📡 Team-Live-Übersicht (Chef)</span>
+                        <span id="chef-team-live-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-800 border border-sky-400/30 text-sky-200">0 im Dienst</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="event.preventDefault(); event.stopPropagation(); syncAllTeamLiveFromCloud(true)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-sky-400/30 text-[10px] font-bold text-sky-200">🔄 Aktualisieren</button>
+                        <span class="rt-chev text-xs font-bold text-emerald-300">▾</span>
+                    </div>
+                </summary>
+                <div class="px-4 sm:px-5 pb-4 pt-2 border-t border-emerald-400/15 space-y-2.5">
+                    <div id="chef-team-live-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+                </div>
+            </details>
 
             <!-- UNIVERSAL DIENSTPLAN-IMPORT (KOMPAKT AUFKLAPPBAR) -->
             <details id="roster-import-details" class="rt-acc glass-panel rounded-2xl overflow-hidden border border-sky-400/25">
@@ -1229,7 +1243,7 @@
             <div class="glass-panel rounded-2xl p-4 space-y-3 border border-sky-400/25">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h2 id="settings-main-heading" class="text-base font-extrabold text-white flex flex-wrap items-center gap-2">⚙️ Verwaltung &amp; Einstellungen <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-950/90 border border-sky-400/35 text-sky-300">App v1.93.0</span></h2>
+                        <h2 id="settings-main-heading" class="text-base font-extrabold text-white flex flex-wrap items-center gap-2">⚙️ Verwaltung &amp; Einstellungen <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-950/90 border border-sky-400/35 text-sky-300">App v2.3.0</span></h2>
                         <p id="settings-main-subtitle" class="text-[11px] text-sky-200/75">Aufgeräumt nach Bereichen – alle Funktionen sind optional ein- und ausschaltbar (auch einzeln pro Mitarbeiter).</p>
                     </div>
                     <div id="settings-chef-acc-btns" data-chef-only="1" class="flex gap-1.5">
@@ -1322,6 +1336,13 @@
                             <span class="block text-[10px] text-sky-200/75 mt-0.5">Lernt häufig gewählte Aktivitäten &amp; Strecken pro Mitarbeiter und sortiert sie nach vorne.</span>
                         </span>
                     </label>
+                    <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#051024]/90 border border-indigo-400/35 cursor-pointer select-none hover:border-indigo-300/65 transition">
+                        <input id="settings-shift-ai-merge" type="checkbox" checked onchange="setGlobalFeatureToggle('shiftAiMerge', this.checked)" class="w-4 h-4 mt-0.5 accent-indigo-400 shrink-0">
+                        <span class="min-w-0">
+                            <span class="block font-extrabold text-indigo-200">🤖 KI-Schicht-Abgleich (Erfasste ↔ Vorgeplante Zeiten)</span>
+                            <span class="block text-[10px] text-sky-200/75 mt-0.5">Kombiniert Live-/GPS-Zeiten und vorgeplante Schichten intelligent (Standard: AN · von jedem Fahrer einzeln abschaltbar).</span>
+                        </span>
+                    </label>
                     <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#051024]/90 border border-indigo-400/30 cursor-pointer select-none hover:border-indigo-300/60 transition">
                         <input id="settings-rbu-include-activities" type="checkbox" checked onchange="setRbuActivitiesEnabled(this.checked)" class="w-4 h-4 mt-0.5 accent-indigo-400 shrink-0">
                         <span class="min-w-0">
@@ -1355,6 +1376,13 @@
                         <span class="min-w-0">
                             <span class="block font-extrabold text-teal-200">🚶🚗🚆 Live-Bewegungserkennung</span>
                             <span class="block text-[10px] text-sky-200/75 mt-0.5">Erkennt im Live-Dienst Fußweg, PKW (VMA) &amp; Bahn automatisch.</span>
+                        </span>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#051024]/90 border border-indigo-400/35 cursor-pointer select-none hover:border-indigo-300/65 transition">
+                        <input id="settings-shunting-detect" type="checkbox" checked onchange="setGlobalFeatureToggle('shuntingDetect', this.checked)" class="w-4 h-4 mt-0.5 accent-indigo-400 shrink-0">
+                        <span class="min-w-0">
+                            <span class="block font-extrabold text-indigo-200">🚂 Automatische Rangiererkennung (optional)</span>
+                            <span class="block text-[10px] text-sky-200/75 mt-0.5">Erkennt Knoten-/Rangierbahnhöfe (selbstlernend), erhöht dort automatisch die GPS-Taktung (8 s) und stempelt Hin-/Herfahren als Rangieren.</span>
                         </span>
                     </label>
                     <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#051024]/90 border border-emerald-400/30 cursor-pointer select-none hover:border-emerald-300/60 transition">
@@ -2670,7 +2698,7 @@
                                         <input id="shift-car-km" type="number" min="0" step="0.5" oninput="updateShiftVmaLivePreview(); updateShiftExtrasSummaryBadge()" placeholder="km (real)" title="Reale gefahrene PKW-Kilometer (für VMA)" class="pro-input col-span-1 sm:col-span-2 px-2.5 py-1.5 rounded-lg text-xs font-mono">
                                         <input id="shift-car-min" type="number" min="0" step="5" oninput="updateShiftVmaLivePreview(); updateShiftExtrasSummaryBadge()" placeholder="Min. (PKW)" title="Reale PKW-Fahrzeit in Minuten (für VMA)" class="pro-input col-span-1 sm:col-span-2 px-2.5 py-1.5 rounded-lg text-xs font-mono">
                                         <div class="col-span-2 sm:col-span-12 flex flex-wrap items-center justify-between gap-1.5 text-[10px] text-sky-200/85 bg-[#051024] border border-sky-400/20 rounded-lg px-2.5 py-1.5">
-                                            <span>🍽️ PKW-Strecke &amp; -Dauer zählen für die VMA.</span>
+                                            <span>🍽️ PKW nur intern (Personalunterlagen &amp; VMA) · Kundenabrechnung erfolgt immer als Zugfahrt.</span>
                                             <button type="button" onclick="addRailBillingGuestFromCarTrip()" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[10px] shrink-0">🚄 Gastfahrt ergänzen</button>
                                         </div>
                                         <div id="shift-car-note" class="hidden col-span-2 sm:col-span-12 text-[10px] text-sky-300/85"></div>
@@ -3100,8 +3128,16 @@
                         <span>🧠 Mitdenkende Aktivitäten- &amp; Streckenvorschläge</span>
                     </label>
                     <label class="flex items-center gap-2 text-xs text-sky-100/90 cursor-pointer">
+                        <input id="emp-edit-feat-shift-ai-merge" type="checkbox" checked class="accent-indigo-400">
+                        <span>🤖 KI-Abgleich: Erfasste &amp; vorgeplante Zeiten kombinieren</span>
+                    </label>
+                    <label class="flex items-center gap-2 text-xs text-sky-100/90 cursor-pointer">
                         <input id="emp-edit-feat-livemode" type="checkbox" checked class="accent-teal-400">
                         <span>🚶🚗🚆 Live-Bewegungserkennung (Zu Fuß · PKW · Bahn)</span>
+                    </label>
+                    <label class="flex items-center gap-2 text-xs text-sky-100/90 cursor-pointer">
+                        <input id="emp-edit-feat-shunting" type="checkbox" checked class="accent-indigo-400">
+                        <span>🚂 Automatische Rangiererkennung (inkl. Fein-GPS am Bahnhof)</span>
                     </label>
                     <label class="flex items-center gap-2 text-xs text-sky-100/90 cursor-pointer">
                         <input id="emp-edit-autocar" type="checkbox" checked class="accent-amber-400">
@@ -3182,9 +3218,17 @@
                         <input id="my-pref-smart-sugg" type="checkbox" checked class="accent-emerald-500 mt-0.5">
                         <span><strong>🧠 Mitdenkende Vorschläge</strong> <span id="my-pref-smart-lock" class="text-[10px] text-sky-300/75">(häufige Aktivitäten &amp; Strecken vorne)</span></span>
                     </label>
+                    <label id="my-pref-shift-ai-merge-wrap" class="flex items-start gap-2 text-xs text-sky-100 cursor-pointer select-none">
+                        <input id="my-pref-shift-ai-merge" type="checkbox" checked class="accent-indigo-400 mt-0.5">
+                        <span><strong>🤖 KI-Schicht-Abgleich (Ist ↔ Plan)</strong> <span id="my-pref-shift-ai-merge-lock" class="text-[10px] text-sky-300/75">(erfasste &amp; vorgeplante Zeiten schlau ergänzen)</span></span>
+                    </label>
                     <label id="my-pref-livemode-wrap" class="flex items-start gap-2 text-xs text-sky-100 cursor-pointer select-none">
                         <input id="my-pref-livemode" type="checkbox" checked class="accent-teal-400 mt-0.5">
                         <span><strong>🚶🚗🚆 Live-Erkennung (Zu Fuß / PKW / Bahn)</strong> <span id="my-pref-livemode-lock" class="text-[10px] text-sky-300/75">(im Live-Dienst per GPS)</span></span>
+                    </label>
+                    <label id="my-pref-shunting-wrap" class="flex items-start gap-2 text-xs text-sky-100 cursor-pointer select-none">
+                        <input id="my-pref-shunting" type="checkbox" checked class="accent-indigo-400 mt-0.5">
+                        <span><strong>🚂 Automatische Rangiererkennung</strong> <span id="my-pref-shunting-lock" class="text-[10px] text-sky-300/75">(Knotenbahnhöfe + Fein-GPS 8 s beim Rangieren)</span></span>
                     </label>
                     <label id="my-pref-car-wrap" class="flex items-start gap-2 text-xs text-sky-100 cursor-pointer select-none">
                         <input id="my-pref-autocar" type="checkbox" checked class="accent-amber-400 mt-0.5">
@@ -3483,8 +3527,8 @@
             window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        const APP_VERSION = '1.93.0';
-        const APP_VERSION_CODE = 19300;
+        const APP_VERSION = '2.3.0';
+        const APP_VERSION_CODE = 20300;
         const STORAGE_KEY = 'red_railtime_state_v1';
         const SESSION_KEY = 'red_railtime_session_v1';
         const DS100_CACHE_KEY = 'red_railtime_ds100_cache_v5';
@@ -17098,6 +17142,7 @@ ZWBS|Brest-Severny|Bf`;
             if (!lm.stationAliases || typeof lm.stationAliases !== 'object') lm.stationAliases = {};
             if (!lm.expenseVendors || typeof lm.expenseVendors !== 'object') lm.expenseVendors = {};
             if (!lm.hotelByStation || typeof lm.hotelByStation !== 'object') lm.hotelByStation = {};
+            if (!lm.shuntingHubs || typeof lm.shuntingHubs !== 'object') lm.shuntingHubs = {};
             return lm;
         }
 
@@ -17603,7 +17648,9 @@ ZWBS|Brest-Severny|Bf`;
         const DEFAULT_EMP_FEATURES = {
             guestTravelAi: true,
             smartSuggestions: true,
+            shiftAiMerge: true,
             liveModeDetect: true,
+            shuntingDetect: true,
             autoCarDetect: true,
             rosterImport: true,
             shiftPreCheck: true
@@ -17611,7 +17658,9 @@ ZWBS|Brest-Severny|Bf`;
         const DEFAULT_EMP_SELF_PREFS = {
             guestTravelAi: true,
             smartSuggestions: true,
+            shiftAiMerge: true,
             liveModeDetect: true,
+            shuntingDetect: true,
             autoCarDetect: true,
             showQuickKpis: true,
             showRosterImport: true
@@ -17623,7 +17672,9 @@ ZWBS|Brest-Severny|Bf`;
             return {
                 guestTravelAi: f.guestTravelAi !== false,
                 smartSuggestions: f.smartSuggestions !== false,
+                shiftAiMerge: f.shiftAiMerge !== false,
                 liveModeDetect: f.liveModeDetect !== false,
+                shuntingDetect: f.shuntingDetect !== false,
                 autoCarDetect: autoCar,
                 rosterImport: f.rosterImport !== false,
                 shiftPreCheck: f.shiftPreCheck !== false
@@ -17635,7 +17686,9 @@ ZWBS|Brest-Severny|Bf`;
             return {
                 guestTravelAi: p.guestTravelAi !== false,
                 smartSuggestions: p.smartSuggestions !== false,
+                shiftAiMerge: p.shiftAiMerge !== false,
                 liveModeDetect: p.liveModeDetect !== false,
+                shuntingDetect: p.shuntingDetect !== false,
                 autoCarDetect: p.autoCarDetect !== false,
                 showQuickKpis: p.showQuickKpis !== false,
                 showRosterImport: p.showRosterImport !== false,
@@ -17780,8 +17833,18 @@ ZWBS|Brest-Severny|Bf`;
             return true;
         }
 
+        function isGlobalShiftAiMergeEnabled() {
+            if (typeof appState.shiftAiMergeEnabled === 'boolean') return appState.shiftAiMergeEnabled;
+            return true;
+        }
+
         function isGlobalLiveModeDetectEnabled() {
             if (typeof appState.liveModeDetectEnabled === 'boolean') return appState.liveModeDetectEnabled;
+            return true;
+        }
+
+        function isGlobalShuntingDetectEnabled() {
+            if (typeof appState.shuntingDetectEnabled === 'boolean') return appState.shuntingDetectEnabled;
             return true;
         }
 
@@ -17795,8 +17858,14 @@ ZWBS|Brest-Severny|Bf`;
             if (featureKey === 'smartSuggestions') {
                 return Boolean(isGlobalSmartSuggestionsEnabled() && ef.smartSuggestions && sp.smartSuggestions);
             }
+            if (featureKey === 'shiftAiMerge') {
+                return Boolean(isGlobalShiftAiMergeEnabled() && ef.shiftAiMerge && sp.shiftAiMerge);
+            }
             if (featureKey === 'liveModeDetect') {
                 return Boolean(isGlobalLiveModeDetectEnabled() && ef.liveModeDetect && sp.liveModeDetect);
+            }
+            if (featureKey === 'shuntingDetect') {
+                return Boolean(isGlobalShuntingDetectEnabled() && ef.shuntingDetect && sp.shuntingDetect);
             }
             if (featureKey === 'autoCarDetect') {
                 return Boolean(ef.autoCarDetect && sp.autoCarDetect);
@@ -18121,7 +18190,9 @@ ZWBS|Brest-Severny|Bf`;
                     shiftCheckEnabled: p.shiftCheckEnabled !== false,
                     guestTravelAiEnabled: p.guestTravelAiEnabled !== false,
                     smartSuggestionsEnabled: p.smartSuggestionsEnabled !== false,
+                    shiftAiMergeEnabled: p.shiftAiMergeEnabled !== false,
                     liveModeDetectEnabled: p.liveModeDetectEnabled !== false,
+                    shuntingDetectEnabled: p.shuntingDetectEnabled !== false,
                     teamLiveBoardEnabled: p.teamLiveBoardEnabled !== false,
                     gpsIntervalSec: (Number(p.gpsIntervalSec) >= 10 && Number(p.gpsIntervalSec) <= 600) ? Number(p.gpsIntervalSec) : 120,
                     learningMemory: (p.learningMemory && typeof p.learningMemory === 'object') ? p.learningMemory : { customerDefaults: {}, stationAliases: {}, expenseVendors: {}, hotelByStation: {}, updatedAt: 0 },
@@ -18171,7 +18242,9 @@ ZWBS|Brest-Severny|Bf`;
                     shiftCheckEnabled: true,
                     guestTravelAiEnabled: true,
                     smartSuggestionsEnabled: true,
+                    shiftAiMergeEnabled: true,
                     liveModeDetectEnabled: true,
+                    shuntingDetectEnabled: true,
                     teamLiveBoardEnabled: true,
                 gpsIntervalSec: 120,
                     learningMemory: { customerDefaults: {}, stationAliases: {}, expenseVendors: {}, hotelByStation: {}, updatedAt: 0 },
@@ -18353,6 +18426,31 @@ ZWBS|Brest-Severny|Bf`;
         /* ===================== DAUERHAFTER LOGIN- & SYNC-SPEICHER (ANDROID SHAREDPREFERENCES + INDEXEDDB) ===================== */
         async function savePersistentAuthBackup(sessionObj, cloudSyncObj) {
             try {
+                const plug = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.GoogleDocScanner) || null;
+                if (plug) {
+                    if (sessionObj === null && typeof plug.clearNativeAuthSession === 'function') {
+                        plug.clearNativeAuthSession().catch(() => {});
+                    } else if (typeof plug.saveNativeAuthSession === 'function') {
+                        const payload = {};
+                        if (sessionObj && sessionObj.id) {
+                            const empRef = EMPLOYEES[sessionObj.id] || {};
+                            payload.id = String(sessionObj.id);
+                            payload.name = String(sessionObj.name || empRef.name || '');
+                            payload.email = String(sessionObj.email || empRef.email || '');
+                            payload.role = String(sessionObj.role || empRef.role || 'employee');
+                        }
+                        if (cloudSyncObj && cloudSyncObj.url) {
+                            payload.cloudUrl = String(cloudSyncObj.url || '').trim();
+                            payload.cloudSecret = String(cloudSyncObj.secret || '').trim();
+                            payload.cloudEnabled = cloudSyncObj.enabled !== false;
+                        }
+                        if (payload.id || payload.cloudUrl) {
+                            plug.saveNativeAuthSession(payload).catch(() => {});
+                        }
+                    }
+                }
+            } catch (e) {}
+            try {
                 const db = await openQualiPdfIdb();
                 const existing = await new Promise(resolve => {
                     try {
@@ -18478,7 +18576,21 @@ ZWBS|Brest-Severny|Bf`;
 
         async function recoverPersistentSessionOnBoot() {
             try {
-                const { session, cloudSync } = await loadPersistentAuthBackup();
+                let { session, cloudSync } = await loadPersistentAuthBackup();
+                if (!session || !session.id || !cloudSync || !cloudSync.url) {
+                    try {
+                        const plug = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.GoogleDocScanner) || null;
+                        if (plug && typeof plug.loadNativeAuthSession === 'function') {
+                            const nat = await plug.loadNativeAuthSession();
+                            if (nat && nat.id && (!session || !session.id)) {
+                                session = { id: nat.id, name: nat.name || '', email: nat.email || '', role: nat.role || 'employee' };
+                            }
+                            if (nat && nat.cloudUrl && (!cloudSync || !cloudSync.url)) {
+                                cloudSync = { url: nat.cloudUrl, secret: nat.cloudSecret || '', enabled: nat.cloudEnabled !== false };
+                            }
+                        }
+                    } catch (e) {}
+                }
                 if (!isCloudSyncConfigured() && cloudSync && cloudSync.url) {
                     appState.cloudSync = { url: cloudSync.url, secret: cloudSync.secret || '', enabled: cloudSync.enabled !== false };
                     try { saveState(true); } catch (e) {}
@@ -19481,7 +19593,9 @@ ZWBS|Brest-Severny|Bf`;
                 shiftCheckEnabled: appState.shiftCheckEnabled !== false,
                 guestTravelAiEnabled: appState.guestTravelAiEnabled !== false,
                 smartSuggestionsEnabled: appState.smartSuggestionsEnabled !== false,
+                shiftAiMergeEnabled: appState.shiftAiMergeEnabled !== false,
                 liveModeDetectEnabled: appState.liveModeDetectEnabled !== false,
+                shuntingDetectEnabled: appState.shuntingDetectEnabled !== false,
                 teamLiveBoardEnabled: appState.teamLiveBoardEnabled !== false,
                 gpsIntervalSec: getGpsIntervalSec(),
                 notifications: (appState.notifications || []).slice(0, 100),
@@ -19809,14 +19923,16 @@ ZWBS|Brest-Severny|Bf`;
 
             const lGfTs = Number(lSec.globalFeatures || 0);
             const rGfTs = Number(rSec.globalFeatures || 0);
-            if (typeof rem.guestTravelAiEnabled === 'boolean' || typeof rem.smartSuggestionsEnabled === 'boolean' || typeof rem.liveModeDetectEnabled === 'boolean' || typeof rem.teamLiveBoardEnabled === 'boolean') {
+            if (typeof rem.guestTravelAiEnabled === 'boolean' || typeof rem.smartSuggestionsEnabled === 'boolean' || typeof rem.shiftAiMergeEnabled === 'boolean' || typeof rem.liveModeDetectEnabled === 'boolean' || typeof rem.shuntingDetectEnabled === 'boolean' || typeof rem.teamLiveBoardEnabled === 'boolean') {
                 if (rGfTs > lGfTs) {
                     if (typeof rem.guestTravelAiEnabled === 'boolean') {
                         localSt.guestTravelAiEnabled = rem.guestTravelAiEnabled;
                         if (localSt.aiConfig) localSt.aiConfig.guestTravelAiEnabled = rem.guestTravelAiEnabled;
                     }
                     if (typeof rem.smartSuggestionsEnabled === 'boolean') localSt.smartSuggestionsEnabled = rem.smartSuggestionsEnabled;
+                    if (typeof rem.shiftAiMergeEnabled === 'boolean') localSt.shiftAiMergeEnabled = rem.shiftAiMergeEnabled;
                     if (typeof rem.liveModeDetectEnabled === 'boolean') localSt.liveModeDetectEnabled = rem.liveModeDetectEnabled;
+                    if (typeof rem.shuntingDetectEnabled === 'boolean') localSt.shuntingDetectEnabled = rem.shuntingDetectEnabled;
                     if (typeof rem.teamLiveBoardEnabled === 'boolean') localSt.teamLiveBoardEnabled = rem.teamLiveBoardEnabled;
                 if (Number(rem.gpsIntervalSec) >= 10 && Number(rem.gpsIntervalSec) <= 600) localSt.gpsIntervalSec = Number(rem.gpsIntervalSec);
                     localSt.sectionUpdatedAt.globalFeatures = rGfTs;
@@ -20369,11 +20485,22 @@ ZWBS|Brest-Severny|Bf`;
 
         function showToast(msg, type) {
             const box = document.getElementById('toast-container'); if (!box) return;
+            const txt = String(msg || '').trim();
+            if (!txt) return;
+            // Doppelte Meldungen ersetzen statt übereinanderstapeln
+            Array.from(box.children).forEach(ch => {
+                if (ch.dataset && ch.dataset.toastMsg === txt) ch.remove();
+            });
+            // Maximal 2 Meldungen gleichzeitig sichtbar halten
+            while (box.children.length >= 2) {
+                box.firstElementChild.remove();
+            }
             const c = type === 'error' ? 'bg-red-950/95 border-red-400/60 text-red-100' : (type === 'success' ? 'bg-emerald-900/95 border-emerald-400/60 text-emerald-100' : 'bg-sky-900/95 border-sky-400/60 text-sky-100');
             const el = document.createElement('div');
+            el.dataset.toastMsg = txt;
             el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-bold ${c}`;
-            el.textContent = msg; box.appendChild(el);
-            setTimeout(() => el.remove(), 3800);
+            el.textContent = txt; box.appendChild(el);
+            setTimeout(() => { if (el.parentNode) el.remove(); }, 3400);
         }
 
         /* ===================== DREHENDE SANDUHR (KI- & PDF-AKTIVITÄTSANZEIGE) ===================== */
@@ -20752,7 +20879,7 @@ ZWBS|Brest-Severny|Bf`;
             try { saveState(true); } catch (e) {}
             if (typeof cleanupShiftActDnd === 'function') cleanupShiftActDnd();
             if (typeof closeLiveCamScanner === 'function') { try { closeLiveCamScanner(); } catch (e) {} }
-            currentUser = null; try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+            currentUser = null; try { localStorage.removeItem(SESSION_KEY); } catch (e) {} try { savePersistentAuthBackup(null); } catch (e) {}
             clearPersistentSessionBackup();
             stopGpsWatch(); stopCloudSyncLoop();
             if (liveTimerInterval) { clearInterval(liveTimerInterval); liveTimerInterval = null; }
@@ -20840,8 +20967,12 @@ ZWBS|Brest-Severny|Bf`;
             if (aiGEl) aiGEl.checked = isGlobalGuestTravelAiEnabled();
             const sEl = document.getElementById('settings-smart-suggestions');
             if (sEl) sEl.checked = isGlobalSmartSuggestionsEnabled();
+            const samEl = document.getElementById('settings-shift-ai-merge');
+            if (samEl) samEl.checked = isGlobalShiftAiMergeEnabled();
             const lmEl = document.getElementById('settings-live-mode-detect');
             if (lmEl) lmEl.checked = isGlobalLiveModeDetectEnabled();
+            const shEl = document.getElementById('settings-shunting-detect');
+            if (shEl) shEl.checked = isGlobalShuntingDetectEnabled();
             const tlbEl = document.getElementById('settings-team-live-board');
             if (tlbEl) tlbEl.checked = isTeamLiveBoardEnabled();
             const gpsIntEl = document.getElementById('settings-gps-interval');
@@ -20892,10 +21023,20 @@ ZWBS|Brest-Severny|Bf`;
                 appState.smartSuggestionsEnabled = on;
                 appState.sectionUpdatedAt.globalFeatures = now;
                 showToast(`🧠 Mitdenkende Vorschläge: ${on ? 'AN' : 'AUS'}`, 'info');
+            } else if (key === 'shiftAiMerge') {
+                appState.shiftAiMergeEnabled = on;
+                appState.sectionUpdatedAt.globalFeatures = now;
+                showToast(`🤖 KI-Schicht-Abgleich (Ist ↔ Plan): ${on ? 'AN' : 'AUS'}`, 'info');
             } else if (key === 'liveModeDetect') {
                 appState.liveModeDetectEnabled = on;
                 appState.sectionUpdatedAt.globalFeatures = now;
                 showToast(`🚶🚗🚆 Live-Bewegungserkennung: ${on ? 'AN' : 'AUS'}`, 'info');
+                updateGpsBannerUI();
+            } else if (key === 'shuntingDetect') {
+                appState.shuntingDetectEnabled = on;
+                appState.sectionUpdatedAt.globalFeatures = now;
+                if (!on) setShuntingGpsBoostMode(false, '');
+                showToast(`🚂 Automatische Rangiererkennung: ${on ? 'AN' : 'AUS'}`, 'info');
                 updateGpsBannerUI();
             } else if (key === 'teamLiveBoard') {
                 appState.teamLiveBoardEnabled = on;
@@ -21075,6 +21216,7 @@ ZWBS|Brest-Severny|Bf`;
             const prev = document.getElementById('live-activities-preview');
             renderLiveActivityButtons();
             updateLiveCarDetectBarUI();
+            updateLivePlannedMatchBarUI();
             if (ls) {
                 ind.className = 'inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 live-pulse';
                 bStart.classList.add('hidden'); bStop.classList.remove('hidden'); ctrl.classList.remove('hidden');
@@ -21082,7 +21224,16 @@ ZWBS|Brest-Severny|Bf`;
                 const laEl = document.getElementById('live-adhoc');
                 const luEl = document.getElementById('live-umlauf');
                 const ltEl = document.getElementById('live-train');
-                if (lcEl && document.activeElement !== lcEl) lcEl.value = ls.customer || 'HHPI';
+                if (lcEl && ls.customer) {
+                    const hasOpt = Array.from(lcEl.options || []).some(o => o.value === ls.customer);
+                    if (!hasOpt) {
+                        const opt = document.createElement('option');
+                        opt.value = ls.customer;
+                        opt.textContent = ls.customer;
+                        lcEl.appendChild(opt);
+                    }
+                    if (document.activeElement !== lcEl) lcEl.value = ls.customer;
+                }
                 syncLiveAdHocField();
                 if (laEl && document.activeElement !== laEl) laEl.value = String(getEffectiveAdHocPct(ls));
                 if (luEl && document.activeElement !== luEl) luEl.value = ls.umlauf || '';
@@ -21100,9 +21251,851 @@ ZWBS|Brest-Severny|Bf`;
                 document.getElementById('live-timer-display').textContent = '00:00:00';
             }
         }
+        let rtLivePlanAiPosBusy = false;
+
+        function extractStationCodeQuick(locStr) {
+            const s = String(locStr || '').trim().toUpperCase();
+            if (!s) return '';
+            const m = s.match(/^([A-ZÄÖÜ]{2,6})\b/);
+            return m ? m[1] : s.slice(0, 5);
+        }
+
+        function computeLivePlannedProgressState(ls) {
+            const acts = (ls && Array.isArray(ls.plannedActivities)) ? ls.plannedActivities : [];
+            if (!acts.length) return { currentIdx: -1, source: 'none', reason: '' };
+
+            // 1) Manuelle Bestätigung durch den Fahrer hat Vorrang
+            if (ls.plannedProgress && ls.plannedProgress.source === 'manual' && typeof ls.plannedProgress.currentIdx === 'number') {
+                const idx = Math.max(0, Math.min(acts.length - 1, ls.plannedProgress.currentIdx));
+                return { currentIdx: idx, source: 'manual', reason: ls.plannedProgress.reason || 'Manuell gewählt' };
+            }
+
+            // 2) KI-Ergebnis nutzen, solange es aktuell ist (< 5 Min. alt) und kein neuerer Standort-Wechsel vorliegt
+            const curGpsCode = (appState && appState.gpsEnabled && lastGpsFix && lastGpsFix.code && lastGpsFix.code !== 'GPS')
+                ? String(lastGpsFix.code).trim().toUpperCase()
+                : '';
+            if (ls.plannedProgress && ls.plannedProgress.source === 'ai' && typeof ls.plannedProgress.currentIdx === 'number') {
+                const ageMs = Date.now() - (Number(ls.plannedProgress.ts) || 0);
+                const sameLoc = !curGpsCode || !ls.plannedProgress.gpsCode || ls.plannedProgress.gpsCode === curGpsCode;
+                if (ageMs < 300000 && sameLoc) {
+                    const idx = Math.max(0, Math.min(acts.length - 1, ls.plannedProgress.currentIdx));
+                    return { currentIdx: idx, source: 'ai', reason: ls.plannedProgress.reason || 'KI-Standortabgleich' };
+                }
+            }
+
+            // 3) Schneller, zuverlässiger Offline-Abgleich aus Uhrzeit + GPS-Betriebsstelle + aktuellem Stempel
+            const pm = ls.plannedMeta || {};
+            const baseStartHM = pm.start || ls.startHM || (acts[0] && acts[0].start) || nowTimeHM();
+            const baseStartMin = timeToMin(baseStartHM);
+            let nowRelMin = timeToMin(nowTimeHM()) - baseStartMin;
+            if (nowRelMin < -360) nowRelMin += 1440;
+            if (nowRelMin < 0) nowRelMin = 0;
+
+            const curLiveAct = (Array.isArray(ls.activities) && ls.activities.length) ? ls.activities[ls.activities.length - 1] : null;
+            const curLiveBucket = curLiveAct ? classifyActivitySemanticBucket(curLiveAct) : '';
+
+            let bestIdx = 0;
+            let bestScore = -1e9;
+            let bestSource = 'time';
+            let bestReason = '';
+
+            let cursorRel = 0;
+            acts.forEach((pa, idx) => {
+                if (!pa) return;
+                let sRel = cursorRel;
+                if (pa.start && /^\d{2}:\d{2}$/.test(pa.start)) {
+                    let d = timeToMin(pa.start) - baseStartMin;
+                    if (d < -180) d += 1440;
+                    if (d >= 0 && d <= 1440) sRel = d;
+                }
+                let dur = (pa.start && pa.end) ? getShiftActivityDurationMin(pa.start, pa.end) : 30;
+                if (dur <= 0) dur = 30;
+                const eRel = sRel + dur;
+                cursorRel = eRel;
+
+                let score = 0;
+                let src = 'time';
+                let rsn = '';
+
+                // Zeit-Fenster-Treffer
+                if (nowRelMin >= sRel && nowRelMin < eRel) {
+                    score += 80;
+                    rsn = 'Zeitplan';
+                } else if (nowRelMin >= eRel) {
+                    // Schon vorbei -> je weiter in der Vergangenheit, desto niedriger
+                    score -= Math.min(120, (nowRelMin - eRel) * 0.8 + 15);
+                } else {
+                    // Liegt in der Zukunft
+                    score -= Math.min(120, (sRel - nowRelMin) * 0.9 + 20);
+                }
+
+                // GPS-Betriebsstellen-Treffer (sehr starkes Signal!)
+                if (curGpsCode) {
+                    const pStartC = extractStationCodeQuick(pa.startLoc);
+                    const pEndC = extractStationCodeQuick(pa.endLoc);
+                    if (pStartC && pStartC === curGpsCode) {
+                        score += 65;
+                        src = 'gps';
+                        rsn = `GPS @ ${curGpsCode}`;
+                    } else if (pEndC && pEndC === curGpsCode) {
+                        // Am Zielort dieser Aktivität angekommen -> oft Übergang zur nächsten
+                        score += 35;
+                        src = 'gps';
+                        rsn = `Ziel @ ${curGpsCode}`;
+                    }
+                }
+
+                // Aktuell gestempelte Aktivität passt semantisch
+                const pBucket = classifyActivitySemanticBucket(pa);
+                if (curLiveBucket && curLiveBucket !== 'start' && pBucket === curLiveBucket) {
+                    score += 25;
+                }
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestIdx = idx;
+                    bestSource = src;
+                    bestReason = rsn;
+                }
+            });
+
+            return { currentIdx: bestIdx, source: bestSource, reason: bestReason };
+        }
+
+        function setLivePlannedProgressManual(stepIdx) {
+            const ls = getActiveLiveShift();
+            if (!ls || !Array.isArray(ls.plannedActivities) || !ls.plannedActivities.length) return;
+            const idx = Math.max(0, Math.min(ls.plannedActivities.length - 1, Number(stepIdx) || 0));
+            const pa = ls.plannedActivities[idx];
+            ls.plannedProgress = {
+                currentIdx: idx,
+                source: 'manual',
+                reason: 'Manuell gewählt',
+                gpsCode: (lastGpsFix && lastGpsFix.code) || '',
+                ts: Date.now()
+            };
+            setActiveLiveShift(ls);
+            updateLivePlannedMatchBarUI();
+            if (pa) {
+                showToast(`📍 Aktueller Schritt: ${pa.label || 'Schritt ' + (idx + 1)}`, 'info');
+            }
+        }
+
+        async function refineLiveShiftPositionWithAi(ls) {
+            if (!ls || !ls.sourceShiftId || !Array.isArray(ls.plannedActivities) || ls.plannedActivities.length < 2) return;
+            if (!isEffectiveFeatureEnabled('shiftAiMerge', ls.employeeId)) return;
+            if (rtLivePlanAiPosBusy || !navigator.onLine) return;
+            if (!isGeminiAiConfigured() && !isChefRole() && typeof fetchSharedAiFromCloudForScan === 'function') {
+                try { await fetchSharedAiFromCloudForScan(); } catch (e) {}
+            }
+            if (!isGeminiAiConfigured()) return;
+            const cfg = getEffectiveAiRuntimeConfig();
+            const apiKey = String((cfg && cfg.apiKey) || '').trim();
+            if (!apiKey) return;
+
+            rtLivePlanAiPosBusy = true;
+            try {
+                const curLoc = (appState && appState.gpsEnabled && lastGpsFix && lastGpsFix.code !== 'GPS')
+                    ? `${lastGpsFix.shortLabel} (Entfernung ${Number(lastGpsFix.distKm || 0).toFixed(1)} km, ${lastGpsFix.speedKmh != null ? lastGpsFix.speedKmh + ' km/h' : 'Geschw. unbek.'})`
+                    : 'Kein genauer GPS-Standort';
+                const stepsTxt = ls.plannedActivities.map((a, i) => `${i}: ${a.start || '?'}–${a.end || '?'} | ${a.label || a.type} | ${a.startLoc || '?'} -> ${a.endLoc || '?'}`).join('\n');
+                const prompt = [
+                    'Du bist ein Eisenbahn-Disponent. Bestimme anhand der aktuellen Uhrzeit und des GPS-Standorts, bei welchem Schritt (0-basierter Index) der Lokführer sich gerade in seiner vorgeplanten Schicht befindet.',
+                    `Aktuelle Uhrzeit: ${nowTimeHM()} | Kunde: ${ls.customer || '?'} | Aktueller GPS-Standort: ${curLoc}`,
+                    'Vorgeplante Schritte:',
+                    stepsTxt,
+                    'Antworte AUSSCHLIESSLICH als JSON: {"currentStepIndex":0,"reason":"max 6 Wörter"}'
+                ].join('\n');
+
+                const model = await resolveGeminiModel(apiKey, false);
+                const resp = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1, maxOutputTokens: 256, responseMimeType: 'application/json' } })
+                }, 10000);
+                if (!resp.ok) return;
+                const j = await resp.json();
+                const txt = (j && j.candidates && j.candidates[0] && j.candidates[0].content && Array.isArray(j.candidates[0].content.parts))
+                    ? j.candidates[0].content.parts.map(p => p.text || '').join('\n') : '';
+                const parsed = parseJsonLooseFromAi(txt);
+                const curLs = getActiveLiveShift();
+                if (!curLs || curLs.sourceShiftId !== ls.sourceShiftId) return;
+                if (curLs.plannedProgress && curLs.plannedProgress.source === 'manual') return;
+                if (parsed && typeof parsed.currentStepIndex === 'number' && parsed.currentStepIndex >= 0 && parsed.currentStepIndex < curLs.plannedActivities.length) {
+                    curLs.plannedProgress = {
+                        currentIdx: Math.round(parsed.currentStepIndex),
+                        source: 'ai',
+                        reason: String(parsed.reason || 'KI-Position').trim().slice(0, 48),
+                        gpsCode: (lastGpsFix && lastGpsFix.code && lastGpsFix.code !== 'GPS') ? String(lastGpsFix.code).toUpperCase() : '',
+                        ts: Date.now()
+                    };
+                    setActiveLiveShift(curLs);
+                    updateLivePlannedMatchBarUI();
+                }
+            } catch (e) {
+                // Geräuschlos auf lokalen GPS-/Zeit-Abgleich zurückfallen
+            } finally {
+                rtLivePlanAiPosBusy = false;
+            }
+        }
+
+        function updateLivePlannedMatchBarUI() {
+            const bar = document.getElementById('live-planned-match-bar');
+            const titleEl = document.getElementById('live-planned-match-title');
+            const subEl = document.getElementById('live-planned-match-sub');
+            const badgeEl = document.getElementById('live-planned-progress-badge');
+            const listEl = document.getElementById('live-planned-progress-list');
+            if (!bar || !titleEl || !subEl) return;
+            const ls = getActiveLiveShift();
+            if (!ls || !ls.sourceShiftId) {
+                bar.classList.add('hidden');
+                if (listEl) { listEl.innerHTML = ''; listEl.classList.add('hidden'); }
+                if (badgeEl) badgeEl.classList.add('hidden');
+                return;
+            }
+            const pm = ls.plannedMeta || {};
+            const headParts = [
+                ls.customer || '',
+                ls.umlauf ? `Umlauf ${ls.umlauf}` : '',
+                ls.train ? `Zug ${ls.train}` : ''
+            ].filter(Boolean);
+            titleEl.textContent = `🔗 Vorgeplante Schicht: ${headParts.join(' · ') || 'Dienstplan'}`;
+            const planSpan = (pm.start && pm.end) ? `Plan ${pm.start}–${pm.end}` : (pm.start ? `Plan ab ${pm.start}` : 'Vorgeplant');
+            const curFirstAct = (Array.isArray(ls.activities) && ls.activities.length) ? ls.activities[0] : null;
+            const startsWithGuest = Boolean(curFirstAct && curFirstAct.type === 'gastfahrt');
+            const startInfo = ls.paidFromPlanStart
+                ? (startsWithGuest
+                    ? `🚄 Gastfahrt ab Planbeginn ${ls.startHM} (Ist ${ls.actualStartHM || ''})`
+                    : `Bezahlt ab Planbeginn ${ls.startHM} (Ist ${ls.actualStartHM || ''})`)
+                : (startsWithGuest ? `🚄 Gastfahrt ab ${ls.startHM}` : `Start ${ls.startHM}`);
+            subEl.textContent = `${planSpan} · ${startInfo}`;
+
+            const pActs = Array.isArray(ls.plannedActivities) ? ls.plannedActivities : [];
+            if (listEl && pActs.length > 0) {
+                const prog = computeLivePlannedProgressState(ls);
+                const curIdx = prog.currentIdx;
+                if (badgeEl) {
+                    const srcIcon = prog.source === 'ai' ? '🤖' : (prog.source === 'gps' ? '📍' : (prog.source === 'manual' ? '👆' : '⏱️'));
+                    badgeEl.textContent = `${srcIcon} ${curIdx}/${pActs.length} erledigt`;
+                    badgeEl.title = prog.reason || 'Erkannter Fortschritt in der vorgeplanten Schicht';
+                    badgeEl.classList.remove('hidden');
+                }
+                listEl.innerHTML = pActs.map((pa, idx) => {
+                    const isDone = idx < curIdx;
+                    const isCur = idx === curIdx;
+                    const tm = (pa.start && pa.end) ? `${pa.start}–${pa.end}` : (pa.start || '');
+                    const locCode = extractStationCodeQuick(pa.startLoc || pa.endLoc || '');
+                    const shortLbl = String(pa.label || pa.activityKind || 'Dienst').trim();
+                    const chipCls = isDone
+                        ? 'bg-emerald-900/80 border-emerald-400/65 text-emerald-100'
+                        : (isCur
+                            ? 'bg-sky-700/90 border-sky-300 text-white shadow shadow-sky-950/60 ring-1 ring-sky-300/60'
+                            : 'bg-slate-900/75 border-slate-600/45 text-slate-300 hover:border-sky-400/50');
+                    const prefix = isDone ? '✓ ' : (isCur ? '▶ ' : '');
+                    return `<button type="button" onclick="setLivePlannedProgressManual(${idx})" title="${isDone ? 'Abgearbeitet' : (isCur ? 'Aktueller Schritt' : 'Tippen, um als aktuellen Schritt zu markieren')}" class="px-2 py-1 rounded-lg border text-[10px] font-bold transition ${chipCls}">${prefix}${tm ? `<span class="font-mono opacity-85">${escapeHtml(tm)}</span> ` : ''}${escapeHtml(shortLbl)}${locCode ? ` <span class="font-mono opacity-75">(${escapeHtml(locCode)})</span>` : ''}</button>`;
+                }).join('');
+                listEl.classList.remove('hidden');
+            } else {
+                if (listEl) { listEl.innerHTML = ''; listEl.classList.add('hidden'); }
+                if (badgeEl) badgeEl.classList.add('hidden');
+            }
+            bar.classList.remove('hidden');
+        }
+
+        function unlinkPlannedFromActiveLiveShift() {
+            const ls = getActiveLiveShift();
+            if (!ls || !ls.sourceShiftId) return;
+            if (ls.paidFromPlanStart && ls.actualStartHM) {
+                // Wenn Fahrer entkoppelt, auf echten Ist-Start zurücksetzen
+                ls.startHM = ls.actualStartHM;
+                ls.date = ls.actualStartDate || todayIso();
+                if (ls.actualStartIso) ls.startIso = ls.actualStartIso;
+                if (Array.isArray(ls.activities)) {
+                    ls.activities = ls.activities.filter(a => !(a && a.fromPlanStart));
+                    if (ls.activities.length && ls.activities[0] && ls.activities[0].isInitialAutoAct) {
+                        ls.activities[0].start = ls.actualStartHM;
+                    }
+                }
+            }
+            ls.sourceShiftId = '';
+            ls.plannedActivities = [];
+            ls.plannedMeta = null;
+            ls.paidFromPlanStart = false;
+            setActiveLiveShift(ls);
+            syncLiveShiftUI();
+            showToast('🔓 Verknüpfung zur vorgeplanten Schicht getrennt – läuft als freie Live-Schicht.', 'info');
+        }
+
+        function resolveEffectiveLiveStartWithPlan(plannedShift, actualNowDate) {
+            const nowDt = actualNowDate instanceof Date ? actualNowDate : new Date();
+            const actualDate = `${nowDt.getFullYear()}-${String(nowDt.getMonth() + 1).padStart(2, '0')}-${String(nowDt.getDate()).padStart(2, '0')}`;
+            const actualHM = `${String(nowDt.getHours()).padStart(2, '0')}:${String(nowDt.getMinutes()).padStart(2, '0')}`;
+            const actualIso = nowDt.toISOString();
+            const fallback = {
+                date: actualDate,
+                startHM: actualHM,
+                startIso: actualIso,
+                actualStartDate: actualDate,
+                actualStartHM: actualHM,
+                actualStartIso: actualIso,
+                paidFromPlanStart: false,
+                lateStartMin: 0
+            };
+            if (!plannedShift || !plannedShift.date || !plannedShift.start || !/^\d{2}:\d{2}$/.test(String(plannedShift.start))) {
+                return fallback;
+            }
+            const dParts = String(plannedShift.date).split('-').map(Number);
+            const pMin = timeToMin(plannedShift.start);
+            const planDt = new Date(dParts[0], (dParts[1] || 1) - 1, dParts[2] || 1, Math.floor(pMin / 60), pMin % 60, 0, 0);
+            if (isNaN(planDt.getTime())) return fallback;
+            const lateMin = Math.round((nowDt.getTime() - planDt.getTime()) / 60000);
+            // Wenn später begonnen wird als geplant (bis 10 Std. nach Planbeginn): Planbeginn ist bezahlter Schichtbeginn!
+            if (lateMin > 0 && lateMin <= 600) {
+                return {
+                    date: String(plannedShift.date),
+                    startHM: String(plannedShift.start),
+                    startIso: planDt.toISOString(),
+                    actualStartDate: actualDate,
+                    actualStartHM: actualHM,
+                    actualStartIso: actualIso,
+                    paidFromPlanStart: true,
+                    lateStartMin: lateMin
+                };
+            }
+            return fallback;
+        }
+
+        function isPlannedShiftPureGuest(plannedShift, plannedActs) {
+            const acts = toArraySafe(plannedActs);
+            if (acts.length > 0) {
+                return acts.every(a => a && (a.type === 'gastfahrt' || classifyActivitySemanticBucket(a) === 'gastfahrt'));
+            }
+            if (!plannedShift) return false;
+            const rawMin = Math.round(calcRawAbsenceHours(plannedShift) * 60);
+            const gMin = Number(plannedShift.guestMin) || 0;
+            if (rawMin > 0 && gMin > 0 && gMin >= rawMin - 5) return true;
+            const n = String(plannedShift.notes || '').trim();
+            if (/^\s*(?:gastfahrt|dhf|anreise|abreise)\b/i.test(n) && !/\b(?:zugfahrt|rangier|v1|a1|lokdienst|vorbereitung|abschluss)\b/i.test(n)) {
+                return true;
+            }
+            return false;
+        }
+
+        function buildInitialLiveActivitiesFromPlan(matchedPlanned, plannedActs, effTiming, startLoc) {
+            const planFromLoc = (matchedPlanned && (matchedPlanned.fromStation || matchedPlanned.from)) || '';
+            const acts = toArraySafe(plannedActs);
+            const makeFallbackDienst = (stHM) => ({
+                type: 'dienst',
+                label: startLoc ? `Dienstbeginn (${startLoc})` : 'Dienstbeginn',
+                start: stHM,
+                end: '',
+                startLoc,
+                endLoc: '',
+                isInitialAutoAct: true
+            });
+
+            if (!matchedPlanned) {
+                return [makeFallbackDienst(effTiming.startHM)];
+            }
+
+            const pureGuest = isPlannedShiftPureGuest(matchedPlanned, acts);
+            const isLate = Boolean(effTiming.paidFromPlanStart && effTiming.lateStartMin >= 2);
+            const firstPlanAct = acts.length ? acts[0] : null;
+            const firstBucket = firstPlanAct ? classifyActivitySemanticBucket(firstPlanAct) : '';
+
+            // Fall 1: Pünktlich oder früher gestartet -> direkt passenden Typ (z. B. Gastfahrt!) ab Startzeit
+            if (!isLate) {
+                if (firstPlanAct && (firstBucket === 'gastfahrt' || firstBucket === 'v1' || firstBucket === 'streckenkunde')) {
+                    return [{
+                        type: firstBucket === 'gastfahrt' ? 'gastfahrt' : (firstPlanAct.type || 'dienst'),
+                        activityKind: firstPlanAct.activityKind || (firstBucket === 'gastfahrt' ? 'Gastfahrt' : ''),
+                        detail: firstPlanAct.detail || '',
+                        label: firstPlanAct.label || (firstBucket === 'gastfahrt' ? 'Gastfahrt' : (startLoc ? `Dienstbeginn (${startLoc})` : 'Dienstbeginn')),
+                        start: effTiming.startHM,
+                        end: '',
+                        startLoc: startLoc || firstPlanAct.startLoc || planFromLoc || '',
+                        endLoc: '',
+                        connDetail: firstPlanAct.connDetail || '',
+                        connMode: firstPlanAct.connMode || '',
+                        isInitialAutoAct: true
+                    }];
+                }
+                if (pureGuest) {
+                    return [{
+                        type: 'gastfahrt',
+                        activityKind: 'Gastfahrt',
+                        detail: '',
+                        label: 'Gastfahrt',
+                        start: effTiming.startHM,
+                        end: '',
+                        startLoc: startLoc || planFromLoc || '',
+                        endLoc: '',
+                        connDetail: '',
+                        connMode: '',
+                        isInitialAutoAct: true
+                    }];
+                }
+                return [makeFallbackDienst(effTiming.startHM)];
+            }
+
+            // Fall 2: Später gestartet als Planbeginn -> Exakte Plan-Tätigkeitsart(en) für den Vorlauf bewahren!
+            // Wichtig: Eine geplante Gastfahrt ab 20:00 darf NIEMALS zu "dienst" werden!
+            const lateMin = effTiming.lateStartMin;
+            const planBaseMin = timeToMin(effTiming.startHM);
+
+            if (acts.length > 0) {
+                const result = [];
+                let cursorRel = 0;
+                let activeHandled = false;
+
+                for (let i = 0; i < acts.length; i++) {
+                    const pa = acts[i];
+                    if (!pa) continue;
+                    const pBucket = classifyActivitySemanticBucket(pa);
+                    const pType = (pBucket === 'gastfahrt') ? 'gastfahrt' : (pa.type || 'dienst');
+                    let pStartRel = cursorRel;
+                    if (pa.start && /^\d{2}:\d{2}$/.test(pa.start)) {
+                        let diff = timeToMin(pa.start) - planBaseMin;
+                        if (diff < -180) diff += 1440;
+                        if (diff >= 0 && diff <= 1440) pStartRel = diff;
+                    }
+                    let pDur = (pa.start && pa.end) ? getShiftActivityDurationMin(pa.start, pa.end) : 0;
+                    if (pDur <= 0) pDur = (pBucket === 'gastfahrt') ? 60 : 30;
+                    const pEndRel = pStartRel + pDur;
+                    cursorRel = pEndRel;
+
+                    if (pEndRel <= lateMin) {
+                        // Diese geplante Teil-Aktivität (z. B. Gastfahrt 20:00-21:00) lag komplett vor Ist-Start -> exakt mit ihrem Typ übernehmen!
+                        result.push({
+                            type: pType,
+                            activityKind: pa.activityKind || (pType === 'gastfahrt' ? 'Gastfahrt' : ''),
+                            detail: pa.detail || '',
+                            label: pa.label || (pType === 'gastfahrt' ? 'Gastfahrt' : 'Planbeginn (bezahlt)'),
+                            start: pa.start || minToTime(planBaseMin + pStartRel),
+                            end: pa.end || minToTime(planBaseMin + pEndRel),
+                            startLoc: pa.startLoc || planFromLoc || '',
+                            endLoc: pa.endLoc || '',
+                            connDetail: pa.connDetail || '',
+                            connMode: pa.connMode || '',
+                            fromPlanStart: true
+                        });
+                    } else {
+                        // Ist-Start liegt innerhalb dieser geplanten Aktivität!
+                        if (pType === 'gastfahrt' || pBucket === 'v1' || pBucket === 'streckenkunde') {
+                            // Nahtlos ab Planbeginn dieser Aktivität laufen lassen (z. B. Gastfahrt 20:00–jetzt) – keine falsche Dienstzeit!
+                            result.push({
+                                type: pType,
+                                activityKind: pa.activityKind || (pType === 'gastfahrt' ? 'Gastfahrt' : ''),
+                                detail: pa.detail || '',
+                                label: pa.label || (pType === 'gastfahrt' ? 'Gastfahrt' : 'Dienstbeginn'),
+                                start: pa.start || minToTime(planBaseMin + pStartRel),
+                                end: '',
+                                startLoc: pa.startLoc || startLoc || planFromLoc || '',
+                                endLoc: '',
+                                connDetail: pa.connDetail || '',
+                                connMode: pa.connMode || '',
+                                isInitialAutoAct: true
+                            });
+                        } else {
+                            // Geplanter Dienst: bezahlter Planbeginn-Vorlauf bis Ist-Start + aktive Dienstzeit ab Ist-Start
+                            const leadStartHM = pa.start || minToTime(planBaseMin + pStartRel);
+                            if (lateMin - pStartRel >= 2) {
+                                result.push({
+                                    type: pType,
+                                    activityKind: 'Planbeginn (bezahlt)',
+                                    detail: '',
+                                    label: 'Planbeginn (bezahlt)',
+                                    start: leadStartHM,
+                                    end: effTiming.actualStartHM,
+                                    startLoc: pa.startLoc || planFromLoc || startLoc,
+                                    endLoc: startLoc || pa.startLoc || planFromLoc,
+                                    fromPlanStart: true
+                                });
+                            }
+                            result.push(makeFallbackDienst(effTiming.actualStartHM));
+                        }
+                        activeHandled = true;
+                        break;
+                    }
+                }
+
+                if (!activeHandled) {
+                    // Alle geplanten Aktivitäten lagen vor Ist-Start
+                    if (pureGuest) {
+                        // Reine Gastfahrt-Schicht: einfach ab Planbeginn als Gastfahrt laufen lassen
+                        return [{
+                            type: 'gastfahrt',
+                            activityKind: 'Gastfahrt',
+                            detail: (firstPlanAct && firstPlanAct.detail) || '',
+                            label: (firstPlanAct && firstPlanAct.label) || 'Gastfahrt',
+                            start: effTiming.startHM,
+                            end: '',
+                            startLoc: (firstPlanAct && firstPlanAct.startLoc) || startLoc || planFromLoc || '',
+                            endLoc: '',
+                            connDetail: (firstPlanAct && firstPlanAct.connDetail) || '',
+                            connMode: (firstPlanAct && firstPlanAct.connMode) || '',
+                            isInitialAutoAct: true
+                        }];
+                    }
+                    const lastClosed = result.length ? result[result.length - 1] : null;
+                    if (lastClosed && lastClosed.end && lastClosed.end !== effTiming.actualStartHM) {
+                        result.push({
+                            type: 'dienst',
+                            activityKind: 'Planbeginn (bezahlt)',
+                            detail: '',
+                            label: 'Planbeginn (bezahlt)',
+                            start: lastClosed.end,
+                            end: effTiming.actualStartHM,
+                            startLoc: lastClosed.endLoc || startLoc,
+                            endLoc: startLoc || lastClosed.endLoc || '',
+                            fromPlanStart: true
+                        });
+                    }
+                    result.push(makeFallbackDienst(effTiming.actualStartHM));
+                }
+                return result;
+            }
+
+            // Keine Unter-Aktivitäten im Plan vorhanden -> anhand pureGuest / guestMin entscheiden
+            if (pureGuest) {
+                return [{
+                    type: 'gastfahrt',
+                    activityKind: 'Gastfahrt',
+                    detail: '',
+                    label: 'Gastfahrt',
+                    start: effTiming.startHM,
+                    end: '',
+                    startLoc: startLoc || planFromLoc || '',
+                    endLoc: '',
+                    connDetail: '',
+                    connMode: '',
+                    isInitialAutoAct: true
+                }];
+            }
+
+            const planGuestMin = Number(matchedPlanned.guestMin) || 0;
+            if (planGuestMin > 0) {
+                if (lateMin < planGuestMin) {
+                    // Ist-Start liegt noch innerhalb der geplanten Gastfahrt -> als Gastfahrt ab Planbeginn starten!
+                    return [{
+                        type: 'gastfahrt',
+                        activityKind: 'Gastfahrt',
+                        detail: '',
+                        label: 'Gastfahrt',
+                        start: effTiming.startHM,
+                        end: '',
+                        startLoc: startLoc || planFromLoc || '',
+                        endLoc: '',
+                        connDetail: '',
+                        connMode: '',
+                        isInitialAutoAct: true
+                    }];
+                }
+                const guestEndHM = minToTime(planBaseMin + planGuestMin);
+                const out = [{
+                    type: 'gastfahrt',
+                    activityKind: 'Gastfahrt',
+                    detail: '',
+                    label: 'Gastfahrt (Plan)',
+                    start: effTiming.startHM,
+                    end: guestEndHM,
+                    startLoc: planFromLoc || startLoc || '',
+                    endLoc: startLoc || '',
+                    fromPlanStart: true
+                }];
+                if (lateMin - planGuestMin >= 2) {
+                    out.push({
+                        type: 'dienst',
+                        activityKind: 'Planbeginn (bezahlt)',
+                        detail: '',
+                        label: 'Planbeginn (bezahlt)',
+                        start: guestEndHM,
+                        end: effTiming.actualStartHM,
+                        startLoc: startLoc || '',
+                        endLoc: startLoc || '',
+                        fromPlanStart: true
+                    });
+                }
+                out.push(makeFallbackDienst(effTiming.actualStartHM));
+                return out;
+            }
+
+            // Reguläre Dienst-Schicht ohne Gastfahrt-Anteil am Beginn
+            return [
+                {
+                    type: 'dienst',
+                    activityKind: 'Planbeginn (bezahlt)',
+                    detail: '',
+                    label: 'Planbeginn (bezahlt)',
+                    start: effTiming.startHM,
+                    end: effTiming.actualStartHM,
+                    startLoc: planFromLoc || startLoc,
+                    endLoc: startLoc || planFromLoc,
+                    fromPlanStart: true
+                },
+                makeFallbackDienst(effTiming.actualStartHM)
+            ];
+        }
+
+        /* ===================== SMART-VERKNÜPFUNG: VORGEPLANTE SCHICHT ↔ LIVE-ERFASSUNG ===================== */
+        function findMatchingPlannedShiftForLiveStart(empId, typedUmlauf, typedTrain) {
+            if (!empId || !appState || !Array.isArray(appState.shifts)) return null;
+            const now = new Date();
+            const today = todayIso();
+            const yest = addDaysToIso(today, -1);
+            const tom = addDaysToIso(today, 1);
+            const tUml = String(typedUmlauf || '').trim().toLowerCase();
+            const tTrn = String(typedTrain || '').trim().toLowerCase();
+
+            const candidates = appState.shifts.filter(s => {
+                if (!s || s.employeeId !== empId || s.status !== 'geplant') return false;
+                return s.date === today || s.date === yest || s.date === tom;
+            });
+            if (!candidates.length) return null;
+
+            const toStartDateObj = (s) => {
+                const dParts = String(s.date || today).split('-').map(Number);
+                const tMin = s.start ? timeToMin(s.start) : (now.getHours() * 60 + now.getMinutes());
+                return new Date(dParts[0], (dParts[1] || 1) - 1, dParts[2] || 1, Math.floor(tMin / 60), tMin % 60, 0, 0);
+            };
+
+            let best = null;
+            let bestScore = Infinity;
+            candidates.forEach(s => {
+                const sDt = toStartDateObj(s);
+                const diffMin = (now.getTime() - sDt.getTime()) / 60000; // positiv = später als geplant, negativ = früher als geplant
+                // Relevantes Fenster: bis 6 Std. vor geplantem Beginn oder bis 10 Std. nach geplantem Beginn
+                const inWindow = (diffMin >= -360 && diffMin <= 600);
+                const isTodayOnly = (s.date === today && candidates.filter(c => c.date === today).length === 1);
+                if (!inWindow && !isTodayOnly) return;
+
+                let score = Math.abs(diffMin);
+                if (s.date === today) score -= 45;
+                if (tUml && s.umlauf && String(s.umlauf).trim().toLowerCase() === tUml) score -= 500;
+                if (tTrn && s.train && String(s.train).trim().toLowerCase().includes(tTrn)) score -= 400;
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = s;
+                }
+            });
+            return best;
+        }
+
+        function classifyActivitySemanticBucket(act) {
+            if (!act) return 'dienst';
+            const t = String(act.type || 'dienst').toLowerCase();
+            const lbl = String(act.activityKind || act.label || '').toLowerCase();
+            if (t === 'gastfahrt' || /\bgastfahrt\b|\bdhf\b|\bgf\b/.test(lbl)) return 'gastfahrt';
+            if (t === 'streckenkunde' || /\bstreckenkunde/.test(lbl)) return 'streckenkunde';
+            if (t === 'unbezahlt' || /\bunterbrech/.test(lbl)) return 'unbezahlt';
+            if (t === 'pause' || /\bpause\b|\bwartezeit\b/.test(lbl)) return 'pause';
+            if (/\bv1\b|vorbereitung|aufrüst/.test(lbl)) return 'v1';
+            if (/\ba1\b|abschluss|abrüst/.test(lbl)) return 'a1';
+            if (/\brangier|wagenprüf|bremsprob|kopf machen|besand/.test(lbl)) return 'rangieren';
+            if (/\bzugfahrt\b|\bfahrt\b|\blz\b|\bdgs\b|\bgz\b/.test(lbl)) return 'zugfahrt';
+            if (/^dienstbeginn\b/.test(lbl)) return 'start';
+            return 'dienst';
+        }
+
+        function extractTrainTokensFromText(txt) {
+            const raw = String(txt || '');
+            if (!raw) return [];
+            const out = [];
+            const re = /\b(?:(?:DGS|DGZ|EZ|KT|GM|Gag|GC|LZ|Lz|CS|TEC|T|IC|ICE|RE|RB)\s*)?\d{4,6}\b/g;
+            let m;
+            while ((m = re.exec(raw)) !== null) {
+                const tok = m[0].replace(/\s+/g, ' ').trim();
+                if (tok && !/^(19|20)\d{2}$/.test(tok) && !out.includes(tok)) out.push(tok);
+            }
+            return out;
+        }
+
+        function mergeUniqueTrainStrings(list) {
+            const parts = [];
+            const seen = new Set();
+            (list || []).forEach(val => {
+                String(val || '').split(/[,;/|]+/).forEach(seg => {
+                    const clean = seg.trim();
+                    if (!clean) return;
+                    const key = clean.toLowerCase();
+                    if (!seen.has(key)) {
+                        seen.add(key);
+                        parts.push(clean);
+                    }
+                });
+            });
+            return parts.join(', ');
+        }
+
+        function pickNextPlannedTrainDetailForLiveStamp(ls, cleanKind) {
+            if (!ls || !Array.isArray(ls.plannedActivities) || !ls.plannedActivities.length) return '';
+            if (cleanKind !== 'Zugfahrt' && cleanKind !== 'Streckenkundefahrt') return '';
+            const plannedTrainActs = ls.plannedActivities.filter(pa => {
+                const b = classifyActivitySemanticBucket(pa);
+                return b === 'zugfahrt' || b === 'streckenkunde' || extractTrainTokensFromText(pa.detail || pa.label).length > 0;
+            });
+            if (!plannedTrainActs.length) return '';
+            const usedDetails = new Set(
+                (ls.activities || [])
+                    .map(a => String(a.detail || '').trim().toLowerCase())
+                    .filter(Boolean)
+            );
+            for (let i = 0; i < plannedTrainActs.length; i++) {
+                const pa = plannedTrainActs[i];
+                const parsed = (typeof parseShiftActivityKindAndDetail === 'function') ? parseShiftActivityKindAndDetail(pa) : null;
+                const det = String((parsed && parsed.detail) || pa.detail || extractTrainTokensFromText(pa.label).join(' ') || '').trim();
+                if (det && !usedDetails.has(det.toLowerCase())) return det;
+            }
+            return '';
+        }
+
+        function mergeLiveActivitiesWithPlanned(liveActs, plannedActs, plannedShift, actualStartHM, actualEndHM) {
+            const live = toArraySafe(liveActs).map(a => Object.assign({}, a));
+            const planned = toArraySafe(plannedActs).map(normalizeShiftActivityItem);
+            if (!planned.length) return live;
+
+            // Sonderfall: Fahrer hat nur Start & Stop gedrückt (1 generischer Dienstbeginn-Eintrag oder Planbeginn + Dienstbeginn),
+            // aber im Plan liegen bereits detaillierte Aktivitäten inkl. Zugnummern -> Plan-Ablauf auf bezahlten Start & echtes Ende abbilden!
+            const isSingleStartOnly = (live.length === 1 && (/^dienstbeginn\b/i.test(String(live[0].label || '')) || Boolean(live[0] && live[0].isInitialAutoAct)))
+                || (live.length === 2 && Boolean(live[0] && live[0].fromPlanStart) && (/^dienstbeginn\b/i.test(String(live[1].label || '')) || Boolean(live[1] && live[1].isInitialAutoAct)));
+            if (isSingleStartOnly && planned.length >= 1) {
+                const pStart = timeToMin(planned[0].start || actualStartHM);
+                const aStart = timeToMin(actualStartHM || live[0].start);
+                const shiftDelta = aStart - pStart;
+                const adjusted = planned.map((pa, idx) => {
+                    const copy = Object.assign({}, pa);
+                    if (copy.start) copy.start = minToTime(timeToMin(copy.start) + shiftDelta);
+                    if (copy.end) copy.end = minToTime(timeToMin(copy.end) + shiftDelta);
+                    if (idx === 0) {
+                        copy.start = actualStartHM || live[0].start || copy.start;
+                        if (live[0].startLoc && !copy.startLoc) copy.startLoc = live[0].startLoc;
+                    }
+                    if (idx === planned.length - 1) {
+                        copy.end = actualEndHM || live[0].end || copy.end;
+                        if (live[0].endLoc) copy.endLoc = live[0].endLoc;
+                    }
+                    return copy;
+                });
+                return adjusted;
+            }
+
+            // Standardfall: Jede live gestempelte Aktivität behält ihre echten Ist-Zeiten & GPS-Orte
+            // und übernimmt schlau Zugnummern, Bezeichnungen, fehlende Betriebsstellen & Verbindungen aus dem Plan.
+            const usedPlanIdx = new Set();
+            const merged = live.map((la, lIdx) => {
+                // Bezahlter Planbeginn-Vorlauf bleibt exakt erhalten (Planbeginn -> tatsächlicher Arbeitsbeginn)
+                if (la && la.fromPlanStart) return la;
+                const lBucket = classifyActivitySemanticBucket(la);
+                const lStartMin = la.start ? timeToMin(la.start) : 0;
+                const lIsGenericStart = (lIdx === 0 && lBucket === 'start');
+                const lParsed = (typeof parseShiftActivityKindAndDetail === 'function') ? parseShiftActivityKindAndDetail(la) : null;
+                const lHasDetail = Boolean((lParsed && lParsed.detail) || la.detail || extractTrainTokensFromText(la.label).length > 0);
+
+                let bestIdx = -1;
+                let bestScore = Infinity;
+
+                planned.forEach((pa, pIdx) => {
+                    if (usedPlanIdx.has(pIdx)) return;
+                    const pBucket = classifyActivitySemanticBucket(pa);
+                    const sameExact = (lBucket === pBucket);
+                    const startMatchesFirst = lIsGenericStart && pIdx === 0 && (pBucket === 'v1' || pBucket === 'dienst' || pBucket === 'zugfahrt' || pBucket === 'gastfahrt');
+                    const compatTrain = (lBucket === 'zugfahrt' && (pBucket === 'zugfahrt' || pBucket === 'dienst')) ||
+                                        (lBucket === 'dienst' && (pBucket === 'zugfahrt' || pBucket === 'v1' || pBucket === 'a1' || pBucket === 'dienst'));
+                    const compatPause = (lBucket === 'pause' && pBucket === 'pause') || (lBucket === 'unbezahlt' && pBucket === 'unbezahlt');
+                    const compatGuest = (lBucket === 'gastfahrt' && pBucket === 'gastfahrt');
+                    const compatSk = (lBucket === 'streckenkunde' && pBucket === 'streckenkunde');
+                    const compatRang = (lBucket === 'rangieren' && (pBucket === 'rangieren' || pBucket === 'v1' || pBucket === 'a1'));
+
+                    if (!(sameExact || startMatchesFirst || compatTrain || compatPause || compatGuest || compatSk || compatRang)) return;
+
+                    let timeDiff = 0;
+                    if (pa.start && la.start) {
+                        timeDiff = Math.abs(timeToMin(pa.start) - lStartMin);
+                        if (timeDiff > 720) timeDiff = 1440 - timeDiff;
+                    }
+                    let score = timeDiff + Math.abs(pIdx - lIdx) * 20;
+                    if (sameExact) score -= 90;
+                    else if (startMatchesFirst) score -= 75;
+                    if (la.startLoc && pa.startLoc && String(la.startLoc).slice(0, 4).toUpperCase() === String(pa.startLoc).slice(0, 4).toUpperCase()) {
+                        score -= 60;
+                    }
+                    if (score < bestScore) {
+                        bestScore = score;
+                        bestIdx = pIdx;
+                    }
+                });
+
+                if (bestIdx === -1) return la;
+                usedPlanIdx.add(bestIdx);
+                const pa = planned[bestIdx];
+                const out = Object.assign({}, la);
+                const pParsed = (typeof parseShiftActivityKindAndDetail === 'function') ? parseShiftActivityKindAndDetail(pa) : null;
+                const pKind = (pParsed && pParsed.activityKind && pParsed.activityKind !== '__custom__') ? pParsed.activityKind : (pa.activityKind || '');
+                const pDetail = String((pParsed && pParsed.detail) || pa.detail || '').trim();
+
+                // 1) Initialen "Dienstbeginn" mit dem echten Plan-Typ (z. B. V1 Vorbereitung oder Gastfahrt) veredeln
+                if (lIsGenericStart) {
+                    out.type = pa.type || out.type;
+                    out.label = pa.label || out.label;
+                    if (pKind) out.activityKind = pKind;
+                    if (pDetail) out.detail = pDetail;
+                } else if (!lHasDetail && pDetail) {
+                    // 2) Zugnummer / Zusatzdetail aus Plan übernehmen (z. B. "Zugfahrt" -> "Zugfahrt 51422")
+                    const kindForLabel = (lParsed && lParsed.activityKind && lParsed.activityKind !== '__custom__')
+                        ? lParsed.activityKind
+                        : (pKind || out.activityKind || out.label);
+                    out.detail = pDetail;
+                    out.activityKind = kindForLabel;
+                    out.label = (typeof composeShiftActivityLabel === 'function')
+                        ? composeShiftActivityLabel(kindForLabel, pDetail, out.type)
+                        : `${kindForLabel} ${pDetail}`.trim();
+                } else if (lBucket === 'dienst' && pKind && pKind !== 'Zugfahrt' && /^dienstbeginn|^arbeit/i.test(String(out.label || ''))) {
+                    out.label = pa.label || out.label;
+                    out.activityKind = pKind;
+                }
+
+                // 3) Fehlende Betriebsstellen (falls GPS keinen Fix hatte) aus Plan ergänzen
+                if (!out.startLoc && pa.startLoc) out.startLoc = pa.startLoc;
+                if (!out.endLoc && pa.endLoc) out.endLoc = pa.endLoc;
+
+                // 4) Gastfahrt-Verbindungsdetails aus Plan übernehmen
+                //    + Wenn real mit PKW angereist wurde, aber die geplante Zug-Gastfahrt länger dauert,
+                //      bleibt die geplante Zug-Gastfahrt für die Kundenabrechnung erhalten (PKW bleibt intern für VMA).
+                if (out.type === 'gastfahrt') {
+                    if (!out.connDetail && pa.connDetail) out.connDetail = pa.connDetail;
+                    if (!out.connMode && pa.connMode) out.connMode = pa.connMode;
+                    if (pa.start && pa.end && out.start && out.end) {
+                        const pDur = getShiftActivityDurationMin(pa.start, pa.end);
+                        const lDur = getShiftActivityDurationMin(out.start, out.end);
+                        if (pDur > lDur && pDur <= 480) {
+                            out.start = pa.start;
+                            out.end = pa.end;
+                        }
+                    }
+                }
+                return out;
+            });
+
+            return merged;
+        }
+
         function startLiveShift() {
             if (!currentUser || getActiveLiveShift()) return;
-            const startLoc = (appState.gpsEnabled && lastGpsFix && lastGpsFix.code !== 'GPS') ? lastGpsFix.shortLabel : '';
+            const liveCustEl = document.getElementById('live-customer');
+            const liveAdHocEl = document.getElementById('live-adhoc');
+            const liveUmlaufEl = document.getElementById('live-umlauf');
+            const liveTrainEl = document.getElementById('live-train');
+            const typedUmlauf = liveUmlaufEl ? liveUmlaufEl.value.trim() : '';
+            const typedTrain = liveTrainEl ? liveTrainEl.value.trim() : '';
+
+            // Immer automatisch prüfen, ob eine vorgeplante Schicht vorliegt (erkennt Auftraggeber, Umlauf, Zug & Planbeginn)
+            const matchedPlanned = findMatchingPlannedShiftForLiveStart(currentUser.id, typedUmlauf, typedTrain);
+            const nowDt = new Date();
+            const effTiming = resolveEffectiveLiveStartWithPlan(matchedPlanned, nowDt);
+
+            const gpsLoc = (appState.gpsEnabled && lastGpsFix && lastGpsFix.code !== 'GPS') ? lastGpsFix.shortLabel : '';
+            const planFromLoc = (matchedPlanned && (matchedPlanned.fromStation || matchedPlanned.from)) || '';
+            const startLoc = gpsLoc || planFromLoc || '';
             lastTrackedStationLabel = startLoc;
             gpsPrevAccurateFix = (appState.gpsEnabled && lastGpsFix && lastGpsFix.accuracy <= 180)
                 ? { lat: lastGpsFix.lat, lng: lastGpsFix.lng, accuracy: lastGpsFix.accuracy, ts: lastGpsFix.ts || Date.now() }
@@ -21110,21 +22103,62 @@ ZWBS|Brest-Severny|Bf`;
             gpsCandidateStation = '';
             gpsCandidateHits = 0;
             gpsTrailStations = startLoc ? [startLoc] : [];
+
+            const effCustomer = (matchedPlanned && matchedPlanned.customer) || (liveCustEl ? liveCustEl.value : 'HHPI');
+            const effAdHoc = matchedPlanned
+                ? (isAdHocAllowedForCustomer(effCustomer) ? (Number(matchedPlanned.adHoc) || 0) : 0)
+                : (isAdHocAllowedForCustomer(effCustomer) ? (Number(liveAdHocEl ? liveAdHocEl.value : 0) || 0) : 0);
+            const effUmlauf = typedUmlauf || (matchedPlanned && matchedPlanned.umlauf) || '';
+            const effTrain = typedTrain || (matchedPlanned && matchedPlanned.train) || '';
+            const plannedActs = matchedPlanned ? toArraySafe(matchedPlanned.activities).map(normalizeShiftActivityItem) : [];
+
+            const initActivities = buildInitialLiveActivitiesFromPlan(matchedPlanned, plannedActs, effTiming, startLoc);
+
             const ls = {
-                employeeId: currentUser.id, date: todayIso(), startIso: new Date().toISOString(), startHM: nowTimeHM(),
-                customer: document.getElementById('live-customer').value,
-                adHoc: isAdHocAllowedForCustomer(document.getElementById('live-customer').value) ? (Number(document.getElementById('live-adhoc').value) || 0) : 0,
-                umlauf: document.getElementById('live-umlauf').value.trim(),
-                train: document.getElementById('live-train').value.trim(),
-                activities: [{ type: 'dienst', label: startLoc ? `Dienstbeginn (${startLoc})` : 'Dienstbeginn', start: nowTimeHM(), end: '', startLoc, endLoc: '' }],
-                passedStations: startLoc ? [{ time: nowTimeHM(), code: (lastGpsFix && lastGpsFix.code) || '', name: (lastGpsFix && lastGpsFix.name) || startLoc, label: startLoc, distKm: (lastGpsFix && lastGpsFix.distKm != null) ? Number(lastGpsFix.distKm.toFixed(2)) : 0, interpolated: false }] : []
+                sourceShiftId: matchedPlanned ? matchedPlanned.id : '',
+                employeeId: currentUser.id,
+                date: effTiming.date,
+                startIso: effTiming.startIso,
+                startHM: effTiming.startHM,
+                actualStartDate: effTiming.actualStartDate,
+                actualStartHM: effTiming.actualStartHM,
+                actualStartIso: effTiming.actualStartIso,
+                paidFromPlanStart: effTiming.paidFromPlanStart,
+                customer: effCustomer,
+                adHoc: effAdHoc,
+                umlauf: effUmlauf,
+                train: effTrain,
+                activities: initActivities,
+                plannedActivities: plannedActs,
+                plannedMeta: matchedPlanned ? {
+                    date: matchedPlanned.date || '',
+                    start: matchedPlanned.start || '',
+                    end: matchedPlanned.end || '',
+                    fromStation: planFromLoc,
+                    toStation: matchedPlanned.toStation || matchedPlanned.to || '',
+                    hotelStay: matchedPlanned.hotelStay || 'auto',
+                    vmaType: matchedPlanned.vmaType || 'auto',
+                    notes: matchedPlanned.notes || ''
+                } : null,
+                passedStations: startLoc ? [{ time: effTiming.actualStartHM, code: (lastGpsFix && lastGpsFix.code) || '', name: (lastGpsFix && lastGpsFix.name) || startLoc, label: startLoc, distKm: (lastGpsFix && lastGpsFix.distKm != null) ? Number(lastGpsFix.distKm.toFixed(2)) : 0, interpolated: false }] : []
             };
             setActiveLiveShift(ls);
             if (appState.gpsEnabled) {
                 startGpsWatch();
-                if (!startLoc) refreshGpsOnce(false);
+                if (!gpsLoc) refreshGpsOnce(false);
             }
-            syncLiveShiftUI(); showToast('▶ Live-Dienst gestartet!', 'success');
+            syncLiveShiftUI();
+            if (matchedPlanned) {
+                refineLiveShiftPositionWithAi(ls);
+                const tag = [effCustomer, effUmlauf ? `Umlauf ${effUmlauf}` : '', effTrain ? `Zug ${effTrain}` : ''].filter(Boolean).join(' · ');
+                const startsAsGuest = Boolean(initActivities.length && initActivities[0] && initActivities[0].type === 'gastfahrt');
+                const planHint = effTiming.paidFromPlanStart
+                    ? (startsAsGuest ? ` – 🚄 Gastfahrt ab Planbeginn ${effTiming.startHM}` : ` – bezahlt ab Planbeginn ${effTiming.startHM}`)
+                    : (startsAsGuest ? ` – 🚄 Gastfahrt ab ${effTiming.startHM}` : (matchedPlanned.start ? ` (Plan ${matchedPlanned.start}–${matchedPlanned.end || '?'})` : ''));
+                showToast(`🔗 Vorgeplante Schicht erkannt: ${tag}${planHint}`, 'success');
+            } else {
+                showToast('▶ Live-Dienst gestartet!', 'success');
+            }
         }
         const ACTIVITY_COLOR_CLASSES = {
             sky:     'bg-sky-600/35 border-sky-400/50 text-sky-100 hover:bg-sky-600/55',
@@ -21424,7 +22458,8 @@ ZWBS|Brest-Severny|Bf`;
                 if (prevDur >= 5) recordActivityUsageSample(ls.employeeId, prevKind, '', ls.customer, prevDur);
             }
             const cleanKind = canonicalKindKeyForLearning(baseLabel) || baseLabel;
-            const trainVal = (cleanKind === 'Zugfahrt' && ls.train) ? String(ls.train).trim() : '';
+            const plannedDetail = pickNextPlannedTrainDetailForLiveStamp(ls, cleanKind);
+            const trainVal = plannedDetail || ((cleanKind === 'Zugfahrt' && ls.train) ? String(ls.train).trim() : '');
             const cleanLabel = composeShiftActivityLabel(cleanKind, trainVal, type);
             ls.activities.push({
                 id: activityId || '',
@@ -21446,22 +22481,170 @@ ZWBS|Brest-Severny|Bf`;
             setActiveLiveShift(ls); syncLiveShiftUI();
             showToast(`⏱️ ${cleanKind} gestempelt${curLoc ? ' @ ' + curLoc : ''}`, 'info');
         }
-        function stopAndSaveLiveShift() {
+        async function smartMergeLiveAndPlannedWithAi(liveActs, plannedActs, plannedShift, ls, actualEndHM, offlineMergedActs, carTripObj) {
+            const fallback = {
+                activities: offlineMergedActs,
+                umlauf: '',
+                train: '',
+                fromStation: '',
+                toStation: '',
+                usedAi: false,
+                hint: ''
+            };
+            const empId = (ls && ls.employeeId) || (currentUser ? currentUser.id : 'emp_dario');
+            if (!isEffectiveFeatureEnabled('shiftAiMerge', empId)) return fallback;
+            const hasPlan = Boolean((Array.isArray(plannedActs) && plannedActs.length) || (plannedShift && (plannedShift.notes || plannedShift.train || plannedShift.umlauf || plannedShift.start)));
+            const hasGps = Boolean(ls && Array.isArray(ls.passedStations) && ls.passedStations.length >= 2);
+            if (!hasPlan && !hasGps) return fallback;
+
+            if (!isGeminiAiConfigured() && !isChefRole() && navigator.onLine && typeof fetchSharedAiFromCloudForScan === 'function') {
+                try { await fetchSharedAiFromCloudForScan(); } catch (e) {}
+            }
+            if (!isGeminiAiConfigured() || !navigator.onLine) return fallback;
+
+            const cfg = getEffectiveAiRuntimeConfig();
+            const apiKey = String((cfg && cfg.apiKey) || '').trim();
+            if (!apiKey) return fallback;
+
+            const busyTok = startAiBusy('🤖 KI kombiniert Ist- & Plan-Schicht...', 'Gleicht Live-Zeiten, GPS-Orte & vorgeplante Daten ab...');
+            try {
+                const gpsStops = (ls && Array.isArray(ls.passedStations))
+                    ? ls.passedStations.slice(0, 18).map(p => `${p.time || ''} ${p.label || p.name || ''}`.trim()).filter(Boolean)
+                    : [];
+                const prompt = [
+                    'Du bist ein präziser Eisenbahn-Disponent für Lokführer im deutschen Güterverkehr.',
+                    'Kombiniere die tatsächlich live erfassten Zeiten/Tätigkeiten (IST) und die vorgeplante Schicht (SOLL) intelligent zu einem lückenlosen, realistischen Gesamt-Ablauf.',
+                    `Kunde/EVU: ${(ls && ls.customer) || (plannedShift && plannedShift.customer) || '?'} | Datum: ${(ls && ls.date) || '?'} | Echte Ist-Dienstzeit: ${(ls && ls.startHM) || '?'} bis ${actualEndHM || '?'}`,
+                    `Umlauf (Live/Plan): ${(ls && ls.umlauf) || (plannedShift && plannedShift.umlauf) || '-'} | Zugnummer(n) (Live/Plan): ${(ls && ls.train) || (plannedShift && plannedShift.train) || '-'}`,
+                    plannedShift ? `Vorgeplante Schicht (SOLL): ${plannedShift.start || '?'}–${plannedShift.end || '?'} | Von: ${plannedShift.fromStation || plannedShift.from || '?'} | Nach: ${plannedShift.toStation || plannedShift.to || '?'} | Notiz: ${String(plannedShift.notes || '').slice(0, 320)}` : '',
+                    (Array.isArray(plannedActs) && plannedActs.length) ? `Vorgeplante Aktivitäten (SOLL): ${JSON.stringify(plannedActs.slice(0, 20))}` : '',
+                    `Tatsächlich live gestempelte Aktivitäten (IST): ${JSON.stringify(liveActs.slice(0, 20))}`,
+                    gpsStops.length ? `Aufgezeichnete GPS-Betriebsstellen (Ril 100): ${gpsStops.join(' -> ')}` : '',
+                    (carTripObj && carTripObj.used) ? `Hinweis PKW-Anreise erkannt: ${carTripObj.from || '?'} -> ${carTripObj.to || '?'} (${carTripObj.km || 0} km). WICHTIG: PKW ist nur intern für Personal/VMA; in den Aktivitäten für die Kundenabrechnung bleibt die geplante Zug-Gastfahrt erhalten!` : '',
+                    'STRENGE REGELN:',
+                    '1. Echte gestempelte IST-Zeiten & GPS-Orte haben Vorrang – ABER WICHTIG: Bei späterem Arbeitsbeginn gilt der bezahlte Planbeginn (erste Aktivität startet exakt um ' + ((ls && ls.startHM) || '?') + '), und bei längerem Dienst ist immer das tatsächliche Ist-Ende maßgebend (letzte Aktivität endet exakt um ' + (actualEndHM || '?') + ')!',
+                    '2. Fehlende Zugnummern, Betriebsstellen (Ril 100), Gastfahrt-Verbindungen oder vergessene Stempel (z. B. V1, Übergang, A1) aus SOLL und GPS schlau ergänzen, damit sich IST und SOLL gegenseitig vervollständigen.',
+                    '3. Falls eine geplante Zug-Gastfahrt vorhanden ist und der Fahrer real schneller mit dem PKW angereist ist, behalte die geplante Zug-Gastfahrt (Dauer & Verbindung) für die Kundenabrechnung bei.',
+                    '4. Erlaubte type-Werte: "dienst", "gastfahrt", "streckenkunde", "pause", "unbezahlt". Alle Zeiten im 24h-Format "HH:MM", chronologisch, ohne Lücken oder Überschneidungen.',
+                    '5. ABRECHNUNGSSCHUTZ GASTFAHRT: Wenn eine vorgeplante Schicht mit einer Gastfahrt beginnt (oder eine reine Gastfahrt-Schicht ist), MUSS dieser Zeitraum zwingend type: "gastfahrt" behalten und darf NIEMALS als "dienst" eingestuft werden!',
+                    'Antworte AUSSCHLIESSLICH als JSON-Objekt:',
+                    '{"activities":[{"type":"dienst","label":"Zugfahrt 51422","start":"HH:MM","end":"HH:MM","startLoc":"","endLoc":"","connDetail":""}],"umlauf":"","train":"","fromStation":"","toStation":"","hint":"max 1 kurzer Satz"}'
+                ].filter(Boolean).join('\n');
+
+                let model = await resolveGeminiModel(apiKey, false);
+                const runCall = async (mid) => {
+                    const resp = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mid)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1, maxOutputTokens: 2048, responseMimeType: 'application/json' } })
+                    }, 18000);
+                    if (!resp.ok) { const err = new Error('HTTP ' + resp.status); err.status = resp.status; throw err; }
+                    const j = await resp.json();
+                    const txt = (j && j.candidates && j.candidates[0] && j.candidates[0].content && Array.isArray(j.candidates[0].content.parts))
+                        ? j.candidates[0].content.parts.map(p => p.text || '').join('\n') : '';
+                    return parseJsonLooseFromAi(txt);
+                };
+
+                let parsed = null;
+                try {
+                    parsed = await runCall(model);
+                } catch (e) {
+                    if (e && (e.status === 404 || e.status === 400) && cfg.model !== 'custom') {
+                        clearCachedGeminiModel();
+                        model = await resolveGeminiModel(apiKey, true);
+                        parsed = await runCall(model);
+                    }
+                }
+
+                const rawAiActs = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.activities) ? parsed.activities : []);
+                const cleanActs = rawAiActs
+                    .filter(a => a && typeof a === 'object' && /^\d{2}:\d{2}$/.test(String(a.start || '')) && /^\d{2}:\d{2}$/.test(String(a.end || '')))
+                    .map(a => {
+                        const rawType = String(a.type || 'dienst').toLowerCase();
+                        const allowedTypes = ['dienst', 'gastfahrt', 'streckenkunde', 'pause', 'unbezahlt'];
+                        const t = allowedTypes.includes(rawType) ? rawType : 'dienst';
+                        return normalizeShiftActivityItem({
+                            type: t,
+                            label: String(a.label || 'Dienst').trim(),
+                            start: String(a.start).trim(),
+                            end: String(a.end).trim(),
+                            startLoc: a.startLoc ? canonicalizeRil100Station(String(a.startLoc)) : '',
+                            endLoc: a.endLoc ? canonicalizeRil100Station(String(a.endLoc)) : '',
+                            connDetail: String(a.connDetail || '').trim()
+                        });
+                    });
+
+                if (cleanActs.length >= 1) {
+                    return {
+                        activities: cleanActs,
+                        umlauf: (parsed && parsed.umlauf) ? String(parsed.umlauf).trim() : '',
+                        train: (parsed && parsed.train) ? String(parsed.train).trim() : '',
+                        fromStation: (parsed && parsed.fromStation) ? canonicalizeRil100Station(String(parsed.fromStation)) : '',
+                        toStation: (parsed && parsed.toStation) ? canonicalizeRil100Station(String(parsed.toStation)) : '',
+                        usedAi: true,
+                        hint: (parsed && parsed.hint) ? String(parsed.hint).trim() : ''
+                    };
+                }
+            } catch (e) {
+                // Bei Fehler/Timeout geräuschlos auf lokalen Offline-Abgleich zurückfallen
+            } finally {
+                stopAiBusy(busyTok);
+            }
+            return fallback;
+        }
+
+        async function stopAndSaveLiveShift() {
             const ls = getActiveLiveShift(); if (!ls) return;
             const endHM = nowTimeHM();
             const curLoc = (appState.gpsEnabled && lastGpsFix) ? lastGpsFix.shortLabel : '';
             const last = ls.activities[ls.activities.length - 1];
-            const previewActs = ls.activities.map(a => Object.assign({}, a));
-            const previewLast = previewActs[previewActs.length - 1];
-            if (previewLast && !previewLast.end) {
-                previewLast.end = endHM;
+            const rawLiveActs = ls.activities.map(a => Object.assign({}, a));
+            const rawLast = rawLiveActs[rawLiveActs.length - 1];
+            if (rawLast && !rawLast.end) {
+                rawLast.end = endHM;
                 if (curLoc) {
-                    previewLast.endLoc = curLoc;
-                    if (previewLast.startLoc && previewLast.startLoc !== curLoc) {
-                        recordRouteKnowledgeSegment(previewLast.startLoc, curLoc, ls.employeeId);
+                    rawLast.endLoc = curLoc;
+                    if (rawLast.startLoc && rawLast.startLoc !== curLoc) {
+                        recordRouteKnowledgeSegment(rawLast.startLoc, curLoc, ls.employeeId);
                     }
                 }
             }
+            const linkedPlanned = ls.sourceShiftId
+                ? (appState.shifts.find(x => x && x.id === ls.sourceShiftId) || null)
+                : null;
+            const plannedActsPool = (Array.isArray(ls.plannedActivities) && ls.plannedActivities.length)
+                ? ls.plannedActivities
+                : (linkedPlanned ? toArraySafe(linkedPlanned.activities) : []);
+            const plannedMeta = ls.plannedMeta || (linkedPlanned ? {
+                fromStation: linkedPlanned.fromStation || linkedPlanned.from || '',
+                toStation: linkedPlanned.toStation || linkedPlanned.to || '',
+                hotelStay: linkedPlanned.hotelStay || 'auto',
+                vmaType: linkedPlanned.vmaType || 'auto',
+                notes: linkedPlanned.notes || ''
+            } : null);
+
+            const liveCarMin = Math.round((ls.liveModeTotals && ls.liveModeTotals.carMin) || (ls.carTrip && ls.carTrip.actualMin) || (ls.carTrip && ls.carTrip.startHM && ls.carTrip.endHM ? getShiftActivityDurationMin(ls.carTrip.startHM, ls.carTrip.endHM) : 0) || 0);
+            const liveCarKm = Number((ls.carTrip && ls.carTrip.km) || (ls.liveModeTotals && ls.liveModeTotals.carKm) || 0);
+            const ct = ls.carTrip && ls.carTrip.used && !ls.carTrip.dismissed
+                ? { used: true, from: ls.carTrip.from || '', to: ls.carTrip.to || curLoc || '', km: Number(liveCarKm.toFixed(1)), actualMin: liveCarMin, includedInShiftTime: true, source: ls.carTrip.source || 'GPS', note: ls.carTrip.note || '' }
+                : { used: false, from: '', to: '', km: 0, actualMin: 0, includedInShiftTime: false, source: '', note: '' };
+
+            const aiMergeActive = isEffectiveFeatureEnabled('shiftAiMerge', ls.employeeId);
+            // 1) Schneller lokaler Abgleich (nur wenn Option AN, sonst reine Live-Daten)
+            const offlineActs = aiMergeActive
+                ? mergeLiveActivitiesWithPlanned(rawLiveActs, plannedActsPool, linkedPlanned, ls.startHM, endHM)
+                : rawLiveActs;
+            // 2) Optionaler KI-Abgleich (Gemini) zwischen erfassten Ist-Zeiten/GPS & vorgeplanter Schicht
+            const aiMergeRes = aiMergeActive
+                ? await smartMergeLiveAndPlannedWithAi(rawLiveActs, plannedActsPool, linkedPlanned, ls, endHM, offlineActs, ct)
+                : { activities: offlineActs, umlauf: '', train: '', fromStation: '', toStation: '', usedAi: false, hint: '' };
+            let previewActs = (aiMergeRes && Array.isArray(aiMergeRes.activities) && aiMergeRes.activities.length) ? aiMergeRes.activities : offlineActs;
+            // Deterministischer Abrechnungsschutz: Reine Gastfahrt-Schicht bleibt zu 100 % type='gastfahrt' (keine versehentlichen Dienststunden / 8-h-Mindestabnahme!)
+            const onlyGuestStamped = rawLiveActs.length > 0 && rawLiveActs.every(a => a && a.type === 'gastfahrt');
+            if (onlyGuestStamped && (!linkedPlanned || isPlannedShiftPureGuest(linkedPlanned, plannedActsPool))) {
+                previewActs = previewActs.map(a => Object.assign({}, a, { type: 'gastfahrt' }));
+            }
+
             let guestMin = 0;
             let unpaidMin = 0;
             previewActs.forEach(a => {
@@ -21472,14 +22655,19 @@ ZWBS|Brest-Severny|Bf`;
                 if (a.type === 'gastfahrt') guestMin += dur;
                 else if (a.type === 'unbezahlt') unpaidMin += dur;
             });
-            const firstLoc = (previewActs[0] && previewActs[0].startLoc) || '';
+            const firstLoc = (previewActs[0] && previewActs[0].startLoc) || (aiMergeRes && aiMergeRes.fromStation) || (plannedMeta && plannedMeta.fromStation) || '';
+            const lastActEndLoc = (previewActs[previewActs.length - 1] && previewActs[previewActs.length - 1].endLoc) || '';
+            const finalToLoc = curLoc || lastActEndLoc || (aiMergeRes && aiMergeRes.toStation) || (plannedMeta && plannedMeta.toStation) || '';
+            const mergedUmlauf = String(ls.umlauf || (linkedPlanned && linkedPlanned.umlauf) || (aiMergeRes && aiMergeRes.umlauf) || '').trim();
+            const actTrains = previewActs.flatMap(a => extractTrainTokensFromText(a.detail || a.label));
+            const mergedTrain = mergeUniqueTrainStrings([
+                ls.train || '',
+                (linkedPlanned && linkedPlanned.train) || '',
+                (aiMergeRes && aiMergeRes.train) || '',
+                actTrains.join(', ')
+            ]);
             const noteSummary = previewActs.map(a => `${a.start}–${a.end} ${a.label}`).join(' | ');
-            const savedShiftId = genId('sh');
-            const liveCarMin = Math.round((ls.liveModeTotals && ls.liveModeTotals.carMin) || (ls.carTrip && ls.carTrip.actualMin) || (ls.carTrip && ls.carTrip.startHM && ls.carTrip.endHM ? getShiftActivityDurationMin(ls.carTrip.startHM, ls.carTrip.endHM) : 0) || 0);
-            const liveCarKm = Number((ls.carTrip && ls.carTrip.km) || (ls.liveModeTotals && ls.liveModeTotals.carKm) || 0);
-            const ct = ls.carTrip && ls.carTrip.used && !ls.carTrip.dismissed
-                ? { used: true, from: ls.carTrip.from || '', to: ls.carTrip.to || curLoc || '', km: Number(liveCarKm.toFixed(1)), actualMin: liveCarMin, includedInShiftTime: true, source: ls.carTrip.source || 'GPS', note: ls.carTrip.note || '' }
-                : { used: false, from: '', to: '', km: 0, actualMin: 0, includedInShiftTime: false, source: '', note: '' };
+            const savedShiftId = (linkedPlanned && linkedPlanned.id) ? linkedPlanned.id : genId('sh');
             const carTrackCopy = Array.isArray(ls.gpsCarTrack) ? ls.gpsCarTrack.slice(-180) : [];
             const liveActivitiesCopy = previewActs;
             const liveEndDate = (() => {
@@ -21487,14 +22675,29 @@ ZWBS|Brest-Severny|Bf`;
                 if (td && ls.date && td > ls.date) return td;
                 return (ls.startHM && endHM && timeToMin(endHM) < timeToMin(ls.startHM)) ? addDaysToIso(ls.date, 1) : ls.date;
             })();
+            const plannedSnapshot = (linkedPlanned || (plannedActsPool && plannedActsPool.length)) ? {
+                start: (linkedPlanned && linkedPlanned.start) || (plannedMeta && plannedMeta.start) || '',
+                end: (linkedPlanned && linkedPlanned.end) || (plannedMeta && plannedMeta.end) || '',
+                umlauf: (linkedPlanned && linkedPlanned.umlauf) || '',
+                train: (linkedPlanned && linkedPlanned.train) || '',
+                fromStation: (plannedMeta && plannedMeta.fromStation) || '',
+                toStation: (plannedMeta && plannedMeta.toStation) || '',
+                activities: toArraySafe(plannedActsPool).slice(0, 20)
+            } : null;
             const draftShift = {
                 id: savedShiftId, employeeId: ls.employeeId, date: ls.date, endDate: liveEndDate, customer: ls.customer,
                 adHoc: getEffectiveAdHocPct(ls),
-                start: ls.startHM, end: endHM, guestMin, unpaidMin, fromStation: firstLoc, toStation: curLoc,
-                hotelStay: 'auto', vmaType: 'auto', mealBreakfast: false, mealLunch: false, mealDinner: false,
+                start: ls.startHM, end: endHM, guestMin, unpaidMin, fromStation: firstLoc, toStation: finalToLoc,
+                hotelStay: (plannedMeta && plannedMeta.hotelStay) || 'auto',
+                vmaType: (plannedMeta && plannedMeta.vmaType) || 'auto',
+                mealBreakfast: Boolean(linkedPlanned && linkedPlanned.mealBreakfast),
+                mealLunch: Boolean(linkedPlanned && linkedPlanned.mealLunch),
+                mealDinner: Boolean(linkedPlanned && linkedPlanned.mealDinner),
                 submitted: true, submittedAt: Date.now(),
                 carTrip: ct, gpsCarTrack: carTrackCopy, liveModeTotals: ls.liveModeTotals ? Object.assign({}, ls.liveModeTotals) : null,
-                umlauf: ls.umlauf, train: ls.train, notes: noteSummary, activities: liveActivitiesCopy,
+                umlauf: mergedUmlauf, train: mergedTrain, notes: noteSummary, activities: liveActivitiesCopy,
+                plannedSnapshot,
+                aiMergedFromPlan: Boolean(aiMergeRes && aiMergeRes.usedAi),
                 passedStations: Array.isArray(ls.passedStations) ? ls.passedStations.slice() : [],
                 status: 'erfasst', updatedAt: Date.now()
             };
@@ -21510,10 +22713,16 @@ ZWBS|Brest-Severny|Bf`;
                         }
                     }
                 }
-                appState.shifts.push(finalShift);
+                const existingIdx = appState.shifts.findIndex(x => x && x.id === finalShift.id);
+                if (existingIdx >= 0) {
+                    appState.shifts[existingIdx] = finalShift;
+                } else {
+                    appState.shifts.push(finalShift);
+                }
+                setShuntingGpsBoostMode(false, '');
                 lastTrackedStationLabel = ''; gpsPrevAccurateFix = null; gpsCandidateStation = ''; gpsCandidateHits = 0; gpsTrailStations = []; persistGpsState();
                 setActiveLiveShift(null); syncLiveShiftUI(); renderAll();
-                showToast('✅ Live-Schicht beendet & abgegeben!', 'success');
+                showToast(existingIdx >= 0 ? '✅ Live-Schicht mit vorgeplanter Schicht kombiniert & abgegeben!' : '✅ Live-Schicht beendet & abgegeben!', 'success');
                 if (isAutoCarDetectEnabledForEmployee(finalShift.employeeId) && carTrackCopy.length >= 3 && isCarDetectAiEnabled() && navigator.onLine) {
                     analyzeCarTripWithGemini(finalShift.id, false);
                 }
@@ -21524,6 +22733,299 @@ ZWBS|Brest-Severny|Bf`;
                 return;
             }
             commitLive(draftShift);
+        }
+
+        /* ===================== AUTOMATISCHE RANGIERERKENNUNG (KNOTENBAHNHÖFE + SELBSTLERNEND + FEIN-GPS) ===================== */
+        const KNOWN_SHUNTING_HUB_CODES = new Set([
+            'HBG', 'HBR', 'HBI', 'HB', 'HBN',
+            'HBHSK', 'HBHNH', 'HBHK', 'HBH',
+            'AWHO', 'AWHOD', 'AWHOS', 'AHOS', 'AHBS', 'AHAR', 'AM',
+            'HE', 'HER', 'HEA',
+            'HWJP', 'HWJG', 'HW', 'HOLD', 'HSAN', 'HBKE', 'HNO',
+            'HS', 'HLER', 'HH', 'HBS', 'HR', 'HO', 'EMST',
+            'EOBR', 'EDO', 'EHM', 'EDG', 'KG', 'KK',
+            'RMR', 'RM', 'NNR', 'MN', 'MOR', 'BSE', 'DF', 'FB', 'FFU', 'WRS', 'AL', 'AK'
+        ]);
+        let rtShuntingGpsBoostActive = false;
+        let rtShuntingBoostHubLabel = '';
+        let rtShuntingBoostLastSwitchTs = 0;
+
+        function computeBearingDeg(lat1, lng1, lat2, lng2) {
+            const toRad = d => d * Math.PI / 180;
+            const phi1 = toRad(lat1), phi2 = toRad(lat2);
+            const dLam = toRad(lng2 - lng1);
+            const y = Math.sin(dLam) * Math.cos(phi2);
+            const x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLam);
+            return ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360;
+        }
+
+        function angularDiffDeg(a, b) {
+            const d = Math.abs(a - b) % 360;
+            return d > 180 ? 360 - d : d;
+        }
+
+        function getLearnedFrequentStationCodes(empId) {
+            const codes = new Set();
+            const lm = (appState && appState.learningMemory && appState.learningMemory.shuntingHubs) || {};
+            Object.keys(lm).forEach(k => {
+                if (k) codes.add(String(k).toUpperCase());
+            });
+            // Selbstlernend aus bisherigen Schichten: Bahnhöfe, an denen der Fahrer oft ist (>= 3x) oder schon rangiert hat
+            const counts = {};
+            const shifts = (appState && Array.isArray(appState.shifts)) ? appState.shifts : [];
+            const id = empId || (currentUser ? currentUser.id : 'emp_dario');
+            shifts.forEach(s => {
+                if (!s || (id && s.employeeId && s.employeeId !== id)) return;
+                const addSt = (st, weight) => {
+                    const m = String(st || '').trim().match(/^([A-ZÄÖÜ]{2,6})\b/);
+                    if (!m) return;
+                    const c = m[1].toUpperCase();
+                    counts[c] = (counts[c] || 0) + weight;
+                };
+                addSt(s.fromStation || s.from, 1);
+                addSt(s.toStation || s.to, 1);
+                toArraySafe(s.activities).forEach(a => {
+                    const lbl = String((a && (a.activityKind || a.label)) || '').toLowerCase();
+                    const isShuntAct = /rangier|vorbereit|wagenprüf|bremsprob|kopf machen|besand/.test(lbl);
+                    if (isShuntAct) {
+                        addSt(a.startLoc, 3);
+                        addSt(a.endLoc, 3);
+                    }
+                });
+            });
+            Object.keys(counts).forEach(c => {
+                if (counts[c] >= 3) codes.add(c);
+            });
+            return codes;
+        }
+
+        function recordLearnedShuntingHub(code, label, lat, lng) {
+            const c = String(code || '').trim().toUpperCase();
+            if (!c || c === 'GPS') return;
+            const lm = ensureLearningMemory();
+            const prev = lm.shuntingHubs[c] || { code: c, label: label || c, hits: 0, lat: null, lng: null, ts: 0 };
+            prev.hits = (Number(prev.hits) || 0) + 1;
+            if (label) prev.label = label;
+            if (typeof lat === 'number' && typeof lng === 'number') {
+                prev.lat = Number(lat.toFixed(5));
+                prev.lng = Number(lng.toFixed(5));
+            }
+            prev.ts = Date.now();
+            lm.shuntingHubs[c] = prev;
+            pruneLearningMap(lm.shuntingHubs, 60);
+            lm.updatedAt = Date.now();
+            if (appState && appState.sectionUpdatedAt) appState.sectionUpdatedAt.learning = Date.now();
+        }
+
+        function isNearShuntingHub(lat, lng, nearestRail, empId) {
+            if (!nearestRail || nearestRail.code === 'GPS') return { near: false, hubLabel: '', hubCode: '', reason: '' };
+            const distKm = (typeof nearestRail.distKm === 'number') ? nearestRail.distKm : 99;
+            if (distKm > 2.6) return { near: false, hubLabel: '', hubCode: '', reason: '' };
+
+            const code = String(nearestRail.code || '').trim().toUpperCase();
+            const name = String(nearestRail.name || nearestRail.shortLabel || '').trim();
+            const type = String(nearestRail.type || '').trim();
+
+            if (KNOWN_SHUNTING_HUB_CODES.has(code)) {
+                return { near: true, hubLabel: nearestRail.shortLabel || name || code, hubCode: code, reason: 'Knotenbahnhof' };
+            }
+            const learned = getLearnedFrequentStationCodes(empId);
+            if (code && learned.has(code)) {
+                return { near: true, hubLabel: nearestRail.shortLabel || name || code, hubCode: code, reason: 'Gelernter Bahnhof' };
+            }
+            if (/\b(?:rbf|gbf|ubf|klv|hafen|kaiserhafen|nordhafen|seehafen|inlandshafen|terminal|vorstellgruppe|grolland|waltershof|dradenau|hohe schaar|maschen|seelze|gremberg|seddin|hbf)\b/i.test(name) ||
+                /\b(?:Rbf|Gbf|NE-Bf|NE-Bft|vp-Bft)\b/i.test(type)) {
+                return { near: true, hubLabel: nearestRail.shortLabel || name || code, hubCode: code, reason: 'Groß-/Güterbahnhof' };
+            }
+            return { near: false, hubLabel: '', hubCode: '', reason: '' };
+        }
+
+        function setShuntingGpsBoostMode(enable, hubLabel) {
+            const next = Boolean(enable);
+            const nowTs = Date.now();
+            if (next === rtShuntingGpsBoostActive) {
+                if (next && hubLabel) rtShuntingBoostHubLabel = hubLabel;
+                return;
+            }
+            // Hysterese: mindestens 20 Sek. zwischen Moduswechseln (außer beim Ausschalten nach Dienstende)
+            if (next && (nowTs - rtShuntingBoostLastSwitchTs) < 20000) return;
+            rtShuntingGpsBoostActive = next;
+            rtShuntingBoostHubLabel = next ? (hubLabel || '') : '';
+            rtShuntingBoostLastSwitchTs = nowTs;
+
+            // Web-Standby-Timer & nativen Android-Hintergrund-GPS-Takt nahtlos umschalten
+            if (appState && appState.gpsEnabled && currentUser) {
+                if (rtStandbyTimer) {
+                    clearInterval(rtStandbyTimer);
+                    rtStandbyTimer = setInterval(() => {
+                        triggerStandbyLocationPoll('interval');
+                    }, next ? 8000 : Math.min(getEffectiveStandbyIntervalMs(), 30000));
+                }
+                const plug = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.GoogleDocScanner) || null;
+                if (plug && typeof plug.startBackgroundLocation === 'function') {
+                    const targetSec = next ? 8 : Math.max(10, Math.min(300, getGpsIntervalSec()));
+                    const curLbl = (lastGpsFix && lastGpsFix.shortLabel)
+                        ? `📍 ${lastGpsFix.shortLabel}${next ? ' · 🚂 Fein-GPS' : ''}`
+                        : (next ? '🚂 Knotenbahnhof · Fein-GPS (8 s)' : 'Standort wird permanent erfasst');
+                    plug.startBackgroundLocation({ intervalSec: targetSec, label: curLbl }).catch(() => {});
+                }
+            }
+            updateGpsBannerUI();
+        }
+
+        function isCurrentActivityShuntingRelated(ls) {
+            const cur = getActiveLiveShiftActivity(ls);
+            if (!cur) return false;
+            const lbl = String(cur.activityKind || cur.label || '').toLowerCase();
+            return /rangier|vorbereitung|\bv1\b|kopf machen|wagenprüf|bremsprob|besand|aufrüst/.test(lbl);
+        }
+
+        function detectShuntingOnGps(ls, lat, lng, acc, speedKmh, nearestRail) {
+            if (!ls || !appState || !appState.gpsEnabled) {
+                if (rtShuntingGpsBoostActive) setShuntingGpsBoostMode(false, '');
+                return;
+            }
+            if (!isEffectiveFeatureEnabled('shuntingDetect', ls.employeeId)) {
+                if (rtShuntingGpsBoostActive) setShuntingGpsBoostMode(false, '');
+                return;
+            }
+
+            const nowTs = Date.now();
+            const spd = (speedKmh != null && !isNaN(speedKmh)) ? Number(speedKmh) : 0;
+            const hubInfo = isNearShuntingHub(lat, lng, nearestRail, ls.employeeId);
+            const inGuestOrCar = isLiveShiftGuestActivityActive(ls) || Boolean(ls.liveModeState && ls.liveModeState.mode === 'car');
+
+            if (!ls.shuntingState || typeof ls.shuntingState !== 'object') {
+                ls.shuntingState = { active: false, hubCode: '', hubLabel: '', reversals: 0, highSpeedHits: 0, firstMoveHM: '', startedAtTs: 0 };
+            }
+            const ss = ls.shuntingState;
+
+            // 1) Adaptives Fein-GPS (8 s) im Umkreis eines Knoten-/Rangierbahnhofs oder gelernten Bahnhofs aktivieren
+            if (hubInfo.near && !inGuestOrCar && spd <= 42) {
+                setShuntingGpsBoostMode(true, hubInfo.hubLabel);
+                ss.highSpeedHits = 0;
+            } else if (rtShuntingGpsBoostActive) {
+                const farFromHub = !nearestRail || nearestRail.code === 'GPS' || Number(nearestRail.distKm || 99) > 3.4;
+                if (farFromHub || inGuestOrCar || spd >= 48) {
+                    ss.highSpeedHits = (ss.highSpeedHits || 0) + 1;
+                    if (farFromHub || inGuestOrCar || ss.highSpeedHits >= 2) {
+                        setShuntingGpsBoostMode(false, '');
+                        // Falls gerade automatisch "Rangieren (auto)" aktiv war und wir jetzt auf Strecke ausfahren -> automatisch zurück auf Zugfahrt!
+                        if (ss.active && !inGuestOrCar && (spd >= 48 || farFromHub)) {
+                            ss.active = false;
+                            ss.reversals = 0;
+                            const curAct = getActiveLiveShiftActivity(ls);
+                            if (curAct && curAct.autoShunting) {
+                                stampLiveActivity('dienst', 'Zugfahrt', 'act_dienst');
+                                showToast('🚆 Ausfahrt erkannt – automatisch auf Zugfahrt umgestellt.', 'info');
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 2) Hin- und Herfahren (Richtungswechsel) nur bei brauchbarem GPS (<= 65 m), im Bahnhof und Rangiergeschwindigkeit (<= 38 km/h)
+            if (!hubInfo.near || inGuestOrCar || acc > 65 || spd > 38) return;
+
+            if (!Array.isArray(ls.shuntingTrack)) ls.shuntingTrack = [];
+            const prevPt = ls.shuntingTrack.length ? ls.shuntingTrack[ls.shuntingTrack.length - 1] : null;
+            const stepM = prevPt ? (haversineKm(prevPt.lat, prevPt.lng, lat, lng) * 1000) : 999;
+
+            // Punkte unter 22 m Abstand ignorieren (verhindert GPS-Zittern im Stillstand!)
+            if (prevPt && stepM < 22) return;
+            // Sehr große Sprünge (> 1200 m in einem Schritt) sind Streckenfahrt oder GPS-Sprung -> Spur neu ansetzen
+            if (prevPt && stepM > 1200) {
+                ls.shuntingTrack = [{ lat, lng, ts: nowTs, hm: nowTimeHM(), spd, bearing: null }];
+                return;
+            }
+
+            const bearing = prevPt ? computeBearingDeg(prevPt.lat, prevPt.lng, lat, lng) : null;
+            ls.shuntingTrack.push({
+                lat: Number(lat.toFixed(6)),
+                lng: Number(lng.toFixed(6)),
+                ts: nowTs,
+                hm: nowTimeHM(),
+                spd,
+                bearing
+            });
+            // Nur Punkte der letzten 15 Minuten behalten (max. 60 Punkte)
+            const cutoffTs = nowTs - 15 * 60 * 1000;
+            ls.shuntingTrack = ls.shuntingTrack.filter(p => p.ts >= cutoffTs).slice(-60);
+            if (ls.shuntingTrack.length < 4) return;
+
+            // Richtungsumkehrungen (130° bis 230° = Gegenrichtung / Hin & Her auf den Bahnhofsgleisen) zählen
+            let reversals = 0;
+            let totalDistM = 0;
+            let prevHeading = null;
+            let firstMoveHM = '';
+            for (let i = 1; i < ls.shuntingTrack.length; i++) {
+                const p0 = ls.shuntingTrack[i - 1];
+                const p1 = ls.shuntingTrack[i];
+                const dM = haversineKm(p0.lat, p0.lng, p1.lat, p1.lng) * 1000;
+                if (dM < 24 || dM > 900) continue;
+                totalDistM += dM;
+                const h = computeBearingDeg(p0.lat, p0.lng, p1.lat, p1.lng);
+                if (!firstMoveHM) firstMoveHM = p0.hm || p1.hm;
+                if (prevHeading !== null) {
+                    const diff = angularDiffDeg(h, prevHeading);
+                    if (diff >= 130 && diff <= 230) {
+                        reversals++;
+                    }
+                }
+                prevHeading = h;
+            }
+            ss.reversals = reversals;
+            ss.hubCode = hubInfo.hubCode;
+            ss.hubLabel = hubInfo.hubLabel;
+
+            // Auslöser: Mindestens 2 bestätigte Richtungswechsel (Hin -> Her -> Hin) + >= 120 m Rangierweg im Bahnhof
+            if (reversals >= 2 && totalDistM >= 120 && !ss.active) {
+                ss.active = true;
+                ss.startedAtTs = nowTs;
+                ss.firstMoveHM = firstMoveHM || nowTimeHM();
+                recordLearnedShuntingHub(hubInfo.hubCode, hubInfo.hubLabel, lat, lng);
+
+                if (ls.liveModeState) {
+                    ls.liveModeState.mode = 'shunting';
+                    ls.liveModeState.candMode = '';
+                    ls.liveModeState.candHits = 0;
+                }
+
+                // Nur automatisch stempeln, wenn der Fahrer nicht ohnehin schon Rangieren/Vorbereitung gestempelt hat
+                if (!isCurrentActivityShuntingRelated(ls)) {
+                    const stampStart = ss.firstMoveHM || nowTimeHM();
+                    const curLoc = hubInfo.hubLabel || (nearestRail && nearestRail.shortLabel) || '';
+                    const lastAct = ls.activities && ls.activities[ls.activities.length - 1];
+                    if (lastAct && !lastAct.end) {
+                        // Vorherige Aktivität sauber am Beginn der Rangierbewegung beenden (wenn plausibel >= Startzeit)
+                        const sMin = timeToMin(lastAct.start);
+                        const rMin = timeToMin(stampStart);
+                        const closeHM = (rMin >= sMin || (sMin - rMin) > 720) ? stampStart : nowTimeHM();
+                        lastAct.end = closeHM;
+                        if (curLoc && !lastAct.endLoc) lastAct.endLoc = curLoc;
+                    }
+                    const startHMFinal = (lastAct && lastAct.end) ? lastAct.end : nowTimeHM();
+                    ls.activities.push({
+                        id: 'act_rangieren',
+                        type: 'dienst',
+                        activityKind: 'Vorbereitung / Rangieren',
+                        detail: '',
+                        label: curLoc ? `Rangieren (auto · ${curLoc})` : 'Rangieren (auto)',
+                        start: startHMFinal,
+                        end: '',
+                        startLoc: curLoc,
+                        endLoc: '',
+                        autoShunting: true
+                    });
+                    setActiveLiveShift(ls);
+                    syncLiveShiftUI();
+                    showToast(`🚂 Rangieren automatisch erkannt @ ${curLoc || 'Bahnhof'}`, 'success');
+                } else {
+                    setActiveLiveShift(ls);
+                    showToast(`🚂 Rangierbewegung bestätigt @ ${hubInfo.hubLabel}`, 'info');
+                }
+                saveState();
+            }
         }
 
         /* ===================== AUTO-PKW-ANREISE (GPS STRASSE VS. SCHIENE + NOMINATIM + GEMINI KI) ===================== */
@@ -21596,7 +23098,8 @@ ZWBS|Brest-Severny|Bf`;
             idle: { icon: '⏸️', label: 'Stillstand', cls: 'bg-slate-900 border-slate-500/45 text-slate-200' },
             walk: { icon: '🚶', label: 'Zu Fuß', cls: 'bg-teal-950/90 border-teal-400/55 text-teal-100' },
             car:  { icon: '🚗', label: 'PKW (Auto)', cls: 'bg-amber-950/90 border-amber-400/60 text-amber-100' },
-            rail: { icon: '🚆', label: 'Bahn / Zug', cls: 'bg-sky-950/90 border-sky-400/60 text-sky-100' }
+            rail: { icon: '🚆', label: 'Bahn / Zug', cls: 'bg-sky-950/90 border-sky-400/60 text-sky-100' },
+            shunting: { icon: '🚂', label: 'Rangieren (auto)', cls: 'bg-indigo-950/95 border-indigo-400/70 text-indigo-100' }
         };
 
         function getActiveLiveShiftActivity(ls) {
@@ -21661,6 +23164,10 @@ ZWBS|Brest-Severny|Bf`;
             if (!Array.isArray(ls.liveModeSegments)) ls.liveModeSegments = [];
 
             const ms = ls.liveModeState;
+            if (ls.shuntingState && ls.shuntingState.active && ms.mode === 'shunting' && cand !== 'car') {
+                ms.lastTs = nowTs; ms.lastLat = lat; ms.lastLng = lng; ms.updatedAt = nowTs;
+                return;
+            }
             const dtMin = ms.lastTs ? Math.max(0, Math.min(20, (nowTs - ms.lastTs) / 60000)) : 0;
             const stepKm = (ms.lastLat != null && ms.lastLng != null) ? haversineKm(ms.lastLat, ms.lastLng, lat, lng) : 0;
             const validStepKm = (stepKm >= 0.01 && stepKm <= 25) ? stepKm : 0;
@@ -21807,8 +23314,10 @@ ZWBS|Brest-Severny|Bf`;
 
         async function trackCarArrivalOnGps(ls, lat, lng, acc, speedKmh, nearestRail) {
             if (!ls || !isAutoCarDetectEnabledForEmployee(ls.employeeId)) return;
-            // PKW-Erkennung ausschließlich während aktiver Gastfahrt (nicht bei Zugfahrt / Lokdienst)
-            if (!isLiveShiftGuestActivityActive(ls)) return;
+            // PKW-Erkennung während aktiver Gastfahrt ODER bei Anreise zu einer vorgeplanten Schicht mit Gastfahrt
+            const plannedStartsWithGuest = Array.isArray(ls.plannedActivities) && ls.plannedActivities.length > 0 && classifyActivitySemanticBucket(ls.plannedActivities[0]) === 'gastfahrt';
+            const inInitialArrival = (ls.activities && ls.activities.length <= 1 && plannedStartsWithGuest);
+            if (!isLiveShiftGuestActivityActive(ls) && !inInitialArrival) return;
             if (acc > 220) return;
             if (!Array.isArray(ls.gpsCarTrack)) ls.gpsCarTrack = [];
             const nowTs = Date.now();
@@ -23468,9 +24977,15 @@ out center tags;`;
             if (ls && appState.gpsEnabled) {
                 updateLiveMovementDetectionOnGps(ls, lat, lng, acc, speedKmh, r, '');
                 trackCarArrivalOnGps(ls, lat, lng, acc, speedKmh, r);
+                detectShuntingOnGps(ls, lat, lng, acc, speedKmh, r);
+                if (ls.sourceShiftId) updateLivePlannedMatchBarUI();
                 if (Date.now() - cloudOwnLiveLastPushTs >= 20000) {
                     scheduleOwnLiveShiftPush();
                 }
+            }
+
+            if (!ls && rtShuntingGpsBoostActive) {
+                setShuntingGpsBoostMode(false, '');
             }
 
             if (acc <= 180) {
@@ -23740,14 +25255,14 @@ out center tags;`;
         function triggerStandbyLocationPoll(reason) {
             if (!appState || !appState.gpsEnabled || !currentUser) return;
             const now = Date.now();
-            if (now - rtLastStandbyPollTs < 8000) return;
+            if (now - rtLastStandbyPollTs < (rtShuntingGpsBoostActive ? 5000 : 8000)) return;
             rtLastStandbyPollTs = now;
             try { if (typeof requestWakeLock === 'function') requestWakeLock(); } catch (e) {}
             drainNativeBgLocationBuffer();
             if (navigator.geolocation) {
                 try {
                     navigator.geolocation.getCurrentPosition(
-                        pos => handleGpsPositionSuccess(pos, true),
+                        pos => handleGpsPositionSuccess(pos, false),
                         () => {},
                         { enableHighAccuracy: true, maximumAge: 15000, timeout: 12000 }
                     );
@@ -23778,18 +25293,47 @@ out center tags;`;
         }
 
         let rtNativeBgListenerBound = false;
+        let rtNativeBgServiceActive = false;
+        let rtNativeBgNeedsPerm = false;
+        let rtNativeBgRetryTimer = null;
+
+        function syncHeaderGpsPillUI() {
+            const hdrPill = document.getElementById('header-gps-pill');
+            if (!hdrPill) return;
+            if (!appState || !appState.gpsEnabled) {
+                hdrPill.classList.add('hidden');
+                return;
+            }
+            hdrPill.classList.remove('hidden');
+            if (rtNativeBgNeedsPerm) {
+                hdrPill.textContent = '🔔 Standort/Hinweis erlauben';
+                hdrPill.className = 'px-2.5 py-1.5 rounded-xl bg-amber-950/90 border border-amber-400/70 hover:border-amber-300 text-[11px] font-mono font-bold text-amber-200 max-w-[230px] truncate transition';
+                return;
+            }
+            const bgTag = rtNativeBgServiceActive ? ' · BG' : '';
+            if (lastGpsFix && lastGpsFix.shortLabel) {
+                const spd = (lastGpsFix.speedKmh != null && lastGpsFix.speedKmh > 3) ? ` ${lastGpsFix.speedKmh}km/h` : '';
+                hdrPill.textContent = `📍 ${lastGpsFix.shortLabel}${spd}${bgTag}`;
+                hdrPill.className = 'px-2.5 py-1.5 rounded-xl bg-emerald-950/90 border border-emerald-400/60 hover:border-emerald-300 text-[11px] font-mono font-bold text-emerald-200 max-w-[230px] truncate transition';
+            } else {
+                hdrPill.textContent = rtNativeBgServiceActive ? '🛰️ GPS aktiv (BG)…' : '🛰️ GPS sucht…';
+                hdrPill.className = 'px-2.5 py-1.5 rounded-xl bg-sky-950/90 border border-sky-400/50 hover:border-sky-300 text-[11px] font-mono font-bold text-sky-200 max-w-[230px] truncate transition';
+            }
+        }
+
+        async function handleHeaderGpsPillClick() {
+            if (!appState || !appState.gpsEnabled) return;
+            const plug = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.GoogleDocScanner) || null;
+            if (plug && typeof plug.requestLocationAndNotificationPermissions === 'function') {
+                try { await plug.requestLocationAndNotificationPermissions(); } catch (e) {}
+            }
+            await startNativeBgLocationService(true);
+            refreshGpsOnce(true);
+        }
 
         async function updateNativeBgLocationStatusBar(labelText) {
             const txt = String(labelText || '').trim();
-            const hdrPill = document.getElementById('header-gps-pill');
-            if (hdrPill) {
-                if (appState && appState.gpsEnabled && txt) {
-                    hdrPill.textContent = `📍 ${txt}`;
-                    hdrPill.classList.remove('hidden');
-                } else {
-                    hdrPill.classList.add('hidden');
-                }
-            }
+            syncHeaderGpsPillUI();
             const plug = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.GoogleDocScanner) || null;
             if (!plug || typeof plug.updateBackgroundLocationNotification !== 'function' || !txt) return;
             try { await plug.updateBackgroundLocationNotification({ text: `📍 ${txt}` }); } catch (e) {}
@@ -23800,6 +25344,10 @@ out center tags;`;
             if (!plug || typeof plug.getBufferedBackgroundLocations !== 'function') return;
             try {
                 const res = await plug.getBufferedBackgroundLocations({ clear: true });
+                if (res && typeof res.running === 'boolean') {
+                    rtNativeBgServiceActive = res.running;
+                    syncHeaderGpsPillUI();
+                }
                 const fixes = (res && Array.isArray(res.fixes)) ? res.fixes : [];
                 fixes.forEach(fx => {
                     if (!fx || typeof fx.lat !== 'number' || typeof fx.lng !== 'number') return;
@@ -23811,12 +25359,13 @@ out center tags;`;
                             speed: fx.speed || 0
                         },
                         timestamp: fx.timestamp || Date.now()
-                    }, true);
+                    }, false);
                 });
             } catch (e) {}
         }
 
-        async function startNativeBgLocationService() {
+        async function startNativeBgLocationService(isRetry) {
+            syncHeaderGpsPillUI();
             const plug = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.GoogleDocScanner) || null;
             if (!plug || typeof plug.startBackgroundLocation !== 'function') return;
             try {
@@ -23824,6 +25373,7 @@ out center tags;`;
                     rtNativeBgListenerBound = true;
                     plug.addListener('bgLocationFix', fx => {
                         if (!fx || typeof fx.lat !== 'number' || typeof fx.lng !== 'number') return;
+                        rtNativeBgServiceActive = true;
                         handleGpsPositionSuccess({
                             coords: {
                                 latitude: fx.lat,
@@ -23837,14 +25387,37 @@ out center tags;`;
                 }
                 const ivSec = Number((appState && appState.gpsIntervalSec) || 30);
                 const curLbl = (lastGpsFix && lastGpsFix.shortLabel) ? `📍 ${lastGpsFix.shortLabel}` : 'Standort wird permanent erfasst';
-                await plug.startBackgroundLocation({ intervalSec: Math.max(10, Math.min(300, isNaN(ivSec) ? 30 : ivSec)), label: curLbl });
-                await drainNativeBgLocationBuffer();
-            } catch (e) {}
+                const res = await plug.startBackgroundLocation({ intervalSec: Math.max(10, Math.min(300, isNaN(ivSec) ? 30 : ivSec)), label: curLbl });
+                rtNativeBgServiceActive = Boolean(res && (res.started || res.running));
+                rtNativeBgNeedsPerm = Boolean(res && (res.needsPermission || res.notifications === false || res.location === false));
+                syncHeaderGpsPillUI();
+
+                if (rtNativeBgNeedsPerm && !isRetry) {
+                    if (res && res.location === false) {
+                        showToast('📍 Bitte Standort-Berechtigung erlauben, damit GPS im Hintergrund startet.', 'info');
+                    } else if (res && res.notifications === false) {
+                        showToast('🔔 Bitte Benachrichtigungen erlauben, damit dein Standort oben in der Statusleiste angezeigt wird.', 'info');
+                    }
+                    if (rtNativeBgRetryTimer) clearTimeout(rtNativeBgRetryTimer);
+                    rtNativeBgRetryTimer = setTimeout(() => {
+                        rtNativeBgRetryTimer = null;
+                        if (appState && appState.gpsEnabled) startNativeBgLocationService(true);
+                    }, 3500);
+                }
+                if (rtNativeBgServiceActive) {
+                    await drainNativeBgLocationBuffer();
+                }
+            } catch (e) {
+                rtNativeBgServiceActive = false;
+                syncHeaderGpsPillUI();
+            }
         }
 
         async function stopNativeBgLocationService() {
-            const hdrPill = document.getElementById('header-gps-pill');
-            if (hdrPill) hdrPill.classList.add('hidden');
+            if (rtNativeBgRetryTimer) { clearTimeout(rtNativeBgRetryTimer); rtNativeBgRetryTimer = null; }
+            rtNativeBgServiceActive = false;
+            rtNativeBgNeedsPerm = false;
+            syncHeaderGpsPillUI();
             const plug = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.GoogleDocScanner) || null;
             if (!plug || typeof plug.stopBackgroundLocation !== 'function') return;
             try { await plug.stopBackgroundLocation(); } catch (e) {}
@@ -23930,6 +25503,8 @@ out center tags;`;
         }
 
         function stopGpsWatch() {
+            rtShuntingGpsBoostActive = false;
+            rtShuntingBoostHubLabel = '';
             stopStandbyGpsTimer();
             stopNativeBackgroundGps();
             if (gpsWatchId !== null && navigator.geolocation) {
@@ -23973,6 +25548,7 @@ out center tags;`;
         }
 
         function updateGpsBannerUI(customMsg) {
+            syncHeaderGpsPillUI();
             const btn = document.getElementById('btn-gps-toggle');
             const loc = document.getElementById('live-gps-location');
             const meta = document.getElementById('live-gps-meta');
@@ -23999,7 +25575,8 @@ out center tags;`;
                 if (meta && lastGpsFix) {
                     const ageSec = Math.max(0, Math.round((Date.now() - lastGpsFix.ts) / 1000));
                     const sigQuality = lastGpsFix.accuracy <= 35 ? '🟢 Sehr gut' : (lastGpsFix.accuracy <= 120 ? '🟡 Gut' : '🟠 Ungenau');
-                    meta.textContent = `${sigQuality} (±${lastGpsFix.accuracy} m) · vor ${ageSec < 60 ? ageSec + ' s' : Math.round(ageSec/60) + ' Min'} · ${st.withGeo.toLocaleString('de-DE')} GPS-Betriebsstellen (${st.total.toLocaleString('de-DE')} ges.)`;
+                    const boostTxt = rtShuntingGpsBoostActive ? ` · 🚂 Fein-GPS 8 s (${rtShuntingBoostHubLabel || 'Bahnhof'})` : '';
+                    meta.textContent = `${sigQuality} (±${lastGpsFix.accuracy} m) · vor ${ageSec < 60 ? ageSec + ' s' : Math.round(ageSec/60) + ' Min'}${boostTxt} · ${st.withGeo.toLocaleString('de-DE')} GPS-Betriebsstellen`;
                 }
                 if (spd) {
                     if (lastGpsFix && lastGpsFix.speedKmh != null) {
@@ -27175,7 +28752,9 @@ out center tags;`;
             };
             bindSelfToggle('my-pref-guest-travel', 'my-pref-guest-lock', 'my-pref-guest-wrap', isGlobalGuestTravelAiEnabled() && ef.guestTravelAi, sp.guestTravelAi, '(Bahn + Bus/Taxi ab Wohnort)');
             bindSelfToggle('my-pref-smart-sugg', 'my-pref-smart-lock', 'my-pref-smart-wrap', isGlobalSmartSuggestionsEnabled() && ef.smartSuggestions, sp.smartSuggestions, '(häufige Aktivitäten & Strecken vorne)');
+            bindSelfToggle('my-pref-shift-ai-merge', 'my-pref-shift-ai-merge-lock', 'my-pref-shift-ai-merge-wrap', isGlobalShiftAiMergeEnabled() && ef.shiftAiMerge, sp.shiftAiMerge, '(erfasste & vorgeplante Zeiten schlau ergänzen)');
             bindSelfToggle('my-pref-livemode', 'my-pref-livemode-lock', 'my-pref-livemode-wrap', isGlobalLiveModeDetectEnabled() && ef.liveModeDetect, sp.liveModeDetect, '(im Live-Dienst per GPS)');
+            bindSelfToggle('my-pref-shunting', 'my-pref-shunting-lock', 'my-pref-shunting-wrap', isGlobalShuntingDetectEnabled() && ef.shuntingDetect, sp.shuntingDetect, '(Knotenbahnhöfe + Fein-GPS 8 s beim Rangieren)');
             bindSelfToggle('my-pref-autocar', 'my-pref-car-lock', 'my-pref-car-wrap', ef.autoCarDetect, sp.autoCarDetect, '(während Live-Dienst)');
             bindSelfToggle('my-pref-show-roster', 'my-pref-roster-lock', 'my-pref-roster-wrap', ef.rosterImport, sp.showRosterImport, '(PDF/Foto/Text in Tab 1)');
             const kpiChk = document.getElementById('my-pref-show-kpis');
@@ -27210,7 +28789,9 @@ out center tags;`;
             const selfPrefs = {
                 guestTravelAi: readChk('my-pref-guest-travel', prevSp.guestTravelAi),
                 smartSuggestions: readChk('my-pref-smart-sugg', prevSp.smartSuggestions),
+                shiftAiMerge: readChk('my-pref-shift-ai-merge', prevSp.shiftAiMerge),
                 liveModeDetect: readChk('my-pref-livemode', prevSp.liveModeDetect),
+                shuntingDetect: readChk('my-pref-shunting', prevSp.shuntingDetect),
                 autoCarDetect: readChk('my-pref-autocar', prevSp.autoCarDetect),
                 showQuickKpis: readChk('my-pref-show-kpis', prevSp.showQuickKpis),
                 showRosterImport: readChk('my-pref-show-roster', prevSp.showRosterImport),
@@ -31018,6 +32599,7 @@ Antworte ausschließlich als kompaktes JSON:
                         `Aktuelle Zusatzzeiten: Gastfahrt ${guestMinCur} Min., unbezahlte Unterbrechung ${unpaidMinCur} Min.`,
                         notes ? `Notiz / Dienstplan-Text (WICHTIG – alle Uhrzeiten, Züge, Gastfahrten, Pausen & Bahnhöfe daraus übernehmen!): ${notes}` : '',
                         gpsStops.length ? `Aufgezeichnete GPS-Betriebsstellen (Ril 100): ${gpsStops.join(' -> ')}` : '',
+                        (existingShift && existingShift.plannedSnapshot && isEffectiveFeatureEnabled('shiftAiMerge', existingShift.employeeId)) ? `Ursprünglich vorgeplante Schicht (SOLL-Referenz zum gegenseitigen Ergänzen von Zugnummern/Betriebsstellen/Ablauf): ${JSON.stringify(existingShift.plannedSnapshot)}` : '',
                         `Betriebsübliche Tätigkeiten: ${actCatalog}`,
                         editingShiftActivities.length
                             ? `Bereits eingetragene Aktivitäten (NICHT löschen, Zeiten beibehalten; nur offene Lücken davor/dazwischen/danach sinnvoll schließen, Zwischenzeiten als "Übergang" oder bei >= 30 Min. Pause kennzeichnen): ${JSON.stringify(editingShiftActivities)}`
@@ -31142,7 +32724,9 @@ Antworte ausschließlich als kompaktes JSON:
                 showToast('⚠️ Es läuft bereits eine Live-Schicht – bitte zuerst beenden.', 'error');
                 return;
             }
-            const startLoc = (appState.gpsEnabled && lastGpsFix && lastGpsFix.code !== 'GPS') ? lastGpsFix.shortLabel : (s.fromStation || s.from || '');
+            const effTiming = resolveEffectiveLiveStartWithPlan(s, new Date());
+            const planFromLoc = s.fromStation || s.from || '';
+            const startLoc = (appState.gpsEnabled && lastGpsFix && lastGpsFix.code !== 'GPS') ? lastGpsFix.shortLabel : planFromLoc;
             lastTrackedStationLabel = startLoc;
             gpsPrevAccurateFix = (appState.gpsEnabled && lastGpsFix && lastGpsFix.accuracy <= 180)
                 ? { lat: lastGpsFix.lat, lng: lastGpsFix.lng, accuracy: lastGpsFix.accuracy, ts: lastGpsFix.ts || Date.now() }
@@ -31151,27 +32735,44 @@ Antworte ausschließlich als kompaktes JSON:
             gpsCandidateHits = 0;
             gpsTrailStations = startLoc ? [startLoc] : [];
             const plannedActs = toArraySafe(s.activities).map(normalizeShiftActivityItem);
+            const initActivities = buildInitialLiveActivitiesFromPlan(s, plannedActs, effTiming, startLoc);
             const ls = {
                 sourceShiftId: s.id,
                 employeeId: currentUser.id,
-                date: todayIso(),
-                startIso: new Date().toISOString(),
-                startHM: nowTimeHM(),
+                date: effTiming.date,
+                startIso: effTiming.startIso,
+                startHM: effTiming.startHM,
+                actualStartDate: effTiming.actualStartDate,
+                actualStartHM: effTiming.actualStartHM,
+                actualStartIso: effTiming.actualStartIso,
+                paidFromPlanStart: effTiming.paidFromPlanStart,
                 customer: s.customer || 'HHPI',
                 adHoc: Number(s.adHoc) || 0,
                 umlauf: s.umlauf || '',
                 train: s.train || '',
-                activities: [{ type: 'dienst', label: startLoc ? `Dienstbeginn (${startLoc})` : 'Dienstbeginn', start: nowTimeHM(), end: '', startLoc, endLoc: '' }],
+                activities: initActivities,
                 plannedActivities: plannedActs,
-                passedStations: startLoc ? [{ time: nowTimeHM(), code: (lastGpsFix && lastGpsFix.code) || '', name: (lastGpsFix && lastGpsFix.name) || startLoc, label: startLoc, distKm: (lastGpsFix && lastGpsFix.distKm != null) ? Number(lastGpsFix.distKm.toFixed(2)) : 0, interpolated: false }] : []
+                plannedMeta: {
+                    date: s.date || '',
+                    start: s.start || '',
+                    end: s.end || '',
+                    fromStation: planFromLoc,
+                    toStation: s.toStation || s.to || '',
+                    hotelStay: s.hotelStay || 'auto',
+                    vmaType: s.vmaType || 'auto',
+                    notes: s.notes || ''
+                },
+                passedStations: startLoc ? [{ time: effTiming.actualStartHM, code: (lastGpsFix && lastGpsFix.code) || '', name: (lastGpsFix && lastGpsFix.name) || startLoc, label: startLoc, distKm: (lastGpsFix && lastGpsFix.distKm != null) ? Number(lastGpsFix.distKm.toFixed(2)) : 0, interpolated: false }] : []
             };
             setActiveLiveShift(ls);
             closeShiftModal();
             switchTab('shifts');
             if (appState.gpsEnabled) { startGpsWatch(); if (!startLoc) refreshGpsOnce(false); }
             syncLiveShiftUI();
+            refineLiveShiftPositionWithAi(ls);
             window.scrollTo({ top: 0, behavior: 'smooth' });
-            showToast(`▶ Geplante Schicht (${s.customer} ${s.umlauf || s.train || ''}) live gestartet!`, 'success');
+            const planHint = effTiming.paidFromPlanStart ? ` – bezahlt ab Planbeginn ${effTiming.startHM}` : '';
+            showToast(`🔗 Geplante Schicht (${s.customer} ${s.umlauf || s.train || ''}) live gestartet${planHint}!`, 'success');
         }
 
         function openEditShiftModal(id) {
@@ -41189,7 +42790,9 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                                     bcChip,
                                     chip('guestTravelAi', '🚄+🚕 Gastf.-KI', 'bg-amber-900/70 border-amber-400/60 text-amber-100'),
                                     chip('smartSuggestions', '🧠 Mitdenken', 'bg-emerald-900/70 border-emerald-400/60 text-emerald-100'),
+                                    chip('shiftAiMerge', '🤖 Ist↔Plan-KI', 'bg-indigo-900/70 border-indigo-400/60 text-indigo-100'),
                                     chip('liveModeDetect', '🚶🚗🚆 Live-Modus', 'bg-teal-900/70 border-teal-400/60 text-teal-100'),
+                                    chip('shuntingDetect', '🚂 Rangieren', 'bg-indigo-900/70 border-indigo-400/60 text-indigo-100'),
                                     chip('autoCarDetect', '🚗 PKW-GPS', 'bg-amber-950/80 border-amber-400/50 text-amber-200'),
                                     chip('rosterImport', '📥 Dienstplan', 'bg-sky-900/75 border-sky-400/55 text-sky-100'),
                                     chip('shiftPreCheck', '🛡️ Abgabe-Check', 'bg-indigo-900/75 border-indigo-400/55 text-indigo-100')
@@ -41258,7 +42861,9 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
             const labels = {
                 guestTravelAi: '🚄+🚕 KI-Gastfahrt-Reisezeit',
                 smartSuggestions: '🧠 Mitdenkende Vorschläge',
+                shiftAiMerge: '🤖 KI-Schicht-Abgleich (Ist ↔ Plan)',
                 liveModeDetect: '🚶🚗🚆 Live-Bewegungserkennung',
+                shuntingDetect: '🚂 Automatische Rangiererkennung',
                 autoCarDetect: '🚗 Auto-PKW-Erkennung (GPS)',
                 rosterImport: '📥 Dienstplan-Import',
                 shiftPreCheck: '🛡️ Schicht-Prüfung vor Abgabe'
@@ -41325,7 +42930,7 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
             renderEmployeeModalCustomerCheckboxes(['ALL']);
             const bcNew = document.getElementById('emp-edit-bahncard100'); if (bcNew) bcNew.checked = false;
             const acEl = document.getElementById('emp-edit-autocar'); if (acEl) acEl.checked = true;
-            ['emp-edit-feat-guest-ai','emp-edit-feat-smart','emp-edit-feat-livemode','emp-edit-feat-roster','emp-edit-feat-shiftcheck'].forEach(fid => { const el = document.getElementById(fid); if (el) el.checked = true; });
+            ['emp-edit-feat-guest-ai','emp-edit-feat-smart','emp-edit-feat-shift-ai-merge','emp-edit-feat-livemode','emp-edit-feat-shunting','emp-edit-feat-roster','emp-edit-feat-shiftcheck'].forEach(fid => { const el = document.getElementById(fid); if (el) el.checked = true; });
             const vlAct = document.getElementById('emp-edit-vl-active'); if (vlAct) vlAct.checked = false;
             const vlEmp = document.getElementById('emp-edit-vl-employer'); if (vlEmp) vlEmp.value = '40';
             const vlAn = document.getElementById('emp-edit-vl-employee'); if (vlAn) vlAn.value = '0';
@@ -41358,7 +42963,9 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
             const acEl = document.getElementById('emp-edit-autocar'); if (acEl) acEl.checked = efEdit.autoCarDetect;
             const fgEl = document.getElementById('emp-edit-feat-guest-ai'); if (fgEl) fgEl.checked = efEdit.guestTravelAi;
             const fsEl = document.getElementById('emp-edit-feat-smart'); if (fsEl) fsEl.checked = efEdit.smartSuggestions;
+            const fsamEl = document.getElementById('emp-edit-feat-shift-ai-merge'); if (fsamEl) fsamEl.checked = efEdit.shiftAiMerge;
             const flmEl = document.getElementById('emp-edit-feat-livemode'); if (flmEl) flmEl.checked = efEdit.liveModeDetect;
+            const fshEl = document.getElementById('emp-edit-feat-shunting'); if (fshEl) fshEl.checked = efEdit.shuntingDetect;
             const frEl = document.getElementById('emp-edit-feat-roster'); if (frEl) frEl.checked = efEdit.rosterImport;
             const fcEl = document.getElementById('emp-edit-feat-shiftcheck'); if (fcEl) fcEl.checked = efEdit.shiftPreCheck;
             const vlAct = document.getElementById('emp-edit-vl-active'); if (vlAct) vlAct.checked = Boolean(c.vlActive);
@@ -41433,7 +43040,9 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                 features: {
                     guestTravelAi: Boolean(document.getElementById('emp-edit-feat-guest-ai') ? document.getElementById('emp-edit-feat-guest-ai').checked : true),
                     smartSuggestions: Boolean(document.getElementById('emp-edit-feat-smart') ? document.getElementById('emp-edit-feat-smart').checked : true),
+                    shiftAiMerge: Boolean(document.getElementById('emp-edit-feat-shift-ai-merge') ? document.getElementById('emp-edit-feat-shift-ai-merge').checked : true),
                     liveModeDetect: Boolean(document.getElementById('emp-edit-feat-livemode') ? document.getElementById('emp-edit-feat-livemode').checked : true),
+                    shuntingDetect: Boolean(document.getElementById('emp-edit-feat-shunting') ? document.getElementById('emp-edit-feat-shunting').checked : true),
                     autoCarDetect: Boolean(document.getElementById('emp-edit-autocar') ? document.getElementById('emp-edit-autocar').checked : true),
                     rosterImport: Boolean(document.getElementById('emp-edit-feat-roster') ? document.getElementById('emp-edit-feat-roster').checked : true),
                     shiftPreCheck: Boolean(document.getElementById('emp-edit-feat-shiftcheck') ? document.getElementById('emp-edit-feat-shiftcheck').checked : true)

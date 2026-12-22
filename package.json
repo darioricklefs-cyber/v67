@@ -1,7 +1,7 @@
 {
   "name": "red-railtime",
-  "version": "1.93.0",
-  "description": "RED RailTime v94 – Individuelle Kundenauswahl (EVU) pro Mitarbeiter + prominenter 1-Tipp-Schalter für Gestensteuerung & Minimal-Ansicht in Kopfzeile & Einstellungen (v1.93.0 / versionCode 19300)",
+  "version": "2.3.0",
+  "description": "RED RailTime v104 – Live-Schichtfortschritt & KI-/GPS-Positionsanzeige in vorgeplanten Schichten (Erledigt grün ✓ · Aktuell hervorgehoben ▶ · Offen, aufgeräumt & bugfrei) (v2.3.0 / versionCode 20300)",
   "private": true,
   "scripts": {
     "cap:sync": "npx cap sync android"

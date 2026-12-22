@@ -623,6 +623,79 @@ public class GoogleDocScannerPlugin extends Plugin {
         }
     }
 
+
+    // =========================================================================
+    // NATIVER ANDROID LOGIN-SPEICHER (SHAREDPREFERENCES – ÜBERLEBT UPDATES & WEBVIEW-RESETS)
+    // =========================================================================
+    private static final String AUTH_PREFS_NAME = "red_railtime_native_auth_v1";
+
+    @PluginMethod
+    public void saveNativeAuthSession(PluginCall call) {
+        try {
+            Context ctx = getContext();
+            if (ctx == null) { call.resolve(new JSObject().put("saved", false)); return; }
+            SharedPreferences sp = ctx.getSharedPreferences(AUTH_PREFS_NAME, Context.MODE_PRIVATE);
+            SharedPreferences.Editor ed = sp.edit();
+            String id = call.getString("id", "");
+            if (id != null && !id.trim().isEmpty()) {
+                ed.putString("session_id", id.trim());
+                ed.putString("session_name", call.getString("name", ""));
+                ed.putString("session_email", call.getString("email", ""));
+                ed.putString("session_role", call.getString("role", "employee"));
+            }
+            String csUrl = call.getString("cloudUrl", null);
+            if (csUrl != null && !csUrl.trim().isEmpty()) {
+                ed.putString("cloud_url", csUrl.trim());
+                ed.putString("cloud_secret", call.getString("cloudSecret", ""));
+                ed.putBoolean("cloud_enabled", call.getBoolean("cloudEnabled", true));
+            }
+            ed.apply();
+            call.resolve(new JSObject().put("saved", true));
+        } catch (Exception e) {
+            call.resolve(new JSObject().put("saved", false));
+        }
+    }
+
+    @PluginMethod
+    public void loadNativeAuthSession(PluginCall call) {
+        JSObject res = new JSObject();
+        try {
+            Context ctx = getContext();
+            if (ctx == null) { call.resolve(res); return; }
+            SharedPreferences sp = ctx.getSharedPreferences(AUTH_PREFS_NAME, Context.MODE_PRIVATE);
+            String id = sp.getString("session_id", "");
+            if (id != null && !id.isEmpty()) {
+                res.put("id", id);
+                res.put("name", sp.getString("session_name", ""));
+                res.put("email", sp.getString("session_email", ""));
+                res.put("role", sp.getString("session_role", "employee"));
+            }
+            String csUrl = sp.getString("cloud_url", "");
+            if (csUrl != null && !csUrl.isEmpty()) {
+                res.put("cloudUrl", csUrl);
+                res.put("cloudSecret", sp.getString("cloud_secret", ""));
+                res.put("cloudEnabled", sp.getBoolean("cloud_enabled", true));
+            }
+            call.resolve(res);
+        } catch (Exception e) {
+            call.resolve(res);
+        }
+    }
+
+    @PluginMethod
+    public void clearNativeAuthSession(PluginCall call) {
+        try {
+            Context ctx = getContext();
+            if (ctx != null) {
+                SharedPreferences sp = ctx.getSharedPreferences(AUTH_PREFS_NAME, Context.MODE_PRIVATE);
+                sp.edit().remove("session_id").remove("session_name").remove("session_email").remove("session_role").apply();
+            }
+            call.resolve(new JSObject().put("cleared", true));
+        } catch (Exception e) {
+            call.resolve(new JSObject().put("cleared", false));
+        }
+    }
+
     // =========================================================================
     // PERMANENTER HINTERGRUND-STANDORTDIENST (FOREGROUND SERVICE + STATUSLEISTE)
     // =========================================================================
@@ -655,16 +728,81 @@ public class GoogleDocScannerPlugin extends Plugin {
         }
     }
 
+    private boolean hasLocationPermission(Context ctx) {
+        if (ctx == null) return false;
+        boolean fine = androidx.core.content.ContextCompat.checkSelfPermission(
+            ctx, android.Manifest.permission.ACCESS_FINE_LOCATION
+        ) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        boolean coarse = androidx.core.content.ContextCompat.checkSelfPermission(
+            ctx, android.Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        return fine || coarse;
+    }
+
+    private boolean hasNotificationPermission(Context ctx) {
+        if (ctx == null) return true;
+        if (Build.VERSION.SDK_INT >= 33) {
+            return androidx.core.content.ContextCompat.checkSelfPermission(
+                ctx, "android.permission.POST_NOTIFICATIONS"
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        }
+        return true;
+    }
+
+    private void requestMissingRuntimePermissions(Context ctx) {
+        Activity act = getActivity();
+        if (ctx == null || act == null) return;
+        java.util.List<String> req = new java.util.ArrayList<>();
+        if (!hasLocationPermission(ctx)) {
+            req.add(android.Manifest.permission.ACCESS_FINE_LOCATION);
+            req.add(android.Manifest.permission.ACCESS_COARSE_LOCATION);
+        }
+        if (Build.VERSION.SDK_INT >= 33 && !hasNotificationPermission(ctx)) {
+            req.add("android.permission.POST_NOTIFICATIONS");
+        }
+        if (!req.isEmpty()) {
+            try {
+                androidx.core.app.ActivityCompat.requestPermissions(act, req.toArray(new String[0]), 44805);
+            } catch (Exception ignored) {}
+        }
+    }
+
+    @PluginMethod
+    public void requestLocationAndNotificationPermissions(PluginCall call) {
+        Context ctx = getContext();
+        requestMissingRuntimePermissions(ctx);
+        JSObject res = new JSObject();
+        res.put("location", hasLocationPermission(ctx));
+        res.put("notifications", hasNotificationPermission(ctx));
+        call.resolve(res);
+    }
+
     @PluginMethod
     public void startBackgroundLocation(PluginCall call) {
         activeInstance = this;
         Context ctx = getContext();
         int intervalSec = call.getInt("intervalSec", 30);
-        if (intervalSec < 10) intervalSec = 10;
+        if (intervalSec < 5) intervalSec = 5;
         if (intervalSec > 300) intervalSec = 300;
         String initialLabel = call.getString("label", "");
         if (initialLabel != null && !initialLabel.trim().isEmpty()) {
             lastKnownStatusText = initialLabel.trim();
+        }
+
+        boolean hasLoc = hasLocationPermission(ctx);
+        boolean hasNotif = hasNotificationPermission(ctx);
+        if (!hasLoc || !hasNotif) {
+            requestMissingRuntimePermissions(ctx);
+        }
+        if (!hasLoc) {
+            JSObject res = new JSObject();
+            res.put("started", false);
+            res.put("running", false);
+            res.put("needsPermission", true);
+            res.put("location", false);
+            res.put("notifications", hasNotif);
+            call.resolve(res);
+            return;
         }
 
         try {
@@ -679,10 +817,16 @@ public class GoogleDocScannerPlugin extends Plugin {
             JSObject res = new JSObject();
             res.put("started", true);
             res.put("running", true);
+            res.put("needsPermission", !hasNotif);
+            res.put("location", true);
+            res.put("notifications", hasNotif);
             call.resolve(res);
         } catch (Exception e) {
             JSObject res = new JSObject();
             res.put("started", false);
+            res.put("running", false);
+            res.put("location", hasLoc);
+            res.put("notifications", hasNotif);
             res.put("error", e.getMessage());
             call.resolve(res);
         }
@@ -742,7 +886,7 @@ public class GoogleDocScannerPlugin extends Plugin {
     }
 
     public static class BgLocationService extends android.app.Service implements android.location.LocationListener {
-        private static final String CHANNEL_ID = "red_railtime_bg_gps";
+        private static final String CHANNEL_ID = "red_railtime_bg_gps_v2";
         private static final int NOTIF_ID = 49100;
         private android.location.LocationManager locMgr;
         private android.os.PowerManager.WakeLock wakeLock;
@@ -762,7 +906,7 @@ public class GoogleDocScannerPlugin extends Plugin {
             bgServiceRunning = true;
             if (intent != null) {
                 int sec = intent.getIntExtra("intervalSec", 30);
-                minTimeMs = Math.max(10000L, Math.min(300000L, sec * 1000L));
+                minTimeMs = Math.max(5000L, Math.min(300000L, sec * 1000L));
                 String lbl = intent.getStringExtra("label");
                 if (lbl != null && !lbl.trim().isEmpty()) {
                     lastKnownStatusText = lbl.trim();
@@ -792,11 +936,15 @@ public class GoogleDocScannerPlugin extends Plugin {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 android.app.NotificationChannel ch = new android.app.NotificationChannel(
                     CHANNEL_ID,
-                    "RED RailTime Standort-Erfassung",
-                    android.app.NotificationManager.IMPORTANCE_LOW
+                    "RED RailTime Live-Standort",
+                    android.app.NotificationManager.IMPORTANCE_DEFAULT
                 );
-                ch.setDescription("Dauerhafte Standorterfassung für Streckenkunde im Hintergrund und bei gesperrtem Bildschirm");
+                ch.setDescription("Zeigt deinen aktuellen Standort (Ril 100) permanent in der Statusleiste für die Hintergrund-Streckenkunde");
+                ch.setSound(null, null);
+                ch.enableVibration(false);
+                ch.enableLights(false);
                 ch.setShowBadge(false);
+                ch.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
                 android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
                 if (nm != null) nm.createNotificationChannel(ch);
             }
@@ -815,14 +963,19 @@ public class GoogleDocScannerPlugin extends Plugin {
                 : new android.app.Notification.Builder(this);
 
             String safeText = (text != null && !text.trim().isEmpty()) ? text.trim() : "Standort wird permanent erfasst";
-            return b.setContentTitle("RED RailTime · Standort aktiv")
+            b.setContentTitle("RED RailTime · Standort wird erfasst")
                 .setContentText(safeText)
                 .setStyle(new android.app.Notification.BigTextStyle().bigText(safeText))
                 .setSmallIcon(android.R.drawable.ic_menu_mylocation)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
-                .setContentIntent(pi)
-                .build();
+                .setCategory(android.app.Notification.CATEGORY_SERVICE)
+                .setVisibility(android.app.Notification.VISIBILITY_PUBLIC)
+                .setContentIntent(pi);
+            if (Build.VERSION.SDK_INT >= 31) {
+                b.setForegroundServiceBehavior(android.app.Notification.FOREGROUND_SERVICE_IMMEDIATE);
+            }
+            return b.build();
         }
 
         private void acquireWakeLock() {
@@ -853,7 +1006,8 @@ public class GoogleDocScannerPlugin extends Plugin {
                 if (!hasFine) return;
 
                 if (locMgr.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER)) {
-                    locMgr.requestLocationUpdates(android.location.LocationManager.GPS_PROVIDER, minTimeMs, 15f, this, android.os.Looper.getMainLooper());
+                    float minDistM = (minTimeMs <= 10000L) ? 5f : 15f;
+                    locMgr.requestLocationUpdates(android.location.LocationManager.GPS_PROVIDER, minTimeMs, minDistM, this, android.os.Looper.getMainLooper());
                     android.location.Location last = locMgr.getLastKnownLocation(android.location.LocationManager.GPS_PROVIDER);
                     if (last != null) onLocationChanged(last);
                 }
