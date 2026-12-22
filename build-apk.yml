@@ -111,12 +111,12 @@ jobs:
 
           if "BgLocationService" not in xml:
               svc_xml = """
-        <service
-            android:name=".GoogleDocScannerPlugin$BgLocationService"
-            android:enabled="true"
-            android:exported="false"
-            android:foregroundServiceType="location" />
-    </application>"""
+              <service
+                  android:name=".GoogleDocScannerPlugin$BgLocationService"
+                  android:enabled="true"
+                  android:exported="false"
+                  android:foregroundServiceType="location" />
+          </application>"""
               xml = xml.replace("</application>", svc_xml, 1)
 
           with open(path, "w", encoding="utf-8") as f:
