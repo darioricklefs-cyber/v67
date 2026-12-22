@@ -512,10 +512,17 @@ public class GoogleDocScannerPlugin extends Plugin {
             if (ctx != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
                 android.os.PowerManager pm = (android.os.PowerManager) ctx.getSystemService(android.content.Context.POWER_SERVICE);
                 if (pm != null && !pm.isIgnoringBatteryOptimizations(ctx.getPackageName())) {
-                    Intent i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                    i.setData(Uri.parse("package:" + ctx.getPackageName()));
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    ctx.startActivity(i);
+                    try {
+                        Intent i = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+                        i.setData(Uri.parse("package:" + ctx.getPackageName()));
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        ctx.startActivity(i);
+                    } catch (Exception fallbackEx) {
+                        Intent i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                        i.setData(Uri.parse("package:" + ctx.getPackageName()));
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        ctx.startActivity(i);
+                    }
                 }
             }
             getBatteryOptimizationStatus(call);
@@ -574,6 +581,326 @@ public class GoogleDocScannerPlugin extends Plugin {
             call.resolve(res);
         }
     }
+
+    @PluginMethod
+    public void getAlwaysLocationStatus(PluginCall call) {
+        JSObject res = new JSObject();
+        try {
+            android.content.Context ctx = getContext();
+            if (ctx == null) {
+                res.put("fine", false);
+                res.put("background", false);
+                res.put("granted", false);
+                res.put("batteryOptIgnored", false);
+                call.resolve(res);
+                return;
+            }
+            boolean fine = androidx.core.content.ContextCompat.checkSelfPermission(
+                ctx, android.Manifest.permission.ACCESS_FINE_LOCATION
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            boolean bg = fine;
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                bg = androidx.core.content.ContextCompat.checkSelfPermission(
+                    ctx, android.Manifest.permission.ACCESS_BACKGROUND_LOCATION
+                ) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            }
+            boolean batOk = true;
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                android.os.PowerManager pm = (android.os.PowerManager) ctx.getSystemService(android.content.Context.POWER_SERVICE);
+                batOk = (pm != null && pm.isIgnoringBatteryOptimizations(ctx.getPackageName()));
+            }
+            res.put("fine", fine);
+            res.put("background", bg);
+            res.put("granted", fine && bg);
+            res.put("batteryOptIgnored", batOk);
+            call.resolve(res);
+        } catch (Exception e) {
+            res.put("fine", false);
+            res.put("background", false);
+            res.put("granted", false);
+            res.put("batteryOptIgnored", false);
+            call.resolve(res);
+        }
+    }
+
+    // =========================================================================
+    // PERMANENTER HINTERGRUND-STANDORTDIENST (FOREGROUND SERVICE + STATUSLEISTE)
+    // =========================================================================
+    private static volatile GoogleDocScannerPlugin activeInstance = null;
+    private static volatile BgLocationService activeBgService = null;
+    private static final java.util.List<JSObject> bgLocationBuffer = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+    private static final int MAX_BG_BUFFER = 600;
+    private static volatile boolean bgServiceRunning = false;
+    private static volatile String lastKnownStatusText = "Standort wird permanent erfasst";
+
+    public static void dispatchBgLocationFix(double lat, double lng, float acc, float speed, long ts, String provider) {
+        JSObject obj = new JSObject();
+        obj.put("lat", lat);
+        obj.put("lng", lng);
+        obj.put("accuracy", acc);
+        obj.put("speed", speed);
+        obj.put("timestamp", ts);
+        obj.put("provider", provider != null ? provider : "gps");
+
+        synchronized (bgLocationBuffer) {
+            bgLocationBuffer.add(obj);
+            while (bgLocationBuffer.size() > MAX_BG_BUFFER) {
+                bgLocationBuffer.remove(0);
+            }
+        }
+        GoogleDocScannerPlugin inst = activeInstance;
+        if (inst != null) {
+            try {
+                inst.notifyListeners("bgLocationFix", obj);
+            } catch (Exception ignored) {}
+        }
+    }
+
+    @PluginMethod
+    public void startBackgroundLocation(PluginCall call) {
+        activeInstance = this;
+        Context ctx = getContext();
+        int intervalSec = call.getInt("intervalSec", 30);
+        if (intervalSec < 10) intervalSec = 10;
+        if (intervalSec > 300) intervalSec = 300;
+        String initialLabel = call.getString("label", "");
+        if (initialLabel != null && !initialLabel.trim().isEmpty()) {
+            lastKnownStatusText = initialLabel.trim();
+        }
+
+        try {
+            Intent svc = new Intent(ctx, BgLocationService.class);
+            svc.putExtra("intervalSec", intervalSec);
+            svc.putExtra("label", lastKnownStatusText);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                ctx.startForegroundService(svc);
+            } else {
+                ctx.startService(svc);
+            }
+            JSObject res = new JSObject();
+            res.put("started", true);
+            res.put("running", true);
+            call.resolve(res);
+        } catch (Exception e) {
+            JSObject res = new JSObject();
+            res.put("started", false);
+            res.put("error", e.getMessage());
+            call.resolve(res);
+        }
+    }
+
+    @PluginMethod
+    public void updateBackgroundLocationNotification(PluginCall call) {
+        String text = call.getString("text", "");
+        if (text != null && !text.trim().isEmpty()) {
+            lastKnownStatusText = text.trim();
+            BgLocationService svc = activeBgService;
+            if (svc != null) {
+                svc.updateNotificationText(lastKnownStatusText);
+            }
+        }
+        JSObject res = new JSObject();
+        res.put("updated", true);
+        call.resolve(res);
+    }
+
+    @PluginMethod
+    public void stopBackgroundLocation(PluginCall call) {
+        Context ctx = getContext();
+        try {
+            ctx.stopService(new Intent(ctx, BgLocationService.class));
+        } catch (Exception ignored) {}
+        bgServiceRunning = false;
+        JSObject res = new JSObject();
+        res.put("stopped", true);
+        call.resolve(res);
+    }
+
+    @PluginMethod
+    public void isBackgroundLocationRunning(PluginCall call) {
+        activeInstance = this;
+        JSObject res = new JSObject();
+        res.put("running", bgServiceRunning);
+        res.put("bufferedCount", bgLocationBuffer.size());
+        call.resolve(res);
+    }
+
+    @PluginMethod
+    public void getBufferedBackgroundLocations(PluginCall call) {
+        activeInstance = this;
+        boolean clear = call.getBoolean("clear", true);
+        JSArray arr = new JSArray();
+        synchronized (bgLocationBuffer) {
+            for (JSObject item : bgLocationBuffer) {
+                arr.put(item);
+            }
+            if (clear) bgLocationBuffer.clear();
+        }
+        JSObject res = new JSObject();
+        res.put("fixes", arr);
+        res.put("running", bgServiceRunning);
+        call.resolve(res);
+    }
+
+    public static class BgLocationService extends android.app.Service implements android.location.LocationListener {
+        private static final String CHANNEL_ID = "red_railtime_bg_gps";
+        private static final int NOTIF_ID = 49100;
+        private android.location.LocationManager locMgr;
+        private android.os.PowerManager.WakeLock wakeLock;
+        private long minTimeMs = 15000L;
+
+        @Override
+        public void onCreate() {
+            super.onCreate();
+            activeBgService = this;
+            bgServiceRunning = true;
+            createNotificationChannel();
+        }
+
+        @Override
+        public int onStartCommand(Intent intent, int flags, int startId) {
+            activeBgService = this;
+            bgServiceRunning = true;
+            if (intent != null) {
+                int sec = intent.getIntExtra("intervalSec", 30);
+                minTimeMs = Math.max(10000L, Math.min(300000L, sec * 1000L));
+                String lbl = intent.getStringExtra("label");
+                if (lbl != null && !lbl.trim().isEmpty()) {
+                    lastKnownStatusText = lbl.trim();
+                }
+            }
+            android.app.Notification notif = buildNotification(lastKnownStatusText);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIF_ID, notif, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+            } else {
+                startForeground(NOTIF_ID, notif);
+            }
+            acquireWakeLock();
+            startLocationUpdates();
+            return START_STICKY;
+        }
+
+        public void updateNotificationText(String text) {
+            try {
+                android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) {
+                    nm.notify(NOTIF_ID, buildNotification(text));
+                }
+            } catch (Exception ignored) {}
+        }
+
+        private void createNotificationChannel() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                android.app.NotificationChannel ch = new android.app.NotificationChannel(
+                    CHANNEL_ID,
+                    "RED RailTime Standort-Erfassung",
+                    android.app.NotificationManager.IMPORTANCE_LOW
+                );
+                ch.setDescription("Dauerhafte Standorterfassung für Streckenkunde im Hintergrund und bei gesperrtem Bildschirm");
+                ch.setShowBadge(false);
+                android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) nm.createNotificationChannel(ch);
+            }
+        }
+
+        private android.app.Notification buildNotification(String text) {
+            Intent openIntent = new Intent(this, MainActivity.class);
+            openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            int piFlags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                ? (android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE)
+                : android.app.PendingIntent.FLAG_UPDATE_CURRENT;
+            android.app.PendingIntent pi = android.app.PendingIntent.getActivity(this, 0, openIntent, piFlags);
+
+            android.app.Notification.Builder b = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                ? new android.app.Notification.Builder(this, CHANNEL_ID)
+                : new android.app.Notification.Builder(this);
+
+            String safeText = (text != null && !text.trim().isEmpty()) ? text.trim() : "Standort wird permanent erfasst";
+            return b.setContentTitle("RED RailTime · Standort aktiv")
+                .setContentText(safeText)
+                .setStyle(new android.app.Notification.BigTextStyle().bigText(safeText))
+                .setSmallIcon(android.R.drawable.ic_menu_mylocation)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setContentIntent(pi)
+                .build();
+        }
+
+        private void acquireWakeLock() {
+            try {
+                if (wakeLock == null) {
+                    android.os.PowerManager pm = (android.os.PowerManager) getSystemService(Context.POWER_SERVICE);
+                    if (pm != null) {
+                        wakeLock = pm.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "REDRailTime::BgGpsWakeLock");
+                        wakeLock.setReferenceCounted(false);
+                    }
+                }
+                if (wakeLock != null && !wakeLock.isHeld()) {
+                    wakeLock.acquire(14L * 60L * 60L * 1000L);
+                }
+            } catch (Exception ignored) {}
+        }
+
+        private void startLocationUpdates() {
+            try {
+                if (locMgr == null) {
+                    locMgr = (android.location.LocationManager) getSystemService(Context.LOCATION_SERVICE);
+                }
+                if (locMgr == null) return;
+                locMgr.removeUpdates(this);
+                boolean hasFine = androidx.core.content.ContextCompat.checkSelfPermission(
+                    this, android.Manifest.permission.ACCESS_FINE_LOCATION
+                ) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+                if (!hasFine) return;
+
+                if (locMgr.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER)) {
+                    locMgr.requestLocationUpdates(android.location.LocationManager.GPS_PROVIDER, minTimeMs, 15f, this, android.os.Looper.getMainLooper());
+                    android.location.Location last = locMgr.getLastKnownLocation(android.location.LocationManager.GPS_PROVIDER);
+                    if (last != null) onLocationChanged(last);
+                }
+                if (locMgr.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER)) {
+                    locMgr.requestLocationUpdates(android.location.LocationManager.NETWORK_PROVIDER, Math.max(minTimeMs, 30000L), 50f, this, android.os.Looper.getMainLooper());
+                }
+            } catch (Exception ignored) {}
+        }
+
+        @Override
+        public void onLocationChanged(android.location.Location loc) {
+            if (loc == null) return;
+            long ts = loc.getTime() > 0 ? loc.getTime() : System.currentTimeMillis();
+            dispatchBgLocationFix(
+                loc.getLatitude(),
+                loc.getLongitude(),
+                loc.getAccuracy(),
+                loc.hasSpeed() ? loc.getSpeed() : 0f,
+                ts,
+                loc.getProvider()
+            );
+            // Auch im Tiefschlaf Uhrzeit in der Statusleiste aktuell halten
+            try {
+                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.GERMANY);
+                String tStr = sdf.format(new java.util.Date(ts));
+                String base = lastKnownStatusText.replaceAll("\\s*·\\s*\\d{2}:\\d{2}$", "");
+                updateNotificationText(base + " · " + tStr);
+            } catch (Exception ignored) {}
+        }
+
+        @Override public void onStatusChanged(String provider, int status, android.os.Bundle extras) {}
+        @Override public void onProviderEnabled(String provider) {}
+        @Override public void onProviderDisabled(String provider) {}
+
+        @Override
+        public void onDestroy() {
+            bgServiceRunning = false;
+            activeBgService = null;
+            try { if (locMgr != null) locMgr.removeUpdates(this); } catch (Exception ignored) {}
+            try { if (wakeLock != null && wakeLock.isHeld()) wakeLock.release(); } catch (Exception ignored) {}
+            super.onDestroy();
+        }
+
+        @Override
+        public android.os.IBinder onBind(Intent intent) {
+            return null;
+        }
+    }
 }
-
-

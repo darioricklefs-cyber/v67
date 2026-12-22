@@ -1,7 +1,7 @@
 {
   "name": "red-railtime",
-  "version": "1.79.0",
-  "description": "RED RailTime v80 – Permanenter Hintergrund-Standort (Immer zulassen, ohne Standby-Button) & Xiaomi-Login-Fix mit synchronem SharedPreferences.commit() (v1.79.0 / versionCode 17900)",
+  "version": "1.93.0",
+  "description": "RED RailTime v94 – Individuelle Kundenauswahl (EVU) pro Mitarbeiter + prominenter 1-Tipp-Schalter für Gestensteuerung & Minimal-Ansicht in Kopfzeile & Einstellungen (v1.93.0 / versionCode 19300)",
   "private": true,
   "scripts": {
     "cap:sync": "npx cap sync android"
