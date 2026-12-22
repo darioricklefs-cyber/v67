@@ -25,6 +25,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(GoogleDocScannerPlugin.class);
+        registerPlugin(RailTimeBackgroundGpsPlugin.class);
         super.onCreate(savedInstanceState);
         handleIncomingShareIntent(getIntent());
     }

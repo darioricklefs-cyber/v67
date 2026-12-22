@@ -335,6 +335,42 @@
             -webkit-user-select: none;
             -webkit-touch-callout: none;
         }
+
+        /* ===================== RIL-100 BETRIEBSSTELLEN-AUSWAHL (100 % DECKEND & KONTRASTREICH) ===================== */
+        #ril100-autocomplete-popup {
+            background-color: #07142b !important;
+            border: 2px solid #38bdf8 !important;
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(56, 189, 248, 0.35) !important;
+            opacity: 1 !important;
+        }
+        #ril100-autocomplete-popup .ril100-pop-hdr {
+            background-color: #0c2146 !important;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+        }
+        #ril100-autocomplete-popup button {
+            background-color: #07142b;
+        }
+        #ril100-autocomplete-popup button:hover,
+        #ril100-autocomplete-popup button:active {
+            background-color: #103263 !important;
+        }
+        body.light-mode #ril100-autocomplete-popup {
+            background-color: #ffffff !important;
+            border-color: #2563eb !important;
+            box-shadow: 0 18px 42px rgba(15, 23, 42, 0.28) !important;
+        }
+        body.light-mode #ril100-autocomplete-popup .ril100-pop-hdr {
+            background-color: #eff6ff !important;
+            color: #1e3a8a !important;
+            border-bottom-color: rgba(37, 99, 235, 0.25);
+        }
+        body.light-mode #ril100-autocomplete-popup button {
+            background-color: #ffffff;
+        }
+        body.light-mode #ril100-autocomplete-popup button:hover,
+        body.light-mode #ril100-autocomplete-popup button:active {
+            background-color: #dbeafe !important;
+        }
     </style>
 </head>
 <body class="pb-12">
@@ -473,7 +509,7 @@
                         <span id="login-shared-receipt-hint" class="hidden px-3 py-1 rounded-full bg-amber-950/85 border border-amber-400/50 text-[10px] font-bold text-amber-200">📥 Geteilte Rechnung/Beleg wartet – bitte kurz anmelden</span>
                         <span id="login-sync-status-hint" class="text-[10px] text-slate-400"></span>
                     </div>
-                    <div class="text-[11px] text-slate-500">RED Ricklefs Eisenbahn-Dienstleistungen GmbH · Varel · <span class="font-mono text-sky-400/80">v1.70.0</span></div>
+                    <div class="text-[11px] text-slate-500">RED Ricklefs Eisenbahn-Dienstleistungen GmbH · Varel · <span class="font-mono text-sky-400/80">v1.77.0</span></div>
                 </div>
             </div>
         </div>
@@ -1122,7 +1158,7 @@
             <div class="glass-panel rounded-2xl p-4 space-y-3 border border-sky-400/25">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h2 id="settings-main-heading" class="text-base font-extrabold text-white flex flex-wrap items-center gap-2">⚙️ Verwaltung &amp; Einstellungen <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-950/90 border border-sky-400/35 text-sky-300">App v1.70.0</span></h2>
+                        <h2 id="settings-main-heading" class="text-base font-extrabold text-white flex flex-wrap items-center gap-2">⚙️ Verwaltung &amp; Einstellungen <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-950/90 border border-sky-400/35 text-sky-300">App v1.77.0</span></h2>
                         <p id="settings-main-subtitle" class="text-[11px] text-sky-200/75">Aufgeräumt nach Bereichen – alle Funktionen sind optional ein- und ausschaltbar (auch einzeln pro Mitarbeiter).</p>
                     </div>
                     <div id="settings-chef-acc-btns" data-chef-only="1" class="flex gap-1.5">
@@ -1257,6 +1293,20 @@
                             <span class="block text-[10px] text-sky-200/75 mt-0.5">Zeigt dem Chef in Tab 1 live, welcher Mitarbeiter im Dienst ist, was er macht &amp; wo er ist.</span>
                         </span>
                     </label>
+                    <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2.5 p-2.5 rounded-xl bg-[#051024]/90 border border-sky-400/35">
+                        <div class="min-w-0 flex-1">
+                            <div class="font-extrabold text-sky-200">🛰️ Standby-GPS-Intervall (für alle Mitarbeiter · Akku-Sparmodus)</div>
+                            <div class="text-[10px] text-sky-200/75 mt-0.5">Legt zentral fest, wie oft im Hintergrund / Standby geortet wird. Übersprungene Betriebsstellen werden automatisch über die La-Strecken ergänzt.</div>
+                        </div>
+                        <select id="settings-gps-interval" onchange="setGlobalGpsIntervalSec(this.value)" class="pro-input px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">
+                            <option value="15">Alle 15 Sek. (sehr genau)</option>
+                            <option value="30">Alle 30 Sek. (häufig)</option>
+                            <option value="60">Alle 1 Min. (ausgewogen)</option>
+                            <option value="120" selected>Alle 2 Min. (empfohlen · spart Akku)</option>
+                            <option value="180">Alle 3 Min. (extra sparsam)</option>
+                            <option value="300">Alle 5 Min. (maximal sparsam)</option>
+                        </select>
+                    </div>
                 </div>
             </div>
 
@@ -1316,6 +1366,10 @@
                     <button type="button" onclick="quickAddPresetActivity('Zugvorbereitung','📋','dienst','violet')" class="px-2 py-1 rounded-lg bg-violet-950/60 hover:bg-violet-900/70 border border-violet-400/35 text-violet-100 font-bold">+ 📋 Zugvorbereitung</button>
                     <button type="button" onclick="quickAddPresetActivity('Streckenkunde','🛤️','dienst','sky')" class="px-2 py-1 rounded-lg bg-sky-950/60 hover:bg-sky-900/70 border border-sky-400/35 text-sky-100 font-bold">+ 🛤️ Streckenkunde</button>
                     <button type="button" onclick="quickAddPresetActivity('Pkw-Fahrt / Transfer','🚗','gastfahrt','amber')" class="px-2 py-1 rounded-lg bg-amber-950/60 hover:bg-amber-900/70 border border-amber-400/35 text-amber-100 font-bold">+ 🚗 Pkw-Fahrt</button>
+                    <button type="button" onclick="quickAddPresetActivity('Kopf machen (Umfahren)','🔁','dienst','indigo')" class="px-2 py-1 rounded-lg bg-indigo-950/60 hover:bg-indigo-900/70 border border-indigo-400/35 text-indigo-100 font-bold">+ 🔁 Kopf machen</button>
+                    <button type="button" onclick="quickAddPresetActivity('Bremsprobe','🛑','dienst','rose')" class="px-2 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 border border-rose-400/35 text-rose-100 font-bold">+ 🛑 Bremsprobe</button>
+                    <button type="button" onclick="quickAddPresetActivity('Vorbereitungsdienst','🔑','dienst','emerald')" class="px-2 py-1 rounded-lg bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-400/35 text-emerald-100 font-bold">+ 🔑 Vorbereitungsdienst</button>
+                    <button type="button" onclick="quickAddPresetActivity('Abschlussdienst','🏁','dienst','slate')" class="px-2 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-400/35 text-slate-100 font-bold">+ 🏁 Abschlussdienst</button>
                 </div>
 
                 <div id="activity-types-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
@@ -2761,16 +2815,28 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap gap-1.5 text-sm">
-                    <button type="button" onclick="document.getElementById('act-edit-icon').value='🚆'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🚆</button>
-                    <button type="button" onclick="document.getElementById('act-edit-icon').value='🚕'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🚕</button>
-                    <button type="button" onclick="document.getElementById('act-edit-icon').value='☕'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">☕</button>
-                    <button type="button" onclick="document.getElementById('act-edit-icon').value='🔧'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🔧</button>
-                    <button type="button" onclick="document.getElementById('act-edit-icon').value='⏸️'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">⏸️</button>
-                    <button type="button" onclick="document.getElementById('act-edit-icon').value='🔍'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🔍</button>
-                    <button type="button" onclick="document.getElementById('act-edit-icon').value='📋'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">📋</button>
-                    <button type="button" onclick="document.getElementById('act-edit-icon').value='🛤️'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🛤️</button>
-                    <button type="button" onclick="document.getElementById('act-edit-icon').value='🚗'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🚗</button>
-                    <button type="button" onclick="document.getElementById('act-edit-icon').value='🛏️'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🛏️</button>
+                    <button type="button" title="Zugfahrt" onclick="document.getElementById('act-edit-icon').value='🚆'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🚆</button>
+                    <button type="button" title="Lok / Rangieren" onclick="document.getElementById('act-edit-icon').value='🚂'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🚂</button>
+                    <button type="button" title="Gastfahrt (Zug)" onclick="document.getElementById('act-edit-icon').value='🚄'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🚄</button>
+                    <button type="button" title="Taxi / Transfer" onclick="document.getElementById('act-edit-icon').value='🚕'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🚕</button>
+                    <button type="button" title="PKW / Auto" onclick="document.getElementById('act-edit-icon').value='🚗'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🚗</button>
+                    <button type="button" title="Kopf machen / Umfahren" onclick="document.getElementById('act-edit-icon').value='🔁'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🔁</button>
+                    <button type="button" title="Bremsprobe" onclick="document.getElementById('act-edit-icon').value='🛑'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🛑</button>
+                    <button type="button" title="Vorbereitungsdienst" onclick="document.getElementById('act-edit-icon').value='🔑'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🔑</button>
+                    <button type="button" title="Abschlussdienst" onclick="document.getElementById('act-edit-icon').value='🏁'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🏁</button>
+                    <button type="button" title="Vorbereitung / Technik" onclick="document.getElementById('act-edit-icon').value='🔧'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🔧</button>
+                    <button type="button" title="Wagenprüfung" onclick="document.getElementById('act-edit-icon').value='🔍'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🔍</button>
+                    <button type="button" title="Zugvorbereitung / Abschluss" onclick="document.getElementById('act-edit-icon').value='📋'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">📋</button>
+                    <button type="button" title="Übergang / Wechsel" onclick="document.getElementById('act-edit-icon').value='🔄'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🔄</button>
+                    <button type="button" title="Pause" onclick="document.getElementById('act-edit-icon').value='☕'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">☕</button>
+                    <button type="button" title="Tätigkeitsunterbrechung" onclick="document.getElementById('act-edit-icon').value='⏸️'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">⏸️</button>
+                    <button type="button" title="Streckenkunde" onclick="document.getElementById('act-edit-icon').value='🛤️'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🛤️</button>
+                    <button type="button" title="Aufrüsten / Strom" onclick="document.getElementById('act-edit-icon').value='⚡'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">⚡</button>
+                    <button type="button" title="Tanken / Besanden" onclick="document.getElementById('act-edit-icon').value='⛽'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">⛽</button>
+                    <button type="button" title="Rangierbegleiter / PSA" onclick="document.getElementById('act-edit-icon').value='🦺'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🦺</button>
+                    <button type="button" title="Störung / Werkzeug" onclick="document.getElementById('act-edit-icon').value='🧰'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🧰</button>
+                    <button type="button" title="Zugdaten / Notiz" onclick="document.getElementById('act-edit-icon').value='📝'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">📝</button>
+                    <button type="button" title="Ruhe / Hotel" onclick="document.getElementById('act-edit-icon').value='🛏️'" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">🛏️</button>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
@@ -3311,15 +3377,15 @@
     </div>
 
     <datalist id="ds100-datalist"></datalist>
-    <div id="ril100-autocomplete-popup" class="hidden fixed z-[140] max-h-64 overflow-y-auto rt-thin-scroll rounded-xl bg-[#07152e]/98 border border-sky-400/60 shadow-2xl shadow-slate-950/90 py-1 text-xs"></div>
+    <div id="ril100-autocomplete-popup" class="hidden fixed z-[140] max-h-64 overflow-y-auto rt-thin-scroll rounded-xl bg-[#07142b] border-2 border-sky-400 shadow-2xl text-xs"></div>
 
     <script>
         if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
             window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        const APP_VERSION = '1.70.0';
-        const APP_VERSION_CODE = 17000;
+        const APP_VERSION = '1.77.0';
+        const APP_VERSION_CODE = 17700;
         const STORAGE_KEY = 'red_railtime_state_v1';
         const SESSION_KEY = 'red_railtime_session_v1';
         const DS100_CACHE_KEY = 'red_railtime_ds100_cache_v5';
@@ -3530,24 +3596,506 @@
             { c: 'UE', n: 'Erfurt Hbf', lat: 50.9725, lng: 11.0383, t: 'Bf' }
         ];
 
-        // Echte La-Streckennummern (DB InfraGO La-Bereiche – 100 % gegen Ril 100 Stand 30.11.2026 geprüft)
+        // Offizielle DB-InfraGO-La-Streckennummern (alle 5 La-Bereiche: Nord, Mitte, Ost, Südost, Süd – Stand 16.12.2026, 498 Strecken)
         const LA_ROUTES = [
-            { la: '448', name: 'Bremerhaven – Bremen – Wunstorf', stations: ['HBHNH','HBHSK','HBHK','HBH','HBI','HBR','HB','HV','HNBG','HWUN'] },
-            { la: '420', name: 'Bremen – Oldenburg – Leer', stations: ['HB','HBN','HBG','HD','HHUD','HOLD','HZWI','HOCH','HAUG','HLEE'] },
-            { la: '422', name: 'Oldenburg – Wilhelmshaven / JadeWeserPort', stations: ['HOLD','HRST','HVA','HSAN','HW','HWJG','HWJP'] },
-            { la: '421', name: 'Hude – Brake – Nordenham', stations: ['HHUD','HBKE','HNO'] },
-            { la: '450', name: 'Rheine – Emden – Norden', stations: ['HR','HLIG','HMEP','HPAP','HLEE','HER','HE','HEA','HNN'] },
-            { la: '440', name: 'Hamburg – Bremen – Osnabrück – Münster', stations: ['AA','AH','AHBS','AWHO','AWHOD','AWHOS','AHOS','AM','AHAR','ABLZ','AROG','HB','HO','EMST'] },
-            { la: '400', name: 'Hannover – Göttingen – Kassel', stations: ['HH','HK','HN','HG','HEBG','FKW'] },
-            { la: '401', name: 'Hannover – Lehrte – Braunschweig – Magdeburg', stations: ['HS','HH','HLER','HBS','LM'] },
-            { la: '430', name: 'Hamm – Minden – Wunstorf – Hannover', stations: ['EHM','HM','HWUN','HS','HH'] },
-            { la: '500', name: 'Göttingen – Bebra – Fulda – Frankfurt (Main)', stations: ['HG','HEBG','FB','FFU','FF'] },
-            { la: '510', name: 'Fulda – Gemünden – Würzburg', stations: ['FFU','NGM','NWH'] },
-            { la: '800', name: 'Würzburg – Nürnberg – Regensburg – Passau', stations: ['NWH','NN','NNR','NRH','NPA'] },
-            { la: '850', name: 'München – Rosenheim – Freilassing', stations: ['MN','MH','MOR','MRO','MFL'] },
-            { la: '700', name: 'Mannheim – Karlsruhe – Offenburg – Basel', stations: ['RM','RMR','RK','RO','RB'] },
-            { la: '300', name: 'Köln – Düsseldorf – Duisburg – Oberhausen', stations: ['KG','KK','KD','EDG','EOB','EOBR'] },
-            { la: '200', name: 'Berlin – Seddin – Halle – Leipzig – Erfurt', stations: ['BL','BSE','LH','LL','UE'] }
+            {"la": "448", "bereich": "Nord", "name": "Bremerhaven – Bremen – Wunstorf", "stations": ["HBHNH", "HBHSK", "HBHK", "HBH", "HBI", "HBR", "HB", "HV", "HNBG", "HWUN"]},
+            {"la": "420", "bereich": "Nord", "name": "Bremen – Oldenburg – Leer", "stations": ["HB", "HBN", "HBG", "HD", "HHUD", "HOLD", "HZWI", "HOCH", "HAUG", "HLEE"]},
+            {"la": "422", "bereich": "Nord", "name": "Oldenburg – Wilhelmshaven / JadeWeserPort", "stations": ["HOLD", "HRST", "HVA", "HSAN", "HW", "HWJG", "HWJP"]},
+            {"la": "421", "bereich": "Nord", "name": "Hude – Brake – Nordenham", "stations": ["HHUD", "HBKE", "HNO"]},
+            {"la": "450", "bereich": "Nord", "name": "Rheine – Emden – Norden", "stations": ["HR", "HLIG", "HMEP", "HPAP", "HLEE", "HER", "HE", "HEA", "HNN"]},
+            {"la": "440", "bereich": "Nord", "name": "Hamburg – Bremen – Osnabrück – Münster", "stations": ["AA", "AH", "AHBS", "AWHO", "AWHOD", "AWHOS", "AHOS", "AM", "AHAR", "ABLZ", "AROG", "HB", "HO", "EMST"]},
+            {"la": "30", "bereich": "Nord", "name": "Hamburg-Harburg – Hannover – Göttingen", "stations": ["AHAR", "AM", "ALBG", "HH", "HK", "HN", "HG"]},
+            {"la": "1", "bereich": "Nord", "name": "Braunschweig – Hannover – Minden – Hamm – Dortmund – Köln", "stations": ["HBS", "HLER", "HH", "HWUN", "HM", "EHM", "EDO", "EE", "EDG", "KD", "KK"]},
+            {"la": "23", "bereich": "Mitte", "name": "Frankfurt (Main) – Hanau – Fulda – Bebra – Eichenberg – Göttingen", "stations": ["FF", "FFU", "FB", "HEBG", "HG"]},
+            {"la": "300", "bereich": "Mitte", "name": "Göttingen – Kassel-Wilhelmshöhe – Fulda – Würzburg", "stations": ["HG", "FKW", "FFU", "NGM", "NWH"]},
+            {"la": "5", "bereich": "Süd", "name": "Nürnberg – Regensburg – Passau", "stations": ["NN", "NNR", "NRH", "NPA"]},
+            {"la": "50", "bereich": "Süd", "name": "München – Rosenheim – Freilassing", "stations": ["MN", "MH", "MOR", "MRO", "MFL"]},
+            {"la": "2", "bereich": "Süd", "name": "Mannheim – Karlsruhe – Offenburg – Basel Bad Bf", "stations": ["RM", "RMR", "RK", "RO", "RB"]},
+            {"la": "10", "bereich": "Nord", "name": "Duisburg-Wedau – Düsseldorf – Gremberg Süd", "stations": ["EDG", "KD", "KG"]},
+            {"la": "400", "bereich": "Südost", "name": "Halle – Erfurt – Gerstungen – Bebra", "stations": ["LH", "UE", "FB", "EHAL", "UGT"]},
+            {"la": "200", "bereich": "Südost", "name": "Stendal – Magdeburg – Halle – Leipzig", "stations": ["LM", "LH", "LL", "LS G", "LK", "EHAL", "LNW S"]},
+            {"la": "2", "bereich": "Nord", "name": "Köln - Kleve", "stations": ["KK", "KKLV"]},
+            {"la": "3", "bereich": "Nord", "name": "Hmb-Altona - Hmb Hbf - Aachen - Staatsgrenze", "stations": ["AA", "AH", "KA"]},
+            {"la": "3001", "bereich": "Nord", "name": "Buchholz (Nordh) - Mittelgl - Rotenburg (Wümme)", "stations": ["ABLZ", "AROG"]},
+            {"la": "4", "bereich": "Nord", "name": "Aachen - Abzw Linden", "stations": ["KA"]},
+            {"la": "5", "bereich": "Nord", "name": "Mönchengladbach - Dortmund", "stations": ["KM G", "EDO"]},
+            {"la": "6", "bereich": "Nord", "name": "Dortmund - Düsseldorf", "stations": ["EDO", "KD"]},
+            {"la": "8", "bereich": "Nord", "name": "Hagen - Siegen", "stations": ["EHGG", "ESIE"]},
+            {"la": "9", "bereich": "Nord", "name": "Norddeich Mole - Wanne-Eickel", "stations": ["HNDM"]},
+            {"la": "12", "bereich": "Nord", "name": "Abzw Nordkanal W 31 - Hagen", "stations": ["EHGG"]},
+            {"la": "17", "bereich": "Nord", "name": "W-Vohwinkel - Bft E-Steele", "stations": ["KWV"]},
+            {"la": "19", "bereich": "Nord", "name": "Abzw Tiefenbroich - Flandersbach", "stations": ["ETIE", "EFLA"]},
+            {"la": "20", "bereich": "Nord", "name": "Oebisfelde - Lehrte", "stations": ["LOE", "HLER"]},
+            {"la": "26", "bereich": "Nord", "name": "Du-Wedau Bft Entenfang - Bottrop", "stations": ["EBTH"]},
+            {"la": "27", "bereich": "Nord", "name": "Abzw Du-Hochfeld Süd - E-Altenessen", "stations": ["EDHD", "EEAL"]},
+            {"la": "29", "bereich": "Nord", "name": "Mh-Speldorf - Du-Hochfeld Süd - Du-Mannesmann", "stations": ["EDHD", "EDHM"]},
+            {"la": "31", "bereich": "Nord", "name": "Duisburg - Du-Entenfang", "stations": ["EDG"]},
+            {"la": "32", "bereich": "Nord", "name": "Du-Wedau Wnt - Abzw Duissern - Abzw Sigle", "stations": []},
+            {"la": "33", "bereich": "Nord", "name": "Duisburg Hbf (Dhf) - Abzw Du-Hochfeld Süd (Gz-Gleis)", "stations": ["EDG"]},
+            {"la": "35", "bereich": "Nord", "name": "Oberhausen West Oro - Oberhausen Hbf", "stations": ["EOBRO", "EOB"]},
+            {"la": "40", "bereich": "Nord", "name": "Hamm Pbf - Kassel", "stations": ["EHM", "FKR"]},
+            {"la": "42", "bereich": "Nord", "name": "Du-Ruhrort Hafen - Abzw Ruhrtal W 120", "stations": ["EDRH"]},
+            {"la": "43", "bereich": "Nord", "name": "Du-Ruhrort Hafen - Abzw Mathilde", "stations": ["EDRH"]},
+            {"la": "44", "bereich": "Nord", "name": "Du-Ruhrort Hafen - Oberhausen West", "stations": ["EDRH", "EOBR"]},
+            {"la": "46", "bereich": "Nord", "name": "Oberhausen West - Oberhausen Hbf Obn", "stations": ["EOBR", "EOB N"]},
+            {"la": "47", "bereich": "Nord", "name": "Oberhausen West - Abzw Walzwerk", "stations": ["EOBR"]},
+            {"la": "48", "bereich": "Nord", "name": "Oberhsn West Orw - Bft Ob-Osterfeld West - Bft Ob-Osterfeld Ost", "stations": ["EOS E", "EOS T"]},
+            {"la": "50", "bereich": "Nord", "name": "Oberhausen Hbf Obn - Hamm Pbf", "stations": ["EOB N", "EHM"]},
+            {"la": "51", "bereich": "Nord", "name": "Staatsgrenze - Emmerich - Abzw Kolkmannshof", "stations": ["EEM"]},
+            {"la": "53", "bereich": "Nord", "name": "Oberhausen Hbf - Spellen Anst", "stations": ["EOB", "ESPN"]},
+            {"la": "54", "bereich": "Nord", "name": "Dinslaken, W24W110 - Wesel", "stations": ["EWES"]},
+            {"la": "57", "bereich": "Nord", "name": "Wesel - Bocholt", "stations": ["EWES", "EBCH"]},
+            {"la": "59", "bereich": "Nord", "name": "Bottrop Hbf - Essen West", "stations": ["EBTH", "EENW"]},
+            {"la": "60", "bereich": "Nord", "name": "Löhne - Goslar", "stations": ["HL", "HGS"]},
+            {"la": "64", "bereich": "Nord", "name": "Essen Hbf - Essen Burggrafenstraße (Nahgleis)", "stations": ["EE"]},
+            {"la": "67", "bereich": "Nord", "name": "Bft Gelsenkirchen Hbf - Essen Hbf", "stations": ["EG", "EE"]},
+            {"la": "72", "bereich": "Nord", "name": "Bft Gelsenkirchen Hbf -E-Katernberg Nord Anst", "stations": []},
+            {"la": "75", "bereich": "Nord", "name": "Bft Ob-Osterfeld West - Wanne-Eickel Hbf", "stations": ["EOS E"]},
+            {"la": "76", "bereich": "Nord", "name": "Borken - Wanne-Eickel Hbf", "stations": ["EBK"]},
+            {"la": "77", "bereich": "Nord", "name": "Bft Gelsenkirchen Hbf - Wanne-Eickel Hbf", "stations": ["EG"]},
+            {"la": "78", "bereich": "Nord", "name": "Abzw Nordstern - Herne-Rottbruch", "stations": ["EHEO"]},
+            {"la": "84", "bereich": "Nord", "name": "Wanne-Eickel Hbf - Bo-Langendr Bez Kreuz Abzw", "stations": []},
+            {"la": "92", "bereich": "Nord", "name": "Recklinghausen Ost - Herne", "stations": ["ERHO", "EHER"]},
+            {"la": "98", "bereich": "Nord", "name": "Enschede - Gronau - Münster Hbf", "stations": ["XNES", "EGRN", "EMST"]},
+            {"la": "100", "bereich": "Nord", "name": "Coesfeld - Gladbeck West", "stations": ["ECMF", "EGBW"]},
+            {"la": "101", "bereich": "Nord", "name": "Gronau - Lünen Hbf", "stations": ["EGRN", "ELUE"]},
+            {"la": "102", "bereich": "Nord", "name": "Mecklenbeck - Sudmühle", "stations": ["EMEK", "ESDM"]},
+            {"la": "103", "bereich": "Nord", "name": "Kanal - Abzw Lechtenberg", "stations": []},
+            {"la": "108", "bereich": "Nord", "name": "Abzw Flm - Do-Huckarde Süd", "stations": ["EDHK"]},
+            {"la": "109", "bereich": "Nord", "name": "Schwerte - Warburg", "stations": ["ESRT", "HWAR"]},
+            {"la": "110", "bereich": "Nord", "name": "Münster Hbf - Hagen Hbf", "stations": ["EMST", "EHG"]},
+            {"la": "111", "bereich": "Nord", "name": "Herne Hot - Dortmund Hbf", "stations": ["EHERT", "EDO"]},
+            {"la": "115", "bereich": "Nord", "name": "Dortmund Hbf - Do-Mengede", "stations": ["EDO", "EDMG"]},
+            {"la": "116", "bereich": "Nord", "name": "Abzw Nette - Abzw Do-Kirchderne Hst", "stations": []},
+            {"la": "119", "bereich": "Nord", "name": "Do-Huckarde Süd - Do-Signal Iduna Park", "stations": ["EDHK", "EDWH"]},
+            {"la": "121", "bereich": "Nord", "name": "Bo-Langendreer Lgf - Bft Dortmunderfeld", "stations": ["EBLAG"]},
+            {"la": "123", "bereich": "Nord", "name": "Do-Lütgendortmund Hp - Unna", "stations": ["EDLU", "EUN"]},
+            {"la": "124", "bereich": "Nord", "name": "Dortmund Hbf - Holzwickede", "stations": ["EDO", "EHZW"]},
+            {"la": "128", "bereich": "Nord", "name": "Dortmund Hbf - Witten Hbf", "stations": ["EDO", "EWIT"]},
+            {"la": "129", "bereich": "Nord", "name": "Bft Dorstfeld - Bft Dortmund West", "stations": ["EDW"]},
+            {"la": "130", "bereich": "Nord", "name": "Bo-Langendreer Lpf - Ha-Kabel", "stations": ["EHGK"]},
+            {"la": "134", "bereich": "Nord", "name": "Do-Signal Iduna Park - Brügge", "stations": ["EDWH", "WBGE"]},
+            {"la": "137", "bereich": "Nord", "name": "(Ha-Haspe) - Schwerte Ost", "stations": ["ESRO"]},
+            {"la": "139", "bereich": "Nord", "name": "(Brügge) - Abzw Rehsiepen - Ha-Vorhalle", "stations": ["EHGV"]},
+            {"la": "140", "bereich": "Nord", "name": "Meinerzhagen - Abzw Flughafen Nordost", "stations": ["EMZH"]},
+            {"la": "142", "bereich": "Nord", "name": "Lüdenscheid - Brügge - Krummenerl", "stations": ["ELS", "WBGE", "EKRU"]},
+            {"la": "144", "bereich": "Nord", "name": "Finnentrop - Olpe", "stations": ["EFP", "EOLP"]},
+            {"la": "148", "bereich": "Nord", "name": "Kreuztal - Bad Berleburg", "stations": ["EKT", "EBLB"]},
+            {"la": "152", "bereich": "Nord", "name": "Unna - Neuenrade", "stations": ["EUN", "ENRA"]},
+            {"la": "153", "bereich": "Nord", "name": "Unna - Soest", "stations": ["EUN", "ESOT"]},
+            {"la": "154", "bereich": "Nord", "name": "Abzw Hohensyburg - Ha-Kabel", "stations": ["EHOY", "EHGK"]},
+            {"la": "155", "bereich": "Nord", "name": "Do-Hörde - Iserlohn", "stations": ["EDH", "EIL"]},
+            {"la": "156", "bereich": "Nord", "name": "Letmathe - Iserlohn", "stations": ["EIL"]},
+            {"la": "160", "bereich": "Nord", "name": "Abzw Nuttlar - Winterberg", "stations": ["ENUT", "EWTB"]},
+            {"la": "170", "bereich": "Nord", "name": "Minden - Hamm Rbf", "stations": ["HM", "EHM"]},
+            {"la": "175", "bereich": "Nord", "name": "Hamm Pbf - Abzw Hps", "stations": ["EHM"]},
+            {"la": "180", "bereich": "Nord", "name": "Münster Hbf - Rheda-Wiedenbrück Süd", "stations": ["EMST"]},
+            {"la": "184", "bereich": "Nord", "name": "Osnabrück Hbf - Brackwede - Paderborn Hbf", "stations": ["HO", "EBWE", "EPD"]},
+            {"la": "186", "bereich": "Nord", "name": "Hannover Hbf - Altenbeken", "stations": ["HH", "HA"]},
+            {"la": "188", "bereich": "Nord", "name": "Bielefeld Hbf - Barntrup", "stations": ["EBIL", "HBTE"]},
+            {"la": "189", "bereich": "Nord", "name": "Kirchlengern - Himmighausen", "stations": ["HKLG", "HHIG"]},
+            {"la": "190", "bereich": "Nord", "name": "Altenbeken - Kreiensen", "stations": ["HA", "HK"]},
+            {"la": "198", "bereich": "Nord", "name": "Bremen Inlandshafen - Bremen-Sebaldsbrück", "stations": ["HBI", "HBSB"]},
+            {"la": "200", "bereich": "Nord", "name": "Staatsgr. - Bad Bentheim - Löhne", "stations": ["HBTH", "HL"]},
+            {"la": "204", "bereich": "Nord", "name": "Osnabrück Hbf Po - Bft Lüstringen", "stations": ["HO O", "HLRI"]},
+            {"la": "208", "bereich": "Nord", "name": "Osnabrück Hbf Po - Osnabrück Hbf Pu", "stations": ["HO O", "HO U"]},
+            {"la": "230", "bereich": "Nord", "name": "Sagehorn - Abzw Gabelung", "stations": ["ASAG"]},
+            {"la": "240", "bereich": "Nord", "name": "Wilhelmshaven Hbf - Oldenburg (Oldb) - Bremen Hbf", "stations": ["AOL", "HB"]},
+            {"la": "251", "bereich": "Nord", "name": "Rheinhausen -Xanten", "stations": []},
+            {"la": "252", "bereich": "Nord", "name": "Abzw Lohbruch - Kr-Uerdingen", "stations": ["KKRU"]},
+            {"la": "254", "bereich": "Nord", "name": "Kr-Uerdingen - Trompet", "stations": ["KKRU", "KTR"]},
+            {"la": "255", "bereich": "Nord", "name": "Krefeld Hbf - Kr-Linn (Gz-Strecke)", "stations": ["KKR", "KKRL"]},
+            {"la": "260", "bereich": "Nord", "name": "Venlo - K-Ehrenfeld", "stations": ["XNVL", "KKER"]},
+            {"la": "262", "bereich": "Nord", "name": "Viersen-Helenabrunn - Rheydt Gbf", "stations": ["KVH", "KRY G"]},
+            {"la": "265", "bereich": "Nord", "name": "Abzw Erftkanal - Bedburg (Erft)", "stations": ["KBE"]},
+            {"la": "269", "bereich": "Nord", "name": "Neuss Gbf/Hbf - Kaarst", "stations": ["KNG"]},
+            {"la": "280", "bereich": "Nord", "name": "Lindern DB-Gr - Abzw Lindern", "stations": ["KLD"]},
+            {"la": "281", "bereich": "Nord", "name": "Haanrade - Herzogenrath", "stations": ["KHEZ"]},
+            {"la": "284", "bereich": "Nord", "name": "Montzen (Staatsgrenze )- Aachen West", "stations": []},
+            {"la": "311", "bereich": "Nord", "name": "Düsseldorf Hbf - W-Oberbarmen", "stations": ["KD", "KWO"]},
+            {"la": "321", "bereich": "Nord", "name": "D-Unterrath - Abzw Dp", "stations": ["KDU"]},
+            {"la": "331", "bereich": "Nord", "name": "D-Derendorf Dnf - D-Eller", "stations": ["KDD N", "KDE"]},
+            {"la": "333", "bereich": "Nord", "name": "D-Gerresheim - Abzw Hardt", "stations": ["KDGE"]},
+            {"la": "334", "bereich": "Nord", "name": "D Flughafen (Terminal) - D-Unterrath", "stations": ["KDU"]},
+            {"la": "335", "bereich": "Nord", "name": "Köln Hbf - K-Worringen", "stations": ["KK", "KKWO"]},
+            {"la": "339", "bereich": "Nord", "name": "K-Kalk Nord - K-Longerich", "stations": ["KKAN", "KKL"]},
+            {"la": "345", "bereich": "Nord", "name": "Abzw/Bf Zoobrücke - Horrem - Düren (S-Bahn)", "stations": ["KHR", "KDN"]},
+            {"la": "347", "bereich": "Nord", "name": "Gremberg - K-Kalk Nord", "stations": ["KG", "KKAN"]},
+            {"la": "380", "bereich": "Nord", "name": "Wunstorf - Lehrte", "stations": ["HWUN", "HLER"]},
+            {"la": "386", "bereich": "Nord", "name": "Han-Linden Hafen - Abzw Empelde", "stations": ["HLIH", "HEMP"]},
+            {"la": "388", "bereich": "Nord", "name": "Abzw Gümmerwald - Wunstorf", "stations": ["HGUE", "HWUN"]},
+            {"la": "405", "bereich": "Nord", "name": "Hmb-Eidelstedt Gbf - Hmb-Rothenburgsort", "stations": ["AE", "AHRO"]},
+            {"la": "413", "bereich": "Nord", "name": "Hmb-Altona - Hmb-Langenfelde Bbf", "stations": ["AA", "ALA"]},
+            {"la": "416", "bereich": "Nord", "name": "Abzw Allermöhe - Rbf Maschen - Buchholz (Nordheide)", "stations": ["ABLZ"]},
+            {"la": "423", "bereich": "Nord", "name": "Cuxhaven - Hmb-Harburg", "stations": ["ACV", "AHAR"]},
+            {"la": "424", "bereich": "Nord", "name": "Abzw Lübeck - Lüneburg", "stations": ["AL", "ALBG"]},
+            {"la": "425", "bereich": "Nord", "name": "Kiel - Meimersdorf", "stations": ["AK", "AMR"]},
+            {"la": "426", "bereich": "Nord", "name": "Neumünster - Bad Oldesloe", "stations": ["AN", "AO"]},
+            {"la": "427", "bereich": "Nord", "name": "Kiel Hbf - Eutin - Bad Schwartau", "stations": ["AK", "AEU", "ASCH"]},
+            {"la": "428", "bereich": "Nord", "name": "Kiel Hbf - Hmb-Altona", "stations": ["AK", "AA"]},
+            {"la": "429", "bereich": "Nord", "name": "(Pattburg) - Neumünster", "stations": ["AN"]},
+            {"la": "432", "bereich": "Nord", "name": "Westerland (Sylt) - Elmshorn", "stations": ["AWLA", "AEL"]},
+            {"la": "437", "bereich": "Nord", "name": "Lübeck Hbf - Hamburg Hbf", "stations": ["AL", "AH"]},
+            {"la": "439", "bereich": "Nord", "name": "Lübeck Hbf - RB Gr - Bad Kleinen", "stations": ["AL", "WK"]},
+            {"la": "461", "bereich": "Nord", "name": "Flensburg - Kiel Hbf", "stations": ["AF", "AK"]},
+            {"la": "472", "bereich": "Nord", "name": "Bad St Peter Ording - Abzw Hörn", "stations": ["APO", "AHOE"]},
+            {"la": "475", "bereich": "Nord", "name": "Husum - Jübek", "stations": ["AHM", "AJ"]},
+            {"la": "476", "bereich": "Nord", "name": "Heide (Holst) - Neumünster", "stations": ["AHI", "AN"]},
+            {"la": "483", "bereich": "Nord", "name": "Bft Dradenau - Bft Alte Süderelbe - Bft Hohe Schaar - Abzw Süderelbbrücke", "stations": []},
+            {"la": "486", "bereich": "Nord", "name": "Lüneburg - Dannenberg Ost", "stations": ["ALBG", "ADB"]},
+            {"la": "496", "bereich": "Nord", "name": "Rbf Maschen Mswf - Stelle", "stations": ["ASTE"]},
+            {"la": "497", "bereich": "Nord", "name": "Hamburg Süd - Rbf Maschen Msof - Stelle - Ashausen", "stations": ["AHBS", "ASTE", "AASN"]},
+            {"la": "498", "bereich": "Nord", "name": "Stelle - Lüneburg Nordk", "stations": ["ASTE"]},
+            {"la": "531", "bereich": "Nord", "name": "Hannover Hbf - Han-Karl-Wiechert-Allee - Lehrte Pbf", "stations": ["HH", "HKWA", "HLER"]},
+            {"la": "604", "bereich": "Nord", "name": "Diepholz - Sulingen (Han) - Barenburg", "stations": ["HDIP", "HSUL", "HBAG"]},
+            {"la": "624", "bereich": "Nord", "name": "Oebisfelde - Fallersleben - Abzw Weddel", "stations": ["LOE", "HF", "HWED"]},
+            {"la": "660", "bereich": "Nord", "name": "Groß Düngen - Bodenburg", "stations": ["HGDN", "HBBU"]},
+            {"la": "663", "bereich": "Nord", "name": "Abzw Weißer Floh - Ölweiche - JadeWeserPort DB-Gr - Wilhhv JadeWeserPort", "stations": []},
+            {"la": "664", "bereich": "Nord", "name": "Esens (Ostfriesl) - Sande", "stations": ["HESO", "HSAN"]},
+            {"la": "684", "bereich": "Nord", "name": "Haste (Han) - Weetzen", "stations": ["HHAS", "HWEZ"]},
+            {"la": "750", "bereich": "Nord", "name": "Langwedel - Uelzen", "stations": ["HLGW", "HU"]},
+            {"la": "760", "bereich": "Nord", "name": "Uelzen - Braunschweig Hbf", "stations": ["HU", "HBS"]},
+            {"la": "770", "bereich": "Nord", "name": "Nordhausen - Northeim (Han)", "stations": ["UN", "HN"]},
+            {"la": "773", "bereich": "Nord", "name": "Seesen - Herzberg (Harz)", "stations": ["HSSN", "HHB"]},
+            {"la": "780", "bereich": "Nord", "name": "Hannover Bft Hainholz - Hannover Nordhafen", "stations": ["HNH"]},
+            {"la": "812", "bereich": "Nord", "name": "Braunschweig Hbf - Neuekrug-Hahausen", "stations": ["HBS", "HNHA"]},
+            {"la": "2", "bereich": "Mitte", "name": "Ffm Galluswarte - Ffm-Griesheim", "stations": []},
+            {"la": "10", "bereich": "Mitte", "name": "Köln Kalk Nord - Gremberg - Troisdorf", "stations": ["KKAN", "KG", "KT"]},
+            {"la": "12", "bereich": "Mitte", "name": "Ffm Stadion Süd - Ffm Stadion - Ffm Süd", "stations": []},
+            {"la": "14", "bereich": "Mitte", "name": "Köln Hbf - Mainz - Ffm Hbf", "stations": ["KK", "FMZ G"]},
+            {"la": "15", "bereich": "Mitte", "name": "Ffm Hbf Süd/Nord - Stadion - Lamperthm - Waldhof (westl. Riedb) - Mannheim", "stations": ["RMR"]},
+            {"la": "1501", "bereich": "Mitte", "name": "Mannheim Hbf - MA Käfertal - Mannheim Waldhof (östl. Riedb)", "stations": ["RM", "RMKL", "RMW"]},
+            {"la": "16", "bereich": "Mitte", "name": "Ffm Hbf - Höchst - Wiesb - Köln Messe/Deutz - Köln Hbf", "stations": ["FHT", "FW", "KK"]},
+            {"la": "1601", "bereich": "Mitte", "name": "Neuwied - Koblenz Lützel - Koblenz Mosel Gbf", "stations": ["KNE", "KKOL", "KKOM"]},
+            {"la": "1603", "bereich": "Mitte", "name": "Abzw Ko Pfaffend - Abzw Horchh Br.", "stations": []},
+            {"la": "1604", "bereich": "Mitte", "name": "Linz (Rhein) - Linz DB-Gr.", "stations": ["KLI"]},
+            {"la": "17", "bereich": "Mitte", "name": "Ffm Hbf (tief) - Griesheim - Eschhofen", "stations": ["FEN"]},
+            {"la": "18", "bereich": "Mitte", "name": "Ffm Hbf (tief) - Bad Homburg - Friedberg", "stations": ["FHO", "FFG"]},
+            {"la": "20", "bereich": "Mitte", "name": "Eichenberg - Kassel - Gießen - Ffm Hbf", "stations": ["HEBG", "FKR", "FG"]},
+            {"la": "21", "bereich": "Mitte", "name": "Ffm Hbf - Darmstadt - Heidelberg", "stations": ["FD G", "RH"]},
+            {"la": "24", "bereich": "Mitte", "name": "Ffm Hbf - Abzw Kleyerstr - Flughafen - Kelsterbach", "stations": ["FKCH"]},
+            {"la": "25", "bereich": "Mitte", "name": "Ffm Süd - Ffm Ost - Aschaffenburg - Würzburg", "stations": ["NAH", "NWR"]},
+            {"la": "30", "bereich": "Mitte", "name": "Gießen - Gelnhausen", "stations": ["FG", "FGEL"]},
+            {"la": "31", "bereich": "Mitte", "name": "Gießen - Alsfeld - Fulda", "stations": ["FG", "FAFD", "FFU"]},
+            {"la": "34", "bereich": "Mitte", "name": "Darmstadt Kranichstein - Mainz Bischofsheim", "stations": ["FDK", "FMB"]},
+            {"la": "42", "bereich": "Mitte", "name": "Wolfgang - Langenselbold - Hailer Meerholz", "stations": ["FWFG", "FSLB", "FHME"]},
+            {"la": "45", "bereich": "Mitte", "name": "Hofheim - Bensheim", "stations": ["FHF", "FBH"]},
+            {"la": "46", "bereich": "Mitte", "name": "Mainz Hbf - Ludwigshafen - Mannheim Hbf", "stations": ["FMZ", "RLU", "RM"]},
+            {"la": "55", "bereich": "Mitte", "name": "Abzw Kinzenberg - Niedernhausen", "stations": ["FNSD"]},
+            {"la": "57", "bereich": "Mitte", "name": "Koblenz Hbf - Koblenz Lützel", "stations": ["KKO", "KKOL"]},
+            {"la": "58", "bereich": "Mitte", "name": "Wetzlar - Limburg - Niederlahnstein - Koblenz Hbf", "stations": ["FWR", "FL", "KNL", "KKO"]},
+            {"la": "59", "bereich": "Mitte", "name": "Dutenhofen - Gießen Bergwald", "stations": ["FDTH", "FGB"]},
+            {"la": "61", "bereich": "Mitte", "name": "Siegen-Weidenau - Haiger - Wetzlar - Gießen", "stations": ["ESW", "FHG", "FWR", "FG"]},
+            {"la": "63", "bereich": "Mitte", "name": "Betzdorf - Haiger", "stations": ["EBZ", "FHG"]},
+            {"la": "64", "bereich": "Mitte", "name": "Troisdorf - Au (Sieg) - Betzd - Siegen Ost", "stations": ["KT", "KAU", "ESIG"]},
+            {"la": "640", "bereich": "Mitte", "name": "Troisdorf Nord, W420 - Bonn Beuel", "stations": ["KBB"]},
+            {"la": "67", "bereich": "Mitte", "name": "Mainz - Armsheim", "stations": ["FMZ G", "FARM"]},
+            {"la": "68", "bereich": "Mitte", "name": "Worms - Alzey - Gensingen Horrw - Bingen Stadt", "stations": ["FWORG", "FALZ", "FBGN"]},
+            {"la": "77", "bereich": "Mitte", "name": "Bebra - Guntershausen", "stations": ["FB"]},
+            {"la": "101", "bereich": "Mitte", "name": "Kassel Wilh - Hess. Lichtenau", "stations": []},
+            {"la": "111", "bereich": "Mitte", "name": "Fulda - Gersfeld (Rhön)", "stations": ["FFU", "FGFD"]},
+            {"la": "120", "bereich": "Mitte", "name": "Erndtebrück - Wallau - Sarnau - Cölbe", "stations": ["EEK", "FWAA", "FCOE"]},
+            {"la": "121", "bereich": "Mitte", "name": "Wabern - Bad Wildungen", "stations": ["FWAB", "FBWD"]},
+            {"la": "122", "bereich": "Mitte", "name": "Korbach - Brilon Wald", "stations": ["FKOB", "EBRW"]},
+            {"la": "123", "bereich": "Mitte", "name": "Korbach Süd - Frankenberg (Eder) - Sarnau", "stations": ["FKBS", "FFRK"]},
+            {"la": "126", "bereich": "Mitte", "name": "Korbach (Süd) - Volkmarsen - Obervellmar - Kassel", "stations": ["FKOB", "FVA", "FKR"]},
+            {"la": "145", "bereich": "Mitte", "name": "Montabaur - Wallmerod", "stations": ["FMT", "FWMD"]},
+            {"la": "149", "bereich": "Mitte", "name": "Limburg - Westerburg - Altenkirchen - Au (Sieg)", "stations": ["FL", "FWBG", "KAK", "KAU"]},
+            {"la": "150", "bereich": "Mitte", "name": "Staffel - Montabaur - Siershahn - Altenkirchen", "stations": ["FST", "FMT", "KSIH", "KAK"]},
+            {"la": "156", "bereich": "Mitte", "name": "Nidda - Beienheim - Friedberg", "stations": ["FND", "FBEI", "FFG"]},
+            {"la": "200", "bereich": "Mitte", "name": "Monsheim - Grünstadt - Freinsheim - Neustadt Hbf", "stations": ["FMSH", "RGR", "RFHM", "RN"]},
+            {"la": "202", "bereich": "Mitte", "name": "Grünstadt - Eiswoog", "stations": ["RGR"]},
+            {"la": "212", "bereich": "Mitte", "name": "Saarbr Hbf - Kaisersl Hbf - Ludwh Hbf - Mannheim", "stations": ["SSH", "SKL", "RMR"]},
+            {"la": "291", "bereich": "Mitte", "name": "Remagen - Ahrbrück", "stations": ["KRE", "KBRU"]},
+            {"la": "339", "bereich": "Mitte", "name": "K Kalk Nord - Abzw Südbr. - Abzw K Süd - Köln West", "stations": ["KKW"]},
+            {"la": "347", "bereich": "Mitte", "name": "Gremberg (3. Gz-Gl.) - Köln Kalk Nord", "stations": ["KKAN"]},
+            {"la": "501", "bereich": "Mitte", "name": "Saarbr Hbf/Rbf - Bad Kreuznach - Bingen (Rh)", "stations": ["SSH", "SBKN", "TBGI"]},
+            {"la": "503", "bereich": "Mitte", "name": "Saarbr Hbf - Dillingen - Karthaus - Trier", "stations": ["SSH", "MDIL", "SKU", "STR"]},
+            {"la": "505", "bereich": "Mitte", "name": "Saarbr Hbf - Bft Saardamm - Grenze - Forbach", "stations": ["SSH", "XFFB"]},
+            {"la": "507", "bereich": "Mitte", "name": "km 1,783) - W391 (km 0,000 - Ehrang W34", "stations": []},
+            {"la": "508", "bereich": "Mitte", "name": "Trier Hbf - Ehrang - Cochem - Koblenz Hbf", "stations": ["STR", "SEG", "SCOC", "KKO"]},
+            {"la": "509", "bereich": "Mitte", "name": "Trier Hbf - Ehrang - Gerolstein - Kalscheuren", "stations": ["STR", "SEG", "SGR"]},
+            {"la": "511", "bereich": "Mitte", "name": "Apach - Grenze - Perl - Karthaus - Trier", "stations": ["XFAP", "SPE", "SKU", "STR"]},
+            {"la": "512", "bereich": "Mitte", "name": "Ehrang - Trier - Igel - Grenze - Wasserbillig", "stations": ["SEG", "STR", "SIG", "XLW"]},
+            {"la": "543", "bereich": "Mitte", "name": "Hochspeyer - Bad Kreuznach - Gau Algesheim", "stations": ["SHY", "SBKN", "FGAL"]},
+            {"la": "602", "bereich": "Mitte", "name": "Kaiserslautern Hbf - Pirmasens Hbf", "stations": ["SKL", "SPS"]},
+            {"la": "605", "bereich": "Mitte", "name": "Kusel - Landstuhl", "stations": ["SKUS", "SLD"]},
+            {"la": "607", "bereich": "Mitte", "name": "Kaiserslautern Hbf - Lautereck-Grumbach", "stations": ["SKL"]},
+            {"la": "633", "bereich": "Mitte", "name": "Abzw Pünderich DB - Traben Trarbach DB", "stations": ["SPDR", "STT"]},
+            {"la": "635", "bereich": "Mitte", "name": "Andernach - Gerolstein", "stations": ["KAND", "SGR"]},
+            {"la": "100", "bereich": "Ost", "name": "(Rzepin) - Staatsgr. - Frankfurt (O) Pbf - Bln Ostbf - Bln Zoo - Werder - (Magdeburg)", "stations": ["BFP", "BWE"]},
+            {"la": "110", "bereich": "Ost", "name": "RB Gr - Wustermark - Bln-Spandau - Charlottenburg", "stations": ["BWUR", "BSPA"]},
+            {"la": "111", "bereich": "Ost", "name": "Nennhauser Damm - Wustermark Rbf - Neugarten - RB Gr - Ribbeck", "stations": ["BWUR", "LNG", "LRIK"]},
+            {"la": "112", "bereich": "Ost", "name": "Abzw Wildpark Ost - Abzw Lia - Gl 700 - Beelitz Heilst", "stations": []},
+            {"la": "130", "bereich": "Ost", "name": "Abzw Wildpark West - Werder", "stations": ["BWE"]},
+            {"la": "170", "bereich": "Ost", "name": "Bln-Gesundbr. - Bft/ Abzw BFAL - Bft/ Abzw BLO G - Bln-Rummelsb. Rgo", "stations": []},
+            {"la": "200", "bereich": "Ost", "name": "Bln Südkreuz Bft Südkr. Süd Abzw - Berlin Hbf (tief) - Spandau Ost - Nauen - Hagenow Land - Hmb Hbf", "stations": ["BNAU", "WHL", "AH"]},
+            {"la": "210", "bereich": "Ost", "name": "Ludwigslust - Bad Kleinen", "stations": ["WL", "WK"]},
+            {"la": "212", "bereich": "Ost", "name": "Ludwigslust - Waren (Müritz)", "stations": ["WL", "WWR"]},
+            {"la": "250", "bereich": "Ost", "name": "Lübeck - RB Gr - Bad Kleinen - Rostock Hbf", "stations": ["AL", "WK", "WR"]},
+            {"la": "252", "bereich": "Ost", "name": "Bad Kleinen - Wismar", "stations": ["WK", "WWI"]},
+            {"la": "253", "bereich": "Ost", "name": "Wismar - Rostock Hbf", "stations": ["WWI", "WR"]},
+            {"la": "270", "bereich": "Ost", "name": "Abzw Riekdahl - Rostock Seehafen Nord", "stations": ["WRKD", "WRSN"]},
+            {"la": "300", "bereich": "Ost", "name": "Bln Ostkreuz Ring-F - Bln-Lichtbg - Strgl 6, 8 - Biesd. Krz - Neustr - Stralsund", "stations": ["WSR"]},
+            {"la": "330", "bereich": "Ost", "name": "Güstrow - Plaaz - Rostock Hbf", "stations": ["WG", "WPZ", "WR"]},
+            {"la": "331", "bereich": "Ost", "name": "Dalwitzhof - Tessin", "stations": ["WDF", "WTI"]},
+            {"la": "350", "bereich": "Ost", "name": "Neustrelitz - Waren (Müritz) - Lalendorf", "stations": ["WNT", "WWR", "WLD"]},
+            {"la": "365", "bereich": "Ost", "name": "Neustadt (Dosse) - Karow (Meckl) - Güstrow", "stations": ["ANN", "WKA", "WG"]},
+            {"la": "370", "bereich": "Ost", "name": "Stralsund - Rostock Hbf", "stations": ["WSR", "WR"]},
+            {"la": "380", "bereich": "Ost", "name": "Kavelstorf - Rostock Seehafen", "stations": ["WKV", "WRS"]},
+            {"la": "390", "bereich": "Ost", "name": "Rostock Seehafen - Rostock Poppendorf", "stations": ["WRS"]},
+            {"la": "400", "bereich": "Ost", "name": "Stralsund - Bernau - Bln-Hbf (tief) - Abzw Birkengrd Süd - Jüterbog - (Halle)", "stations": ["WSR", "BBER", "BJUE"]},
+            {"la": "500", "bereich": "Ost", "name": "Stralsund - Sassnitz Fährhafen", "stations": ["WSR", "WSZF"]},
+            {"la": "513", "bereich": "Ost", "name": "Sassnitz-Mukran/Borchtitz - Sassnitz", "stations": ["WM", "WMB", "WSZ"]},
+            {"la": "550", "bereich": "Ost", "name": "Angermünde - Staatsgr.- (Szczecin Gumience - Szczecin Glowny)", "stations": ["WA"]},
+            {"la": "610", "bereich": "Ost", "name": "Jüterbog - Beelitz Stadt - Abzw Beelitz - Seddin Süd - Michendorf", "stations": ["BJUE", "BBZS", "BSS", "BMIP"]},
+            {"la": "700", "bereich": "Ost", "name": "Abzw Schönfließ West - Eichgestell - Bln-Lichtenberg - Ostkreuz Ostbahn", "stations": ["BSFW", "BLI"]},
+            {"la": "724", "bereich": "Ost", "name": "Priort - Wustermark", "stations": ["BPOT", "BWUR"]},
+            {"la": "752", "bereich": "Ost", "name": "Abzw Eichgestell Nord - Bft Berlin Stadtforst", "stations": ["BEGN", "BSST"]},
+            {"la": "753", "bereich": "Ost", "name": "Bln Eichgestell - Bft Berlin Stadtforst", "stations": ["BEG", "BSST"]},
+            {"la": "800", "bereich": "Ost", "name": "Bln Südkr. Bft Südkr. Süd Abzw - Abzw Glasower Damm - Blankenfelde - Doberlug-Kirchhain - (Dresden)", "stations": ["BAG", "BBF", "BDK"]},
+            {"la": "900", "bereich": "Ost", "name": "Bln Frankf Allee - Bln Ostkreuz Ring-F - Bln-Schönew - Cottb - RB Gr - (Görlitz)", "stations": []},
+            {"la": "920", "bereich": "Ost", "name": "Königs Wusterh. - Grunow NL - Frankfurt (Oder) Pbf", "stations": ["BFP"]},
+            {"la": "930", "bereich": "Ost", "name": "Lübbenau - Abzw Altdöbern Süd - RB Gr - (Senftenberg B10)", "stations": ["BLN", "BADS"]},
+            {"la": "950", "bereich": "Ost", "name": "Cottbus - Guben - Frankfurt (O) Pbf - Bad Freienwalde - Eberswalde", "stations": ["BCS", "BGU", "BFP", "WFW", "WE"]},
+            {"la": "990", "bereich": "Ost", "name": "Abzw Bohnsdorf Süd - Flughafen BER - Abzw Glasower Damm Ost - Abzw Glasower Damm Nord", "stations": ["BBDS", "BFBB", "BAG O", "BAG N"]},
+            {"la": "991", "bereich": "Ost", "name": "Bln-Tempelhof - Bln-Halensee Nord", "stations": ["BTF"]},
+            {"la": "992", "bereich": "Ost", "name": "Abzw Bln-Baumschulenweg - Tempelhof - Abzw. Bln Mariendorf", "stations": ["BBMW"]},
+            {"la": "996", "bereich": "Ost", "name": "Bln Grunewald Bft Gds - Bln Halensee Nord - Bln-Moabit - Abzw Bln-Wedding", "stations": ["BMOA", "BWED"]},
+            {"la": "997", "bereich": "Ost", "name": "Bln-Charlottenb Gbf - Ruhleb Gbf - Abzw Nennh Damm - Wustermark", "stations": ["BWUR"]},
+            {"la": "1", "bereich": "Südost", "name": "(Wustermark) - Stendal Südumf. - (Fallersleben)", "stations": []},
+            {"la": "50", "bereich": "Südost", "name": "Abzw Bamme - Rathenow - Stendal - Oebisfelde - (Wolfsburg)", "stations": ["LBM", "LRW", "LS G", "LOE"]},
+            {"la": "60", "bereich": "Südost", "name": "Stendal Pbf - Salzwedel Pbf - (Uelzen)", "stations": ["LS G", "LSW"]},
+            {"la": "100", "bereich": "Südost", "name": "(Werder) - Brandenburg - Magdeburg - Helmstedt - (Braunschweig)", "stations": ["LB", "LM", "HHLM"]},
+            {"la": "101", "bereich": "Südost", "name": "Brandenburg - Rathenow DB-Gr", "stations": ["LB"]},
+            {"la": "108", "bereich": "Südost", "name": "Biederitz - Loburg - Altengrabow", "stations": ["LBZ", "LLOG", "LAGR"]},
+            {"la": "111", "bereich": "Südost", "name": "Abzw Brücke - Magdeburg-Rothensee Rbf", "stations": ["LBRC", "LMR"]},
+            {"la": "112", "bereich": "Südost", "name": "Magdeburg-Sudenburg - Magdeburg-Buckau Pbf", "stations": ["LMS", "LMB"]},
+            {"la": "120", "bereich": "Südost", "name": "120 Biederitz - Trebnitz Streckenwechsel - Roßlau (Elbe), Bft Pb", "stations": []},
+            {"la": "130", "bereich": "Südost", "name": "Abzw Glindenberg - Oebisfelde", "stations": ["LGLB", "LOE"]},
+            {"la": "204", "bereich": "Südost", "name": "Magdeburg Hbf - Mg-Hasselbachplatz - Magdeburg Südseite", "stations": ["LM", "LMGH", "LM S"]},
+            {"la": "205", "bereich": "Südost", "name": "Schönebeck (Elbe) - Magdeburg Hbf - Abzw Glindenberg", "stations": ["LSB", "LM", "LGLB"]},
+            {"la": "208", "bereich": "Südost", "name": "Köthen - Aken (Elbe)", "stations": ["LK", "LAK"]},
+            {"la": "210", "bereich": "Südost", "name": "Halle Hbf - Gröbers", "stations": ["LH", "LGOS"]},
+            {"la": "213", "bereich": "Südost", "name": "Halle Abzw At - Abzw Kanena", "stations": []},
+            {"la": "220", "bereich": "Südost", "name": "Magdeburg Hbf - Oschersleben (Bode) - Halberstadt", "stations": ["LM", "LO", "LHB"]},
+            {"la": "230", "bereich": "Südost", "name": "Schönebeck (Elbe) - Staßfurt - Güsten", "stations": ["LSB", "LSF", "LGT"]},
+            {"la": "240", "bereich": "Südost", "name": "Belzig - Wiesenburg - Barby - Güsten - Blankenheim (Kr Sgh)", "stations": ["BWG", "LBY", "LGT", "KBLH"]},
+            {"la": "245", "bereich": "Südost", "name": "Bernburg-Waldau - Calbe (S) West", "stations": ["LBGW", "LCBW"]},
+            {"la": "250", "bereich": "Südost", "name": "Halle - Aschersleben - Wernigerode - (Vienenburg)", "stations": ["EHAL", "LAL"]},
+            {"la": "255", "bereich": "Südost", "name": "Halberstadt - Blankenburg (Harz)", "stations": ["LHB", "LBK"]},
+            {"la": "256", "bereich": "Südost", "name": "Blankenburg (Harz) - Elbingerode", "stations": ["LBK", "LELG"]},
+            {"la": "260", "bereich": "Südost", "name": "Wegeleben - Quedlinburg - Thale Hbf", "stations": ["LWEG", "LQB", "LTL"]},
+            {"la": "270", "bereich": "Südost", "name": "Halle - Blankenheim (Kr Sgh) - Nordhausen - (Eichenberg)", "stations": ["EHAL", "KBLH", "UN"]},
+            {"la": "271", "bereich": "Südost", "name": "Halle Abzw Aw - Angersdorf Awo - Halle-Nietleb - Halle-Dölau", "stations": []},
+            {"la": "277", "bereich": "Südost", "name": "Bernterode Stw W 2 - Werkbf Deuna", "stations": []},
+            {"la": "280", "bereich": "Südost", "name": "Sangerhausen - Erfurt Hbf/Erfurt Gbf", "stations": ["USG", "UE"]},
+            {"la": "290", "bereich": "Südost", "name": "Wolkramshausen - Erfurt Hbf", "stations": ["UWK", "UE"]},
+            {"la": "300", "bereich": "Südost", "name": "(Belzig) - Wiesenburg - Roßlau (Elbe) - Dessau Hbf - Bitterfeld - Leipzig Hbf", "stations": ["BWG", "LR", "LD", "LBT", "LL"]},
+            {"la": "310", "bereich": "Südost", "name": "Leipzig Nord - Eilenburg - Falkenberg (E) - RB Gr - (Doberlug-Kirchh unt Bf)", "stations": ["LLN", "LEG", "LF"]},
+            {"la": "330", "bereich": "Südost", "name": "Dessau Hbf - Köthen - Aschersleben Pbf", "stations": ["LD", "LK", "LAL"]},
+            {"la": "331", "bereich": "Südost", "name": "Verbindungsbahn Köthen Stw B 4 - Stw W 7", "stations": []},
+            {"la": "340", "bereich": "Südost", "name": "Halle - Eilenburg", "stations": ["EHAL", "LEG"]},
+            {"la": "407", "bereich": "Südost", "name": "Halle Gbf Nord - Abzw Peißen", "stations": ["LHG M", "LPE"]},
+            {"la": "409", "bereich": "Südost", "name": "Merseburg Pbf - Buna-Werke - Halle-Nietleben (über Kreuzungsbauwerk)", "stations": ["LMG G", "LBW", "LHNI"]},
+            {"la": "410", "bereich": "Südost", "name": "Leipzig-Leutzsch - Großkorbetha", "stations": ["LLEL", "LGC"]},
+            {"la": "412", "bereich": "Südost", "name": "Merseburg Pbf - Leipzig-Leutzsch", "stations": ["LMG G", "LLEL"]},
+            {"la": "413", "bereich": "Südost", "name": "Merseburg Pbf - Mücheln - Querfurt", "stations": ["LMG G", "LMCH", "LQ"]},
+            {"la": "418", "bereich": "Südost", "name": "Naumburg (Saale) Hbf - Reinsdorf (b. Artern)", "stations": ["UNM", "URD"]},
+            {"la": "421", "bereich": "Südost", "name": "Weimar - Kranichfeld", "stations": ["UWM", "UKD"]},
+            {"la": "424", "bereich": "Südost", "name": "Fröttstädt - Friedrichroda", "stations": ["UFT", "UFR"]},
+            {"la": "425", "bereich": "Südost", "name": "Gerstungen - Heringen - Heimboldshausen", "stations": ["UGT", "FHRG", "FHBH"]},
+            {"la": "430", "bereich": "Südost", "name": "Weißenfels - Zeitz", "stations": ["UW", "LZ"]},
+            {"la": "440", "bereich": "Südost", "name": "Weimar - Göschwitz - Gera Hbf - Gößnitz - Glauchau Schönb.", "stations": ["UWM", "UG", "DGZ"]},
+            {"la": "450", "bereich": "Südost", "name": "Neudietendorf - Rentwertshausen - (Mellrichstadt)", "stations": ["UND", "URH"]},
+            {"la": "453", "bereich": "Südost", "name": "Zella-Mehlis - Wernshausen", "stations": ["UZL", "UWH"]},
+            {"la": "460", "bereich": "Südost", "name": "Arnstadt Hbf - Saalfeld (Saale)", "stations": ["UA", "US"]},
+            {"la": "470", "bereich": "Südost", "name": "Gotha - Leinefelde", "stations": ["UGO", "UL"]},
+            {"la": "480", "bereich": "Südost", "name": "Eisenach - Meiningen - Eisfeld", "stations": ["UEI", "UM", "UED"]},
+            {"la": "500", "bereich": "Südost", "name": "(Eltersdorf) - RB-Gr km 117,357 - Theuern - Erf - Leipzig Hbf (Neubaustr.)", "stations": ["UTHE", "LL"]},
+            {"la": "600", "bereich": "Südost", "name": "Abzw Saaleck - Saalfeld - Probstzella - (Lichtenfels)", "stations": ["USK", "US", "UPR"]},
+            {"la": "601", "bereich": "Südost", "name": "Orlamünde - Pößneck unt Bf", "stations": ["UO", "UPSU"]},
+            {"la": "603", "bereich": "Südost", "name": "Unterlemnitz - Hockeroda", "stations": ["UUTL", "UHR"]},
+            {"la": "610", "bereich": "Südost", "name": "Leipzig Hbf - Leipzig-Leutzsch - Zeitz - Gera Hbf", "stations": ["LL", "LLEL", "LZ", "UG"]},
+            {"la": "620", "bereich": "Südost", "name": "(Gera Debschwitz) - Wolfsgefährt - Greiz - Weischlitz", "stations": ["UGR", "DWS"]},
+            {"la": "630", "bereich": "Südost", "name": "Lpz-Stötteritz - Altenburg - Abzw Werdau Bgdr (Neumarker Spitze)", "stations": ["LLST", "LA"]},
+            {"la": "639", "bereich": "Südost", "name": "Engelsdorf B 1 - Strw Lpz-Tabakmühle - Lpz MDR - Lpz (tief) - Lpz Nordkopf", "stations": ["LMDR", "LL", "LL N"]},
+            {"la": "644", "bereich": "Südost", "name": "Weida - Mehltheuer", "stations": ["UWE", "DMEH"]},
+            {"la": "650", "bereich": "Südost", "name": "Neukieritzsch - Geithain", "stations": ["LNK", "LGH"]},
+            {"la": "660", "bereich": "Südost", "name": "Leipzig Hbf - Geithain - Chemnitz Hbf", "stations": ["LL", "LGH", "DC"]},
+            {"la": "669", "bereich": "Südost", "name": "Gera-Tinz, W3 - Gera Hbf, W85", "stations": []},
+            {"la": "670", "bereich": "Südost", "name": "Gera Debschwitz - Saalfeld (Saale)", "stations": ["UGZ D", "US"]},
+            {"la": "672", "bereich": "Südost", "name": "Blankenstein (Saale) - Triptis", "stations": ["UBN", "UTR"]},
+            {"la": "700", "bereich": "Südost", "name": "Leipzig Hbf - Riesa - Dresden Hbf", "stations": ["LL", "DR", "DH"]},
+            {"la": "712", "bereich": "Südost", "name": "Leipzig-Wahren Westkopf - Leipzig Hbf (tief)", "stations": ["LLW L", "LL"]},
+            {"la": "740", "bereich": "Südost", "name": "Riesa - Chemnitz Hbf", "stations": ["DR", "DC"]},
+            {"la": "800", "bereich": "Südost", "name": "(Doberlug-Kirchhain) - Elsterwerda - Dresden Hbf - (Decin)", "stations": ["BEW", "DH"]},
+            {"la": "804", "bereich": "Südost", "name": "Dresden-Friedrichstadt - Bft Dresden-Cotta (Gl 379)", "stations": ["DF"]},
+            {"la": "805", "bereich": "Südost", "name": "Bft Dresden Mitte - Dresden-Friedrichstadt", "stations": ["DM", "DF"]},
+            {"la": "807", "bereich": "Südost", "name": "Altenberg (Erzgeb) - Heidenau", "stations": ["DHD"]},
+            {"la": "810", "bereich": "Südost", "name": "Pirna - Coswig (b Dresden) - Meißen Triebischtal DB-Gr (S-Bahn)", "stations": ["DPI", "DCW"]},
+            {"la": "830", "bereich": "Südost", "name": "(Cottbus) - Weißwasser - Horka - Görlitz", "stations": ["BWW", "BHG", "DG"]},
+            {"la": "840", "bereich": "Südost", "name": "(Weglinec) - Horka - Falkenberg - Lu Wittenberg - Roßlau (Elbe)", "stations": ["BHG", "LF", "LR"]},
+            {"la": "900", "bereich": "Südost", "name": "Dresden - Chemnitz - Abzw Werdau Bgdr (Neumarker Sp) - (Hof)", "stations": ["DDRE", "DC"]},
+            {"la": "906", "bereich": "Südost", "name": "Marienberg (S) - Flöha", "stations": ["DMG", "DFL"]},
+            {"la": "907", "bereich": "Südost", "name": "Pockau-Lengefeld - Neuhausen (Erzgeb)", "stations": ["DPF", "BNH"]},
+            {"la": "908", "bereich": "Südost", "name": "(Vejprty) - Bärenstein - Annaberg-Buchholz unt Bf - Flöha", "stations": ["DBS", "DABU", "DFL"]},
+            {"la": "909", "bereich": "Südost", "name": "Annaberg-Buchholz Süd - Schwarzenberg (Erzgeb)", "stations": ["DAB", "DSC"]},
+            {"la": "912", "bereich": "Südost", "name": "Chemnitz Hbf - Aue (Sachs)", "stations": ["DC", "DAU"]},
+            {"la": "921", "bereich": "Südost", "name": "Abzw Werdau Bgdr km 135.702 (Zw. Spitze) - km 75.278 (Werd. Spitze)", "stations": []},
+            {"la": "930", "bereich": "Südost", "name": "(Potucky) - Johanngeorgenstadt - Schwarzenberg (Erzgeb) - Zwickau", "stations": ["DJ", "DSC", "DZW P"]},
+            {"la": "940", "bereich": "Südost", "name": "Plauen (Vogtl) ob Bf - Bad Brambach - (Vojtanov)", "stations": ["DP", "DBM"]},
+            {"la": "941", "bereich": "Südost", "name": "Muldenberg - Zwotental", "stations": ["DMB", "DZA"]},
+            {"la": "950", "bereich": "Südost", "name": "Dresden-Neustadt - Görlitz - (Zgorzelec)", "stations": ["DN", "DG"]},
+            {"la": "953", "bereich": "Südost", "name": "Pirna - Dürrröhrsdorf - Neustadt (Sa) - Sebnitz (Sa)", "stations": ["DPI", "DRR", "ANN", "DSEB"]},
+            {"la": "970", "bereich": "Südost", "name": "Hosena - Arnsdorf (b Dresden)", "stations": ["BHC", "DAF"]},
+            {"la": "980", "bereich": "Südost", "name": "(Hradek) - Zittau - Bischofswerda", "stations": ["DZ", "DBW"]},
+            {"la": "981", "bereich": "Südost", "name": "Zittau - Hirschfelde - (Krzewina Zgorzelecka) - Görlitz", "stations": ["DZ", "DHE", "DG"]},
+            {"la": "982", "bereich": "Südost", "name": "Mittelherwigsdorf - Großschönau - Eibau", "stations": ["DMHD", "DGAU", "DEIB"]},
+            {"la": "985", "bereich": "Südost", "name": "(Dolni Poustevna) - Sebnitz Grenze - Sebnitz (Sa) - Bad Schandau", "stations": ["DSEB", "DSA"]},
+            {"la": "2700", "bereich": "Südost", "name": "Halle-Dölau - Halle-Trotha", "stations": ["LHT"]},
+            {"la": "1", "bereich": "Süd", "name": "Mannheim - München", "stations": ["RMR", "UMU"]},
+            {"la": "1001", "bereich": "Süd", "name": "Augsburg - Mering - Olching", "stations": ["MA", "MMR", "MOL"]},
+            {"la": "3", "bereich": "Süd", "name": "Regensburg - Hof", "stations": ["NRH", "RHOF"]},
+            {"la": "4", "bereich": "Süd", "name": "Olching - Rbf Mü Nord - Abzw Mü-Waldtrudering", "stations": ["MOL", "MWTR"]},
+            {"la": "7", "bereich": "Süd", "name": "Kornwestheim - Untertürkheim - Stg.-Hafen", "stations": ["TK", "TSH"]},
+            {"la": "8", "bereich": "Süd", "name": "S-Bahn-Stammstrecke Stuttgart / Stuttgart - Stg-Vaihingen - Filderstadt", "stations": ["TS", "TSV", "TFIL"]},
+            {"la": "10", "bereich": "Süd", "name": "Aalen - Ulm - Aulendorf - Friedrichshafen", "stations": ["TA", "TU", "TAU", "TF R"]},
+            {"la": "12", "bereich": "Süd", "name": "Friedrichshafen Stadt - Lindau Hbf/Li-Reutin", "stations": ["TF"]},
+            {"la": "13", "bereich": "Süd", "name": "Nürnberg Rbf/Hbf - Schwandorf - Furth i. Wald - Staatsgrenze", "stations": ["NNR", "NSCH"]},
+            {"la": "15", "bereich": "Süd", "name": "Stuttgart Hbf/Untertürkheim - Waiblingen - Aalen - Crailsheim - Nürnberg Hbf/Rbf", "stations": ["TS", "TWN", "TA", "TC", "NN"]},
+            {"la": "17", "bereich": "Süd", "name": "Nürnberg - Marktredwitz - Schirnding - Staatsgrenze", "stations": ["NNR", "NMR", "NSG"]},
+            {"la": "18", "bereich": "Süd", "name": "Augsburg - Nürnberg", "stations": ["MA", "NNR"]},
+            {"la": "19", "bereich": "Süd", "name": "Crailsheim - Aschaffenburg", "stations": ["TC", "NAH"]},
+            {"la": "20", "bereich": "Süd", "name": "Bietigheim-Bissingen - Würzburg", "stations": ["TBM", "NWR"]},
+            {"la": "21", "bereich": "Süd", "name": "Nürnberg-Eibach - Fürth (Bay)", "stations": ["NNEI", "NF G"]},
+            {"la": "22", "bereich": "Süd", "name": "Gunzenhausen - Pleinfeld", "stations": ["NGUN", "NPLF"]},
+            {"la": "24", "bereich": "Süd", "name": "Würzburg - Nürnberg", "stations": ["NWR", "NNR"]},
+            {"la": "25", "bereich": "Süd", "name": "Mering - Weilheim", "stations": ["MMR", "MWH"]},
+            {"la": "26", "bereich": "Süd", "name": "Augsburg - Memmingen", "stations": ["MA", "MM"]},
+            {"la": "27", "bereich": "Süd", "name": "Memmingen - Hergatz", "stations": ["MM", "MHGZ"]},
+            {"la": "30", "bereich": "Süd", "name": "München Hbf - Lindau Hbf/Li-Reutin", "stations": ["MH"]},
+            {"la": "31", "bereich": "Süd", "name": "Mü-Pasing - Abzw Landsbergerstr. - Bft Friedenheimer Br. Abzw", "stations": ["MP"]},
+            {"la": "32", "bereich": "Süd", "name": "Plochingen - Reutlingen - Tübingen - Horb", "stations": ["TP", "TRE", "TT G", "THB"]},
+            {"la": "33", "bereich": "Süd", "name": "Kempten - Neu-Ulm", "stations": ["MKP", "MNM"]},
+            {"la": "34", "bereich": "Süd", "name": "Stuttgart - Tuttlingen - Singen (Htw)", "stations": ["TS", "TTU", "RSI"]},
+            {"la": "35", "bereich": "Süd", "name": "München Hbf - Ingolstadt - Treuchtlingen - Würzburg Hbf", "stations": ["MH", "MIH", "MTL", "NWH"]},
+            {"la": "36", "bereich": "Süd", "name": "Pforzheim - Bad Liebenzell - Eutingen im Gäu", "stations": ["TPH", "TBLI", "TET"]},
+            {"la": "37", "bereich": "Süd", "name": "Abzw Mü-Kanal - Bft Mü-Pasing Nord - Mü-Pasing Bbf", "stations": ["MAKN", "MP N", "MPB"]},
+            {"la": "38", "bereich": "Süd", "name": "Tübingen - Inzigkofen", "stations": ["TT G", "TIN"]},
+            {"la": "39", "bereich": "Süd", "name": "Ulm - Sigmaringen - Tuttlingen - Donaueschingen", "stations": ["TU", "TSIG", "TTU", "RDO"]},
+            {"la": "40", "bereich": "Süd", "name": "Herbertingen - Aulendorf - Kißlegg", "stations": ["THT", "TAU", "TKG"]},
+            {"la": "43", "bereich": "Süd", "name": "Ingolstadt Hbf - Augsburg-Hochzoll", "stations": ["MIH", "MAHZ"]},
+            {"la": "44", "bereich": "Süd", "name": "Regensburg - Ingolstadt Nord", "stations": ["NRH", "MIN"]},
+            {"la": "45", "bereich": "Süd", "name": "Landshut - Plattling", "stations": ["MLA", "NPL"]},
+            {"la": "46", "bereich": "Süd", "name": "München - Landshut - Regensburg", "stations": ["UMU", "MLA", "NRH"]},
+            {"la": "47", "bereich": "Süd", "name": "Ingolstadt Hbf - Donauwörth - Neuoffingen", "stations": ["MIH", "MDT", "MNFG"]},
+            {"la": "48", "bereich": "Süd", "name": "Nürnberg Rbf/Hbf - Probstzella", "stations": ["NNR", "UPR"]},
+            {"la": "1048", "bereich": "Süd", "name": "Nürnberg Hbf - Fürth (Bay) Hbf - Abzw Unterfarrnb (S-Bahn)", "stations": ["NN", "NF"]},
+            {"la": "49", "bereich": "Süd", "name": "Lichtenfels - Hof", "stations": ["NLF", "RHOF"]},
+            {"la": "1050", "bereich": "Süd", "name": "Freilassing - Esig km 82,900 (nach Streckengl. 4)", "stations": ["MFL"]},
+            {"la": "54", "bereich": "Süd", "name": "Rosenheim - Kiefersfelden - Grenze km 31,868", "stations": ["MRO", "MKI"]},
+            {"la": "1054", "bereich": "Süd", "name": "Grenze km 31,868 - Freilassing - Esig km 82,900 (nach Streckengl. 1/2)", "stations": ["MFL"]},
+            {"la": "56", "bereich": "Süd", "name": "München Ost - Mühldorf - Simbach - Grenze km 115,087", "stations": ["MOP", "MMF", "MSBI"]},
+            {"la": "57", "bereich": "Süd", "name": "München Ost Pbf - Hultschinerstr./Mü Ost Rbf", "stations": ["MOP"]},
+            {"la": "58", "bereich": "Süd", "name": "Mü Ost Rbf (Süd) - München-Riem (Güterbahn)", "stations": ["MRI"]},
+            {"la": "60", "bereich": "Süd", "name": "Weiden - Bayreuth", "stations": ["NWDO", "NBY"]},
+            {"la": "61", "bereich": "Süd", "name": "Waiblingen - Backnang - Crailsheim", "stations": ["TWN", "TB", "TC"]},
+            {"la": "62", "bereich": "Süd", "name": "Eppingen - Schwäbisch Hall-Hessental", "stations": ["REP", "TSHT"]},
+            {"la": "63", "bereich": "Süd", "name": "München - Garmisch-Partenk. - Mittenwald - km 123,367 (Esig Bf Scharnitz)", "stations": ["UMU", "MMW"]},
+            {"la": "64", "bereich": "Süd", "name": "München-Pasing - Gauting (Vorortbahn)", "stations": ["MP", "MGT"]},
+            {"la": "65", "bereich": "Süd", "name": "Tutzing - Kochel", "stations": ["MTZ", "MKCH"]},
+            {"la": "66", "bereich": "Süd", "name": "München-Pasing - Herrsching", "stations": ["MP", "MHI"]},
+            {"la": "67", "bereich": "Süd", "name": "München Ost (S-Bahn) - Deisenhofen", "stations": ["MOP", "MDS"]},
+            {"la": "68", "bereich": "Süd", "name": "München Hbf - Holzkirchen - Lenggries", "stations": ["MH", "MHO", "MLG"]},
+            {"la": "70", "bereich": "Süd", "name": "Holzkirchen - Bayrischzell", "stations": ["MHO", "MBZ"]},
+            {"la": "71", "bereich": "Süd", "name": "Mü-Giesing - Kreuzstraße", "stations": ["MGI", "MKZ"]},
+            {"la": "74", "bereich": "Süd", "name": "Holzkirchen - Rosenheim", "stations": ["MHO", "MRO"]},
+            {"la": "75", "bereich": "Süd", "name": "Rosenheim - Mühldorf", "stations": ["MRO", "MMF"]},
+            {"la": "76", "bereich": "Süd", "name": "Freilassing - Landshut", "stations": ["MFL", "MLA"]},
+            {"la": "77", "bereich": "Süd", "name": "Freilassing - Berchtesgaden", "stations": ["MFL", "MBG"]},
+            {"la": "79", "bereich": "Süd", "name": "Mü-Pasing - Mammendorf", "stations": ["MP", "MMAM"]},
+            {"la": "80", "bereich": "Süd", "name": "Mü-Pasing - Ostbahnhof (S-Bahn-Stammstrecke)", "stations": ["MP"]},
+            {"la": "81", "bereich": "Süd", "name": "Mü-Laim Pbf - Petershausen (S-Bahn)", "stations": ["MLM", "MPE"]},
+            {"la": "82", "bereich": "Süd", "name": "Abzw Mü-Neulustheim - Abzw Mü-Nymphenburg", "stations": ["MANL", "MANY"]},
+            {"la": "84", "bereich": "Süd", "name": "Mü Ost - Leuchtenbergring - Steinhausen/Daglfing", "stations": ["MOP"]},
+            {"la": "85", "bereich": "Süd", "name": "Markt Schwaben - Erding", "stations": ["MSB", "MER"]},
+            {"la": "87", "bereich": "Süd", "name": "Bft Mü-Solln - Großhesselohe Isbf - Wolfratshausen", "stations": ["MSN", "MWO"]},
+            {"la": "88", "bereich": "Süd", "name": "Plattling - Bayerisch Eisenstein - Staatsgrenze", "stations": ["NPL", "NBEI"]},
+            {"la": "89", "bereich": "Süd", "name": "Staatsgrenze - Selb-Plößberg - Oberkotzau - Hof Hbf", "stations": ["NSP", "NOKP", "NHO"]},
+            {"la": "90", "bereich": "Süd", "name": "Roth - Nürnberg Hbf - Feucht - Altdorf (b Nür)", "stations": ["NRO", "NN", "NFT", "NAD"]},
+            {"la": "92", "bereich": "Süd", "name": "Sonneberg (Thür) - Coburg - Lichtenfels", "stations": ["USO", "NC", "NLF"]},
+            {"la": "93", "bereich": "Süd", "name": "Neukirchen (b SuRo) - Weiden (Opf)", "stations": ["ANEK", "NWDO"]},
+            {"la": "94", "bereich": "Süd", "name": "Gemünden - Bad Kissingen", "stations": ["NGM", "NBKI"]},
+            {"la": "95", "bereich": "Süd", "name": "Ebenhausen - Bad Kissingen", "stations": ["NEBH", "NBKI"]},
+            {"la": "96", "bereich": "Süd", "name": "Gemünden - Waigolshausen", "stations": ["NGM", "NWA"]},
+            {"la": "97", "bereich": "Süd", "name": "Würzburg - Bamberg", "stations": ["NWR", "NBA"]},
+            {"la": "98", "bereich": "Süd", "name": "Schweinfurt - Grimmenthal", "stations": ["NS", "UGM"]},
+            {"la": "100", "bereich": "Süd", "name": "Immenstadt - Oberstdorf", "stations": ["MIMS", "MOF"]},
+            {"la": "102", "bereich": "Süd", "name": "Bobingen - Kaufering - Schongau - Weilheim", "stations": ["MBOB", "MKFG", "MSGU", "MWH"]},
+            {"la": "103", "bereich": "Süd", "name": "Biessenhofen - Füssen", "stations": ["MBIH", "MFSN"]},
+            {"la": "104", "bereich": "Süd", "name": "Kempten - Pfronten-Steinach - Grenze km 34,340", "stations": ["MKP", "MPFS"]},
+            {"la": "107", "bereich": "Süd", "name": "Mü-Laim Rbf/Bft Mü-Laim ICE-WuA - Mü Hbf (Vs) - München Hbf", "stations": ["MLM", "MLR W", "MH"]},
+            {"la": "108", "bereich": "Süd", "name": "München-Laim Rbf (W14W780) - Abzw Mü-Obermenzing (W59W1)", "stations": ["MOZ"]},
+            {"la": "113", "bereich": "Süd", "name": "Mü-Feldmoching - Mü-Lassallestraße", "stations": ["MFE"]},
+            {"la": "116", "bereich": "Süd", "name": "Passau - Neumarkt-St. Veit", "stations": ["NPA G", "MNR"]},
+            {"la": "120", "bereich": "Süd", "name": "Pressath - Grafenwöhr Lager", "stations": ["NPS", "NGRL"]},
+            {"la": "121", "bereich": "Süd", "name": "Neufahrn (Ndb) - Radldorf (Ndb)", "stations": ["MNF", "NRA"]},
+            {"la": "128", "bereich": "Süd", "name": "Dachau (Weiche 57W81) - Altomünster", "stations": ["MAMT"]},
+            {"la": "135", "bereich": "Süd", "name": "Grafing Bf - Wasserburg (Inn) Bf", "stations": ["MWBG"]},
+            {"la": "137", "bereich": "Süd", "name": "Seckach - Miltenberg", "stations": ["RSE", "NM"]},
+            {"la": "145", "bereich": "Süd", "name": "Tüßling - Burghausen/Wackerwerk", "stations": ["MTLG", "MBUH"]},
+            {"la": "148", "bereich": "Süd", "name": "Forchheim - Ebermannstadt", "stations": ["NFO", "NEBM"]},
+            {"la": "149", "bereich": "Süd", "name": "Breitengüßbach - Ebern", "stations": ["NBG", "NEB"]},
+            {"la": "151", "bereich": "Süd", "name": "Garmisch-Partenkirchen - Griesen (Obb) - Grenze km 14,848", "stations": ["MGP", "MGRI"]},
+            {"la": "152", "bereich": "Süd", "name": "Traunstein - Garching", "stations": ["MTS", "MGA"]},
+            {"la": "153", "bereich": "Süd", "name": "Stuttgart Hbf - Stg Bad Cannstatt - Stg-Untertürkheim - Stg-Obertürkheim/Stg-Wangen", "stations": ["TS", "TSC", "TSU", "TSOM", "TSOW"]},
+            {"la": "158", "bereich": "Süd", "name": "Rastatt - Freudenstadt Hbf", "stations": ["RRA", "TFS"]},
+            {"la": "160", "bereich": "Süd", "name": "Bad Griesbach - Appenweier", "stations": ["RBGR", "RAP"]},
+            {"la": "161", "bereich": "Süd", "name": "Günzburg - Mindelheim", "stations": ["MGZB", "MMH"]},
+            {"la": "165", "bereich": "Süd", "name": "Hausach - Freudenstadt", "stations": ["RHA", "TFS"]},
+            {"la": "171", "bereich": "Süd", "name": "Denzlingen - Elzach", "stations": ["RDZ", "RELZ"]},
+            {"la": "174", "bereich": "Süd", "name": "Steinach (b Ro.o.T.) - Neustadt (Aisch) Bf", "stations": ["NSTN", "ANN"]},
+            {"la": "175", "bereich": "Süd", "name": "Freiburg - Breisach", "stations": ["RFG", "RBRS"]},
+            {"la": "231", "bereich": "Süd", "name": "Nürnberg Rbf Minervabrücke - Nürnberg-Langwasser", "stations": ["NNR B", "NNLW"]},
+            {"la": "233", "bereich": "Süd", "name": "Bad Friedrichshall-Jagstfeld - Neckarelz", "stations": []},
+            {"la": "239", "bereich": "Süd", "name": "Neckargemünd - Bad Friedrichshall-Jagstfeld", "stations": ["RNM"]},
+            {"la": "242", "bereich": "Süd", "name": "Grötzingen - Eppingen", "stations": ["RGZ", "REP"]},
+            {"la": "251", "bereich": "Süd", "name": "Karlsruhe Hafen - Karlsruhe Gbf", "stations": ["RKHF", "RKR"]},
+            {"la": "261", "bereich": "Süd", "name": "Appenweier - Kehl Grenze", "stations": ["RAP"]},
+            {"la": "264", "bereich": "Süd", "name": "Offenburg - Singen", "stations": ["RO", "RSI"]},
+            {"la": "272", "bereich": "Süd", "name": "Abzw Gundelfingen - Freiburg Gbf - Abzw Leutersber", "stations": ["MGUF", "RFG"]},
+            {"la": "273", "bereich": "Süd", "name": "Freiburg Gbf - Neue Messe/ Uni", "stations": ["RFG"]},
+            {"la": "274", "bereich": "Süd", "name": "Freiburg Hbf - Donaueschingen", "stations": ["RF", "RDO"]},
+            {"la": "278", "bereich": "Süd", "name": "Müllheim - Neuenburg", "stations": ["RNBG"]},
+            {"la": "279", "bereich": "Süd", "name": "Haltingen - Basel Bad Rbf", "stations": ["RHL", "RB"]},
+            {"la": "281", "bereich": "Süd", "name": "Weil am Rhein - Lörrach", "stations": ["RW", "RLR G"]},
+            {"la": "282", "bereich": "Süd", "name": "Basel Bad Bf - Zell", "stations": ["RB", "RZ"]},
+            {"la": "283", "bereich": "Süd", "name": "Basel Bad Bf - Singen - Konstanz", "stations": ["RB", "RSI", "RKO"]},
+            {"la": "284", "bereich": "Süd", "name": "Muttenz - Basel Bad Bf - Basel Bad Rbf", "stations": ["RB"]},
+            {"la": "285", "bereich": "Süd", "name": "Basel Bad Rbf - Weil am Rhein", "stations": ["RB", "RW"]},
+            {"la": "288", "bereich": "Süd", "name": "Weil am Rhein - Basel Bad Rbf Gruppe A", "stations": ["RW"]},
+            {"la": "292", "bereich": "Süd", "name": "Radolfzell - Friedrichshafen Stadt", "stations": ["RRZ", "TF"]},
+            {"la": "320", "bereich": "Süd", "name": "Rastatt-Süd - Offenburg Süd - Schliengen Nord - Haltingen", "stations": ["RRAS", "RHL"]},
+            {"la": "500", "bereich": "Süd", "name": "Eltersdorf - Strullendorf - (Bamberg) - Breitengüßbach - RB-Gr km 117,357", "stations": ["NEF", "NSU", "NBG"]},
+            {"la": "501", "bereich": "Süd", "name": "Abzw Weißenbrunn am Forst - Coburg - Abzw Esbacher See", "stations": ["NWBF", "NC", "NESE"]},
+            {"la": "836", "bereich": "Süd", "name": "Brötzingen Mitte - Bad Wildbad", "stations": ["TPB", "TWB"]},
+            {"la": "857", "bereich": "Süd", "name": "Laupheim West - Laupheim Stadt", "stations": ["TLW", "TLM"]},
+            {"la": "5004", "bereich": "Süd", "name": "Untersteinach (b. Stadtsteinach) - Stadtsteinach", "stations": ["NUS", "NSTS"]},
+            {"la": "5021", "bereich": "Süd", "name": "Hof - Bad Steben", "stations": ["RHOF", "NBST"]},
+            {"la": "5062", "bereich": "Süd", "name": "Amberg - Schnaittenbach", "stations": ["NAM", "NSBA"]},
+            {"la": "5122", "bereich": "Süd", "name": "Coburg - Bad Rodach", "stations": ["NC", "NRC"]},
+            {"la": "5251", "bereich": "Süd", "name": "Steinach (b. Rothenburg o. d. T.) - Rothenburg o.", "stations": ["NSTN"]},
+            {"la": "5253", "bereich": "Süd", "name": "Wicklesgreuth - Windsbach", "stations": ["NWK", "NWIN"]},
+            {"la": "5383", "bereich": "Süd", "name": "Rohrbach (Ilm) - Wolznach Markt", "stations": ["MRBI"]},
+            {"la": "5386", "bereich": "Süd", "name": "Ingolstadt Nord - Ingolstadt Nord Werkbf Terreno", "stations": ["MIN", "MSHW"]},
+            {"la": "5451", "bereich": "Süd", "name": "Murnau - Oberammergau", "stations": ["MMU", "MOA"]},
+            {"la": "5633", "bereich": "Süd", "name": "Langenbach (Oberbay) - Anglberg", "stations": ["MLB", "MAGB"]},
+            {"la": "5731", "bereich": "Süd", "name": "Hörpolding - Traunreut", "stations": ["MHPD", "MTRT"]},
+            {"la": "5733", "bereich": "Süd", "name": "Traunstein - Ruhpolding", "stations": ["MTS", "MRPD"]},
+            {"la": "5734", "bereich": "Süd", "name": "Traunstein - Waging", "stations": ["MTS", "MWGN"]},
+            {"la": "5803", "bereich": "Süd", "name": "Bodenwöhr Nord - Nittenau", "stations": ["NBOE", "NNIT"]},
+            {"la": "5810", "bereich": "Süd", "name": "Cham - Waldmünchen", "stations": ["NCH", "NWLM"]}
         ];
 
         // Offizielle DB-InfraGO-Ril-100-Gesamtliste (Stand 30.11.2026, 12753 aktive deutsche Eisenbahn-Betriebsstellen inkl. Güterverkehr)
@@ -17390,6 +17938,7 @@ ZWBS|Brest-Severny|Bf`;
                     smartSuggestionsEnabled: p.smartSuggestionsEnabled !== false,
                     liveModeDetectEnabled: p.liveModeDetectEnabled !== false,
                     teamLiveBoardEnabled: p.teamLiveBoardEnabled !== false,
+                    gpsIntervalSec: (Number(p.gpsIntervalSec) >= 10 && Number(p.gpsIntervalSec) <= 600) ? Number(p.gpsIntervalSec) : 120,
                     learningMemory: (p.learningMemory && typeof p.learningMemory === 'object') ? p.learningMemory : { customerDefaults: {}, stationAliases: {}, expenseVendors: {}, hotelByStation: {}, updatedAt: 0 },
                     notifications: Array.isArray(p.notifications) ? p.notifications : [],
                     changeRequests: Array.isArray(p.changeRequests) ? p.changeRequests : [],
@@ -17437,6 +17986,7 @@ ZWBS|Brest-Severny|Bf`;
                     smartSuggestionsEnabled: true,
                     liveModeDetectEnabled: true,
                     teamLiveBoardEnabled: true,
+                gpsIntervalSec: 120,
                     learningMemory: { customerDefaults: {}, stationAliases: {}, expenseVendors: {}, hotelByStation: {}, updatedAt: 0 },
                     notifications: [],
                     changeRequests: [],
@@ -18714,6 +19264,7 @@ ZWBS|Brest-Severny|Bf`;
                 smartSuggestionsEnabled: appState.smartSuggestionsEnabled !== false,
                 liveModeDetectEnabled: appState.liveModeDetectEnabled !== false,
                 teamLiveBoardEnabled: appState.teamLiveBoardEnabled !== false,
+                gpsIntervalSec: getGpsIntervalSec(),
                 notifications: (appState.notifications || []).slice(0, 100),
                 changeRequests: (appState.changeRequests || []).slice(0, 150),
                 learningMemory: ensureLearningMemory(),
@@ -19021,6 +19572,7 @@ ZWBS|Brest-Severny|Bf`;
                     if (typeof rem.smartSuggestionsEnabled === 'boolean') localSt.smartSuggestionsEnabled = rem.smartSuggestionsEnabled;
                     if (typeof rem.liveModeDetectEnabled === 'boolean') localSt.liveModeDetectEnabled = rem.liveModeDetectEnabled;
                     if (typeof rem.teamLiveBoardEnabled === 'boolean') localSt.teamLiveBoardEnabled = rem.teamLiveBoardEnabled;
+                if (Number(rem.gpsIntervalSec) >= 10 && Number(rem.gpsIntervalSec) <= 600) localSt.gpsIntervalSec = Number(rem.gpsIntervalSec);
                     localSt.sectionUpdatedAt.globalFeatures = rGfTs;
                     changedLocal = true;
                 } else if (lGfTs > rGfTs) {
@@ -20045,11 +20597,37 @@ ZWBS|Brest-Severny|Bf`;
             if (lmEl) lmEl.checked = isGlobalLiveModeDetectEnabled();
             const tlbEl = document.getElementById('settings-team-live-board');
             if (tlbEl) tlbEl.checked = isTeamLiveBoardEnabled();
+            const gpsIntEl = document.getElementById('settings-gps-interval');
+            if (gpsIntEl) gpsIntEl.value = String(getGpsIntervalSec());
             const scQuick = document.getElementById('settings-quick-shift-check');
             if (scQuick) scQuick.checked = (typeof appState.shiftCheckEnabled === 'boolean') ? appState.shiftCheckEnabled : true;
             const scAi = document.getElementById('ai-shift-check-enabled');
             if (scAi) scAi.checked = (typeof appState.shiftCheckEnabled === 'boolean') ? appState.shiftCheckEnabled : true;
             syncRbuActivitiesToggleUI();
+        }
+
+        function getGpsIntervalSec() {
+            const v = Number(appState && appState.gpsIntervalSec);
+            return (v >= 10 && v <= 600) ? Math.round(v) : 120;
+        }
+
+        function formatGpsIntervalLabel(sec) {
+            const s = Number(sec) || 120;
+            if (s >= 60 && s % 60 === 0) return `alle ${s / 60} Min.`;
+            return `alle ${s} Sek.`;
+        }
+
+        function setGlobalGpsIntervalSec(rawSec) {
+            if (!isChefRole()) return;
+            const sec = Math.max(15, Math.min(300, Number(rawSec) || 120));
+            ensureSyncContainers(appState);
+            appState.gpsIntervalSec = sec;
+            appState.sectionUpdatedAt.globalFeatures = Date.now();
+            saveState(true);
+            showToast(`🛰️ Standby-GPS-Intervall für alle Mitarbeiter: ${formatGpsIntervalLabel(sec)}`, 'success');
+            if (appState.gpsEnabled) {
+                startGpsWatch();
+            }
         }
 
         function setGlobalFeatureToggle(key, enabled) {
@@ -20613,6 +21191,11 @@ ZWBS|Brest-Severny|Bf`;
                 endLoc: ''
             });
             recordActivityUsageSample(ls.employeeId, cleanKind, prevKind, ls.customer, 0);
+            if (!isLiveShiftGuestActivityActive(ls) && ls.liveModeState && ls.liveModeState.mode === 'car') {
+                ls.liveModeState.mode = isLiveShiftTrainDrivingActive(ls) ? 'rail' : 'idle';
+                ls.liveModeState.candMode = '';
+                ls.liveModeState.candHits = 0;
+            }
             setActiveLiveShift(ls); syncLiveShiftUI();
             showToast(`⏱️ ${cleanKind} gestempelt${curLoc ? ' @ ' + curLoc : ''}`, 'info');
         }
@@ -20769,10 +21352,42 @@ ZWBS|Brest-Severny|Bf`;
             rail: { icon: '🚆', label: 'Bahn / Zug', cls: 'bg-sky-950/90 border-sky-400/60 text-sky-100' }
         };
 
+        function getActiveLiveShiftActivity(ls) {
+            if (!ls || !Array.isArray(ls.activities) || !ls.activities.length) return null;
+            return ls.activities[ls.activities.length - 1] || null;
+        }
+
+        function isLiveShiftGuestActivityActive(ls) {
+            const curAct = getActiveLiveShiftActivity(ls);
+            if (!curAct) return false;
+            if (curAct.type === 'gastfahrt') return true;
+            const lbl = String(curAct.activityKind || curAct.label || '').toLowerCase();
+            return /gastfahrt|pkw|auto|transfer|taxi/.test(lbl);
+        }
+
+        function isLiveShiftTrainDrivingActive(ls) {
+            const curAct = getActiveLiveShiftActivity(ls);
+            if (!curAct) return false;
+            if (curAct.type !== 'dienst') return false;
+            const lbl = String(curAct.activityKind || curAct.label || '').toLowerCase();
+            return /zugfahrt|streckenkunde|kopf\s*machen|umfahren|rangier/.test(lbl);
+        }
+
         function classifyLiveMovementCandidate(speedKmh, distRailKm, surface, acc, ls) {
             const spd = (speedKmh != null && !isNaN(speedKmh)) ? Number(speedKmh) : 0;
             const dRail = (typeof distRailKm === 'number' && !isNaN(distRailKm)) ? distRailKm : 99;
             if (spd < 1.5) return 'idle';
+
+            // WICHTIG: Auto/PKW-Erkennung NUR wenn Gastfahrt aktiv ist – NIEMALS bei Zugfahrt oder normalem Dienst auf der Lok!
+            const guestActive = isLiveShiftGuestActivityActive(ls);
+            if (!guestActive) {
+                if (isLiveShiftTrainDrivingActive(ls)) {
+                    return spd >= 3.0 ? 'rail' : 'idle';
+                }
+                return spd >= 9.0 ? 'rail' : 'walk';
+            }
+
+            // Bei aktiver Gastfahrt: selbstständig zwischen Auto (PKW), Zug (Bahn) und Zu Fuß unterscheiden
             if (spd <= 8.5 && surface !== 'rail' && surface !== 'road') return 'walk';
             if (surface === 'road') return spd <= 8.5 ? 'walk' : 'car';
             if (surface === 'rail') return spd >= 10 ? 'rail' : 'walk';
@@ -20910,6 +21525,10 @@ ZWBS|Brest-Severny|Bf`;
                 bar.classList.add('hidden');
                 return;
             }
+            if (!isLiveShiftGuestActivityActive(ls) && ct.confirmed !== true) {
+                bar.classList.add('hidden');
+                return;
+            }
             const fromTxt = ct.from || 'Startort';
             const toTxt = ct.to || 'Zielort';
             const minTxt = ct.actualMin > 0 ? ` / ${Math.round(ct.actualMin)} Min.` : '';
@@ -20941,6 +21560,8 @@ ZWBS|Brest-Severny|Bf`;
 
         async function trackCarArrivalOnGps(ls, lat, lng, acc, speedKmh, nearestRail) {
             if (!ls || !isAutoCarDetectEnabledForEmployee(ls.employeeId)) return;
+            // PKW-Erkennung ausschließlich während aktiver Gastfahrt (nicht bei Zugfahrt / Lokdienst)
+            if (!isLiveShiftGuestActivityActive(ls)) return;
             if (acc > 220) return;
             if (!Array.isArray(ls.gpsCarTrack)) ls.gpsCarTrack = [];
             const nowTs = Date.now();
@@ -21797,14 +22418,14 @@ out center tags;`;
                 pop.innerHTML = `<div class="px-3 py-2 text-[11px] text-sky-300/75">Keine offizielle Ril-100-Betriebsstelle zu „${escapeHtml(q)}“ gefunden.</div>`;
             } else {
                 const headerHint = q
-                    ? `<div class="px-2.5 py-1 text-[10px] font-bold text-sky-300/80 border-b border-sky-400/15 flex items-center justify-between"><span>Offizielle Ril-100-Treffer (${picks.length})</span><span class="font-mono text-[9px] text-sky-400/75">12.753 gesamt</span></div>`
-                    : `<div class="px-2.5 py-1 text-[10px] font-bold text-sky-300/80 border-b border-sky-400/15">Häufige Ril-100-Betriebsstellen (tippen für alle 12.753)</div>`;
+                    ? `<div class="ril100-pop-hdr sticky top-0 z-10 px-3 py-1.5 text-[10px] font-extrabold text-sky-200 flex items-center justify-between"><span>Offizielle Ril-100-Treffer (${picks.length})</span><span class="font-mono text-[9px] text-sky-300">12.753 gesamt</span></div>`
+                    : `<div class="ril100-pop-hdr sticky top-0 z-10 px-3 py-1.5 text-[10px] font-extrabold text-sky-200">Häufige Ril-100-Betriebsstellen (tippen für alle 12.753)</div>`;
                 pop.innerHTML = headerHint + picks.map((s, idx) => {
-                    const typeTag = s.t ? `<span class="px-1.5 py-0.5 rounded bg-slate-800/90 text-[9px] font-mono text-sky-300/85 shrink-0">${escapeHtml(s.t)}</span>` : '';
-                    return `<button type="button" onpointerdown="event.preventDefault(); selectRil100Suggestion(${idx})" onmousedown="event.preventDefault(); selectRil100Suggestion(${idx})" class="w-full text-left px-2.5 py-2 hover:bg-sky-900/70 active:bg-sky-800 flex items-center justify-between gap-2 border-b border-sky-400/10 last:border-b-0 transition">
-                        <span class="flex items-center gap-2 min-w-0">
-                            <span class="px-1.5 py-0.5 rounded bg-sky-950 border border-sky-400/45 font-mono font-extrabold text-[11px] text-sky-200 shrink-0">${escapeHtml(s.c)}</span>
-                            <span class="text-white font-semibold truncate">${escapeHtml(s.n)}</span>
+                    const typeTag = s.t ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600/60 text-[10px] font-mono font-bold text-sky-200 shrink-0">${escapeHtml(s.t)}</span>` : '';
+                    return `<button type="button" onpointerdown="event.preventDefault(); selectRil100Suggestion(${idx})" onmousedown="event.preventDefault(); selectRil100Suggestion(${idx})" class="w-full text-left px-3 py-2.5 flex items-center justify-between gap-2.5 border-b border-sky-400/20 last:border-b-0 transition">
+                        <span class="flex items-center gap-2.5 min-w-0">
+                            <span class="px-2 py-0.5 rounded-md bg-sky-900 border border-sky-400/70 font-mono font-extrabold text-xs text-sky-100 shrink-0">${escapeHtml(s.c)}</span>
+                            <span class="text-white font-bold text-xs truncate">${escapeHtml(s.n)}</span>
                         </span>
                         ${typeTag}
                     </button>`;
@@ -22397,6 +23018,75 @@ out center tags;`;
             saveState();
         }
 
+        function recordRouteKnowledgeFromManualShift(shiftObj, isEditUpdate) {
+            if (!shiftObj || !shiftObj.employeeId) return 0;
+            // Geplante oder ausgefallene Schichten noch nicht als gefahrene Streckenkunde zählen
+            if (shiftObj.status === 'geplant' || shiftObj.status === 'ausfall') return 0;
+
+            const empId = shiftObj.employeeId;
+            const drivenDate = (shiftObj.date && isValidIsoDateStrict(shiftObj.date)) ? shiftObj.date : todayIso();
+            const rawPairs = [];
+            const seenPairs = new Set();
+
+            const pushPair = (rawFrom, rawTo) => {
+                const f = canonicalizeRil100Station(String(rawFrom || '').trim());
+                const t = canonicalizeRil100Station(String(rawTo || '').trim());
+                if (!f || !t || f.toLowerCase() === t.toLowerCase()) return;
+                const k = `${f}|${t}`.toLowerCase();
+                if (seenPairs.has(k)) return;
+                seenPairs.add(k);
+                rawPairs.push({ from: f, to: t });
+            };
+
+            // 1. Primär: Gefahrene Zugfahrt-/Streckenkunde-Aktivitäten aus dem Schichtablauf übernehmen (keine Gastfahrt/Pause/V1/A1)
+            const acts = Array.isArray(shiftObj.activities) ? shiftObj.activities : [];
+            acts.forEach(a => {
+                if (!a || a.type !== 'dienst') return;
+                const lbl = String(a.activityKind || a.label || '').toLowerCase();
+                if (/^(?:v1|a1|übergang|uebergang|pause|vorbereitung|abschluss|wartezeit|unterbrechung|kopf\s*machen|bremsprobe|wagenprüfung|wagenpruefung)/i.test(lbl)) return;
+                if (a.startLoc && a.endLoc) {
+                    pushPair(a.startLoc, a.endLoc);
+                }
+            });
+
+            // 2. Fallback: Wenn keine einzelnen Zugfahrt-Strecken in den Aktivitäten standen, Start -> Ziel der Schicht übernehmen
+            if (!rawPairs.length && shiftObj.fromStation && shiftObj.toStation) {
+                pushPair(shiftObj.fromStation, shiftObj.toStation);
+            }
+
+            if (!rawPairs.length) return 0;
+
+            let recordedSegments = 0;
+            rawPairs.forEach(pair => {
+                const mids = (typeof findSkippedStationsBetween === 'function')
+                    ? findSkippedStationsBetween(pair.from, pair.to, null, null, '')
+                    : [];
+                if (mids && mids.length > 0) {
+                    const chain = [pair.from].concat(mids.map(m => m.shortLabel)).concat([pair.to]);
+                    for (let i = 0; i < chain.length - 1; i++) {
+                        const src = (mids[Math.min(i, mids.length - 1)] && mids[Math.min(i, mids.length - 1)].fillSource) || 'la';
+                        recordRouteKnowledgeSegment(chain[i], chain[i + 1], empId, {
+                            interpolated: true,
+                            fillSource: src,
+                            firstDriven: drivenDate,
+                            lastDriven: drivenDate,
+                            preserveCount: Boolean(isEditUpdate)
+                        });
+                        recordedSegments++;
+                    }
+                } else {
+                    recordRouteKnowledgeSegment(pair.from, pair.to, empId, {
+                        firstDriven: drivenDate,
+                        lastDriven: drivenDate,
+                        preserveCount: Boolean(isEditUpdate)
+                    });
+                    recordedSegments++;
+                }
+            });
+            return recordedSegments;
+        }
+
+
         async function requestWakeLock() {
             try {
                 if ('wakeLock' in navigator && !wakeLockSentinel) {
@@ -22536,7 +23226,98 @@ out center tags;`;
             return Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
         }
 
+        let rtBgGpsListenerHandle = null;
+
+        function getRailTimeNativeBgGpsPlugin() {
+            return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.RailTimeBackgroundGps) || null;
+        }
+
+        function renderNativeBgGpsStatusHint(status) {
+            const hint = document.getElementById('live-gps-bg-hint');
+            if (!hint) return;
+            const batOk = !status || status.batteryOptIgnored !== false;
+            const batBtn = !batOk
+                ? ` <button type="button" onclick="requestAndroidBatteryOptExemption()" class="ml-1.5 px-2 py-0.5 rounded bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-[10px]">🔋 Standby-Schutz aktivieren</button>`
+                : ` <span class="text-emerald-300 font-bold">· Akku-Schutz OK</span>`;
+            const ivLbl = formatGpsIntervalLabel(getGpsIntervalSec());
+            hint.innerHTML = `✅ <strong>Standby-GPS aktiv (${ivLbl} · Akku-Sparmodus):</strong> Läuft auch bei gesperrtem Bildschirm mit Offline-Puffer weiter.${batBtn}`;
+            hint.classList.remove('hidden');
+        }
+
+        async function requestAndroidBatteryOptExemption() {
+            const p = getRailTimeNativeBgGpsPlugin();
+            if (!p) return;
+            try {
+                await p.requestIgnoreBatteryOptimization();
+                setTimeout(async () => {
+                    try {
+                        const st = await p.getStatus();
+                        renderNativeBgGpsStatusHint(st);
+                        if (st && st.batteryOptIgnored) {
+                            showToast('✅ Standby-Akku-Schutz für RED RailTime ist jetzt aktiv.', 'success');
+                        }
+                    } catch (e) {}
+                }, 1500);
+            } catch (e) {}
+        }
+
+        async function drainNativeBufferedGps() {
+            const p = getRailTimeNativeBgGpsPlugin();
+            if (!p) return 0;
+            try {
+                const res = await p.drainBufferedLocations();
+                const pts = (res && Array.isArray(res.points)) ? res.points : [];
+                if (!pts.length) return 0;
+                for (let i = 0; i < pts.length; i++) {
+                    const pt = pts[i];
+                    if (pt && pt.latitude != null && pt.longitude != null) {
+                        handleGpsPositionSuccess({
+                            coords: {
+                                latitude: Number(pt.latitude),
+                                longitude: Number(pt.longitude),
+                                accuracy: Number(pt.accuracy || 15),
+                                speed: pt.speed != null ? Number(pt.speed) : null
+                            }
+                        }, false);
+                    }
+                }
+                return pts.length;
+            } catch (e) {
+                return 0;
+            }
+        }
+
         async function startNativeBackgroundGps() {
+            // 1. Primär: Eigener nativer Android Foreground Service mit WakeLock & Standby-Puffer
+            const rtBg = getRailTimeNativeBgGpsPlugin();
+            if (rtBg) {
+                try {
+                    if (rtBgGpsListenerHandle && typeof rtBgGpsListenerHandle.remove === 'function') {
+                        try { await rtBgGpsListenerHandle.remove(); } catch (e) {}
+                        rtBgGpsListenerHandle = null;
+                    }
+                    rtBgGpsListenerHandle = await rtBg.addListener('locationUpdate', pt => {
+                        if (pt && pt.latitude != null && pt.longitude != null) {
+                            handleGpsPositionSuccess({
+                                coords: {
+                                    latitude: Number(pt.latitude),
+                                    longitude: Number(pt.longitude),
+                                    accuracy: Number(pt.accuracy || 15),
+                                    speed: pt.speed != null ? Number(pt.speed) : null
+                                }
+                            }, false);
+                        }
+                    });
+                    const st = await rtBg.startTracking({ intervalMs: getGpsIntervalSec() * 1000 });
+                    await drainNativeBufferedGps();
+                    renderNativeBgGpsStatusHint(st);
+                    return true;
+                } catch (e) {
+                    console.warn('RailTimeBackgroundGps Start-Fehler, nutze Fallback:', e);
+                }
+            }
+
+            // 2. Fallback: Capacitor BackgroundGeolocation Plugin
             try {
                 const bgPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BackgroundGeolocation;
                 if (!bgPlugin) return false;
@@ -22583,6 +23364,17 @@ out center tags;`;
         }
 
         async function stopNativeBackgroundGps() {
+            const rtBg = getRailTimeNativeBgGpsPlugin();
+            if (rtBg) {
+                try {
+                    await drainNativeBufferedGps();
+                    if (rtBgGpsListenerHandle && typeof rtBgGpsListenerHandle.remove === 'function') {
+                        await rtBgGpsListenerHandle.remove();
+                        rtBgGpsListenerHandle = null;
+                    }
+                    await rtBg.stopTracking();
+                } catch (e) {}
+            }
             try {
                 const bgPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BackgroundGeolocation;
                 if (bgPlugin && nativeBgWatcherId) {
@@ -22591,6 +23383,18 @@ out center tags;`;
                 }
             } catch (e) {}
         }
+
+        // Beim Aufwachen aus dem Standby sofort alle gepufferten GPS-Punkte aus dem Android-Service abholen
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && appState && appState.gpsEnabled && isNativeCapacitorApp()) {
+                drainNativeBufferedGps().then(cnt => {
+                    if (cnt > 0) {
+                        updateGpsBannerUI();
+                        showToast(`🛰️ ${cnt} Standby-GPS-Punkte übernommen`, 'info');
+                    }
+                });
+            }
+        });
 
         function startGpsWatch() {
             loadPersistedGpsState();
@@ -22623,10 +23427,11 @@ out center tags;`;
             gpsWatchdogTimer = setInterval(() => {
                 if (!appState.gpsEnabled || !currentUser) return;
                 const staleMs = Date.now() - gpsLastFixTs;
-                if (staleMs > 14000) {
+                const ivMs = getGpsIntervalSec() * 1000;
+                if (staleMs > Math.max(14000, ivMs + 15000)) {
                     refreshGpsOnce(false);
                 }
-                if (staleMs > 35000 && navigator.geolocation) {
+                if (staleMs > Math.max(35000, ivMs * 2 + 20000) && navigator.geolocation) {
                     if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
                     gpsWatchId = navigator.geolocation.watchPosition(
                         pos => handleGpsPositionSuccess(pos, false),
@@ -26177,7 +26982,11 @@ out center tags;`;
             { kind: 'Übergang', type: 'dienst', icon: '🔄', detailLabel: 'Zusatz / Hinweis (optional)', detailPlaceholder: 'z. B. Lokwechsel, Warten auf Anschluss', detailMono: false },
             { kind: 'Pause', type: 'pause', icon: '☕', detailLabel: 'Zusatz (optional)', detailPlaceholder: 'optional, z. B. Kurze Pause', detailMono: false },
             { kind: 'Tätigkeitsunterbrechung', type: 'unbezahlt', icon: '⏸️', detailLabel: 'Grund / Hinweis (optional)', detailPlaceholder: 'optional, z. B. Abstellung', detailMono: false },
-            { kind: 'A1 Abschluss', type: 'dienst', icon: '📋', detailLabel: 'Zusatz / Lok / Gleis (optional)', detailPlaceholder: 'z. B. Lok abgestellt Gleis 8', detailMono: false }
+            { kind: 'A1 Abschluss', type: 'dienst', icon: '📋', detailLabel: 'Zusatz / Lok / Gleis (optional)', detailPlaceholder: 'z. B. Lok abgestellt Gleis 8', detailMono: false },
+            { kind: 'Kopf machen (Umfahren)', type: 'dienst', icon: '🔁', detailLabel: 'Bahnhof / Gleis / Lok (optional)', detailPlaceholder: 'z. B. Lok umsetzen, Gleis 3 → 4', detailMono: false },
+            { kind: 'Bremsprobe', type: 'dienst', icon: '🛑', detailLabel: 'Art der Bremsprobe (optional)', detailPlaceholder: 'z. B. Volle Bremsprobe, vereinfachte BP', detailMono: false },
+            { kind: 'Vorbereitungsdienst', type: 'dienst', icon: '🔑', detailLabel: 'Lok / Gleis / Hinweis (optional)', detailPlaceholder: 'z. B. Lok aufrüsten, Abfahrtskontrolle', detailMono: false },
+            { kind: 'Abschlussdienst', type: 'dienst', icon: '🏁', detailLabel: 'Lok / Gleis / Hinweis (optional)', detailPlaceholder: 'z. B. Lok abrüsten, abgestellt Gleis 8', detailMono: false }
         ];
 
         function getAvailableShiftActivityOptions() {
@@ -26800,7 +27609,7 @@ out center tags;`;
                         const chipCls = activeChip
                             ? 'bg-sky-600 border-sky-300 text-white shadow'
                             : 'bg-slate-900/90 hover:bg-slate-800 border-sky-400/25 text-sky-200';
-                        return `<button type="button" onclick="selectShiftActivityKind(${idx}, '${escapeHtml(k.kind)}')" class="px-2 py-1 rounded-lg border text-[10px] font-bold transition ${chipCls}">${k.icon} ${escapeHtml(k.kind === 'Tätigkeitsunterbrechung' ? 'Unterbr.' : (k.kind === 'V1 Vorbereitung' ? 'V1' : (k.kind === 'A1 Abschluss' ? 'A1' : (k.kind === 'Gastfahrt' ? 'Gastfahrt' : k.kind))))}</button>`;
+                        return `<button type="button" onclick="selectShiftActivityKind(${idx}, '${escapeHtml(k.kind)}')" class="px-2 py-2 rounded-xl border text-[11px] font-bold transition truncate ${chipCls}">${k.icon} ${escapeHtml(k.kind === 'Tätigkeitsunterbrechung' ? 'Unterbr.' : (k.kind === 'V1 Vorbereitung' ? 'V1' : (k.kind === 'A1 Abschluss' ? 'A1' : (k.kind === 'Gastfahrt' ? 'Gastfahrt' : k.kind))))}</button>`;
                     }).join('');
 
                     const detailFieldLabel = isCustomKind
@@ -26821,46 +27630,62 @@ out center tags;`;
                             </select>
                         </div>` : '';
 
-                    out += `<div id="shift-act-edit-open" class="p-3.5 rounded-xl border-2 border-sky-400/75 bg-[#07152e] space-y-3 shadow-xl">
+                    out += `<div id="shift-act-edit-open" class="p-3 sm:p-4 rounded-2xl border-2 border-sky-400/80 bg-[#06132b] space-y-3 shadow-2xl">
+                        <!-- KOPFZEILE -->
                         <div class="flex items-center justify-between gap-2 pb-2 border-b border-sky-400/20">
                             <div class="flex items-center gap-2 min-w-0">
-                                <span class="text-xs sm:text-sm font-extrabold text-white truncate">${displayIcon} ${escapeHtml(isCustomKind ? 'Aktivität bearbeiten' : parsedKd.activityKind)}</span>
-                                ${dur ? `<span class="px-2 py-0.5 rounded-full bg-sky-950/90 border border-sky-400/35 text-[10px] font-mono font-bold text-sky-200 shrink-0">${dur}</span>` : ''}
+                                <span class="text-sm font-extrabold text-white truncate">${displayIcon} ${escapeHtml(isCustomKind ? 'Aktivität bearbeiten' : parsedKd.activityKind)}</span>
+                                ${dur ? `<span class="px-2 py-0.5 rounded-full bg-sky-950 border border-sky-400/45 text-[11px] font-mono font-extrabold text-sky-200 shrink-0">${dur}</span>` : ''}
                             </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                                <button type="button" onclick="moveShiftActivityRow(${idx},-1)" title="Nach oben verschieben" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-200 text-xs font-bold">↑</button>
-                                <button type="button" onclick="moveShiftActivityRow(${idx},1)" title="Nach unten verschieben" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-200 text-xs font-bold">↓</button>
-                                <button type="button" onclick="toggleShiftActivityExpand(${idx})" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">✓ Fertig</button>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <div>
-                                <label class="block text-[11px] font-bold text-sky-200/80 mb-1">Von (Uhrzeit)</label>
-                                <input type="time" value="${escapeHtml(a.start)}" onchange="updateShiftActField(${idx},'start',this.value)" class="pro-input w-full px-3 py-2 rounded-xl text-xs font-mono font-bold">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-sky-200/80 mb-1">Bis (Uhrzeit)</label>
-                                <input type="time" value="${escapeHtml(a.end)}" onchange="updateShiftActField(${idx},'end',this.value)" class="pro-input w-full px-3 py-2 rounded-xl text-xs font-mono font-bold">
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="moveShiftActivityRow(${idx},-1)" title="Nach oben" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-sky-400/20 text-sky-200 text-sm font-bold flex items-center justify-center">↑</button>
+                                <button type="button" onclick="moveShiftActivityRow(${idx},1)" title="Nach unten" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-sky-400/20 text-sky-200 text-sm font-bold flex items-center justify-center">↓</button>
                             </div>
                         </div>
-                        <div class="space-y-1.5">
-                            <label class="block text-[11px] font-bold text-sky-200/80">Tätigkeit</label>
-                            <select onchange="selectShiftActivityKind(${idx}, this.value)" class="pro-input w-full px-3 py-2 rounded-xl text-xs font-bold">${kindSelectOpts}</select>
-                            <div class="flex flex-wrap gap-1.5 pt-0.5">${quickKindChips}</div>
-                        </div>
-                        ${customBillingSelect}
-                        <div>
-                            <label class="block text-[11px] font-bold ${parsedKd.activityKind === 'Zugfahrt' ? 'text-emerald-300' : 'text-sky-200/80'} mb-1">${detailFieldLabel}</label>
-                            <input id="shift-act-detail-input" type="text" value="${escapeHtml(parsedKd.detail)}" oninput="updateShiftActDetail(${idx}, this.value)" placeholder="${escapeHtml(detailFieldPlaceholder)}" class="pro-input w-full px-3 py-2 rounded-xl text-xs ${detailFieldMono}">
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <div>
-                                <label class="block text-[11px] font-bold text-sky-200/80 mb-1">Start-Betriebsstelle (Ril 100, optional)</label>
-                                <input type="text" list="ds100-datalist" value="${escapeHtml(a.startLoc)}" onfocus="schedulePopulateDs100Datalist(this.value,true)" oninput="schedulePopulateDs100Datalist(this.value,false); updateShiftActField(${idx},'startLoc',this.value,true)" onchange="canonicalizeStationInputEl(this); updateShiftActField(${idx},'startLoc',this.value,true)" placeholder="z. B. HB Bremen Hbf" class="pro-input w-full px-3 py-2 rounded-xl text-xs">
+
+                        <!-- 1. ZEITRAUM + 1-TIPP KÜRZEN / VERLÄNGERN -->
+                        <div class="p-2.5 rounded-xl bg-[#040c1c] border border-sky-400/25 space-y-2">
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-wide text-sky-300/80 mb-1">Von</label>
+                                    <input type="time" value="${escapeHtml(a.start)}" onchange="updateShiftActField(${idx},'start',this.value)" class="pro-input w-full px-3 py-2.5 rounded-xl text-sm font-mono font-extrabold text-center">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-wide text-emerald-300/90 mb-1">Bis</label>
+                                    <input type="time" value="${escapeHtml(a.end)}" onchange="updateShiftActField(${idx},'end',this.value)" class="pro-input w-full px-3 py-2.5 rounded-xl text-sm font-mono font-extrabold text-center">
+                                </div>
                             </div>
+                            <div class="grid grid-cols-4 gap-1.5">
+                                <button type="button" onclick="nudgeShiftActivityEndBy(${idx},-30)" class="py-1.5 rounded-lg bg-slate-800/95 hover:bg-slate-700 border border-sky-400/20 text-[11px] font-mono font-bold text-amber-200">−30m</button>
+                                <button type="button" onclick="nudgeShiftActivityEndBy(${idx},-15)" class="py-1.5 rounded-lg bg-slate-800/95 hover:bg-slate-700 border border-sky-400/20 text-[11px] font-mono font-bold text-amber-200">−15m</button>
+                                <button type="button" onclick="nudgeShiftActivityEndBy(${idx},15)" class="py-1.5 rounded-lg bg-slate-800/95 hover:bg-slate-700 border border-sky-400/20 text-[11px] font-mono font-bold text-emerald-200">+15m</button>
+                                <button type="button" onclick="nudgeShiftActivityEndBy(${idx},30)" class="py-1.5 rounded-lg bg-slate-800/95 hover:bg-slate-700 border border-sky-400/20 text-[11px] font-mono font-bold text-emerald-200">+30m</button>
+                            </div>
+                        </div>
+
+                        <!-- 2. TÄTIGKEIT & ZUGNUMMER / DETAIL -->
+                        <div class="p-2.5 rounded-xl bg-[#040c1c] border border-sky-400/25 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="text-[10px] font-bold uppercase tracking-wide text-sky-300/80">Tätigkeit</label>
+                                <select onchange="selectShiftActivityKind(${idx}, this.value)" class="pro-input max-w-[65%] px-2.5 py-1.5 rounded-lg text-[11px] font-bold">${kindSelectOpts}</select>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">${quickKindChips}</div>
+                            ${customBillingSelect}
                             <div>
-                                <label class="block text-[11px] font-bold text-sky-200/80 mb-1">Ziel-Betriebsstelle (Ril 100, optional)</label>
-                                <input type="text" list="ds100-datalist" value="${escapeHtml(a.endLoc)}" onfocus="schedulePopulateDs100Datalist(this.value,true)" oninput="schedulePopulateDs100Datalist(this.value,false); updateShiftActField(${idx},'endLoc',this.value,true)" onchange="canonicalizeStationInputEl(this); updateShiftActField(${idx},'endLoc',this.value,true)" placeholder="z. B. HBH Bremerhaven" class="pro-input w-full px-3 py-2 rounded-xl text-xs">
+                                <label class="block text-[10px] font-bold uppercase tracking-wide ${parsedKd.activityKind === 'Zugfahrt' ? 'text-emerald-300' : 'text-sky-300/80'} mb-1">${detailFieldLabel}</label>
+                                <input id="shift-act-detail-input" type="text" value="${escapeHtml(parsedKd.detail)}" oninput="updateShiftActDetail(${idx}, this.value)" placeholder="${escapeHtml(detailFieldPlaceholder)}" class="pro-input w-full px-3 py-2.5 rounded-xl text-xs ${detailFieldMono}">
+                            </div>
+                        </div>
+
+                        <!-- 3. STRECKE (RIL 100) MIT 1-TIPP TAUSCH -->
+                        <div class="p-2.5 rounded-xl bg-[#040c1c] border border-sky-400/25 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wide text-sky-300/80">📍 Strecke (Ril 100)</span>
+                                <button type="button" onclick="swapShiftActivityStations(${idx})" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-sky-400/25 text-[10px] font-bold text-sky-200">⇄ Tauschen</button>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <input type="text" list="ds100-datalist" value="${escapeHtml(a.startLoc)}" onfocus="schedulePopulateDs100Datalist(this.value,true)" oninput="schedulePopulateDs100Datalist(this.value,false); updateShiftActField(${idx},'startLoc',this.value,true)" onchange="canonicalizeStationInputEl(this); updateShiftActField(${idx},'startLoc',this.value,true)" placeholder="Von (z. B. HB Bremen Hbf)" class="pro-input w-full px-3 py-2.5 rounded-xl text-xs">
+                                <input type="text" list="ds100-datalist" value="${escapeHtml(a.endLoc)}" onfocus="schedulePopulateDs100Datalist(this.value,true)" oninput="schedulePopulateDs100Datalist(this.value,false); updateShiftActField(${idx},'endLoc',this.value,true)" onchange="canonicalizeStationInputEl(this); updateShiftActField(${idx},'endLoc',this.value,true)" placeholder="Nach (z. B. HBH Bremerhaven)" class="pro-input w-full px-3 py-2.5 rounded-xl text-xs">
                             </div>
                         </div>
                         ${a.type === 'gastfahrt' ? `<div class="p-2.5 rounded-xl bg-amber-950/35 border border-amber-400/35 space-y-2">
@@ -26891,9 +27716,9 @@ out center tags;`;
                                 <button type="button" onclick="setGuestActivityDirectionAndCalc(${idx}, 'rueckreise')" class="px-2.5 py-1 rounded-lg bg-amber-900/90 hover:bg-amber-800 border border-amber-400/40 text-amber-100 text-[10px] font-bold">🏠 Nach Hause (Rückreise)</button>
                             </div>
                         </div>` : ''}
-                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-sky-400/20">
-                            <button type="button" onclick="removeShiftModalActivityRow(${idx})" class="px-3 py-1.5 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-500/40 text-red-200 text-xs font-bold">🗑️ Entfernen</button>
-                            <button type="button" onclick="toggleShiftActivityExpand(${idx})" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">✓ Fertig</button>
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-sky-400/20">
+                            <button type="button" onclick="removeShiftModalActivityRow(${idx})" class="py-2.5 px-3 rounded-xl bg-red-950/85 hover:bg-red-900 border border-red-500/40 text-red-200 text-xs font-bold text-center">🗑️ Entfernen</button>
+                            <button type="button" onclick="toggleShiftActivityExpand(${idx})" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold text-center shadow-lg shadow-emerald-950/40">✓ Fertig</button>
                         </div>
                     </div>`;
                 }
@@ -28129,28 +28954,54 @@ Antworte ausschließlich als kompaktes JSON:
 
             absList[changedIdx] = { start: newStartAbs, end: newEndAbs, dur: Math.max(0, newEndAbs - newStartAbs) };
 
-            // 2. Domino-Verschiebung aller nachfolgenden Aktivitäten (z. B. A1, Gastfahrt) bei zeitlicher Überschneidung
+            // 2. Bidirektionale Domino-Verschiebung aller nachfolgenden Aktivitäten (nach hinten bei Verlängerung UND nach vorne bei Kürzung)
+            const prevMaxEndBefore = absList.reduce((mx, sl, idx2) => {
+                if (!sl) return mx;
+                const eVal = (idx2 === changedIdx) ? prevAnchorEnd : sl.end;
+                return Math.max(mx, eVal);
+            }, prevAnchorEnd);
+
             let shiftedCount = 0;
-            let carryEndAbs = newEndAbs;
+            let shiftDir = ''; // 'forward' (nach hinten) | 'backward' (nach vorne)
+            const isShortened = newEndAbs < prevAnchorEnd;
+            let carryOldEndAbs = prevAnchorEnd;
+            let carryNewEndAbs = newEndAbs;
+
             for (let i = changedIdx + 1; i < editingShiftActivities.length; i++) {
                 const nxt = editingShiftActivities[i];
                 const slot = absList[i];
                 if (!nxt || !slot) continue;
-                if (slot.start < carryEndAbs) {
-                    const dur = slot.dur > 0 ? slot.dur : (nxt.start && nxt.end ? getShiftActivityDurationMin(nxt.start, nxt.end) : 0);
-                    const nxtNewStart = carryEndAbs;
+                const dur = slot.dur > 0 ? slot.dur : (nxt.start && nxt.end ? getShiftActivityDurationMin(nxt.start, nxt.end) : 0);
+
+                if (slot.start < carryNewEndAbs) {
+                    // Überschneidung -> nach hinten verschieben
+                    const nxtNewStart = carryNewEndAbs;
                     const nxtNewEnd = nxtNewStart + dur;
                     nxt.start = toHM(nxtNewStart);
                     if (nxt.end || dur > 0) nxt.end = toHM(nxtNewEnd);
+                    carryOldEndAbs = slot.end;
                     absList[i] = { start: nxtNewStart, end: nxtNewEnd, dur };
-                    carryEndAbs = nxtNewEnd;
+                    carryNewEndAbs = nxtNewEnd;
                     shiftedCount++;
+                    shiftDir = 'forward';
+                } else if (isShortened && Math.abs(slot.start - carryOldEndAbs) <= 5 && carryNewEndAbs < slot.start) {
+                    // War vorher direkt angeschlossen (<= 5 Min. Abstand) -> beim Kürzen nahtlos nach vorne mitziehen
+                    const nxtNewStart = carryNewEndAbs;
+                    const nxtNewEnd = nxtNewStart + dur;
+                    nxt.start = toHM(nxtNewStart);
+                    if (nxt.end || dur > 0) nxt.end = toHM(nxtNewEnd);
+                    carryOldEndAbs = slot.end;
+                    absList[i] = { start: nxtNewStart, end: nxtNewEnd, dur };
+                    carryNewEndAbs = nxtNewEnd;
+                    shiftedCount++;
+                    if (!shiftDir) shiftDir = 'backward';
                 } else {
-                    carryEndAbs = Math.max(carryEndAbs, slot.end);
+                    carryOldEndAbs = Math.max(carryOldEndAbs, slot.end);
+                    carryNewEndAbs = Math.max(carryNewEndAbs, slot.end);
                 }
             }
 
-            // 3. Schichtende (#shift-end & #shift-end-date) automatisch mit nach hinten anpassen, falls überschritten
+            // 3. Schichtende (#shift-end & #shift-end-date) automatisch nach hinten ODER nach vorne anpassen
             let shiftEndUpdated = false;
             let newShiftEnd = '';
             if (endEl && shiftStart) {
@@ -28158,7 +29009,8 @@ Antworte ausschließlich als kompaktes JSON:
                 absList.forEach(sl => { if (sl && sl.end > maxEndAbs) maxEndAbs = sl.end; });
                 const curShiftSpan = getModalShiftSpanMin(shiftDate, shiftEndDate, shiftStart, shiftEnd);
                 const curShiftEndAbs = timeToMin(shiftStart) + curShiftSpan;
-                if (maxEndAbs > curShiftEndAbs) {
+                const wasEndAligned = Math.abs(prevMaxEndBefore - curShiftEndAbs) <= 5;
+                if (maxEndAbs > curShiftEndAbs || (isShortened && wasEndAligned && maxEndAbs < curShiftEndAbs)) {
                     newShiftEnd = toHM(maxEndAbs);
                     endEl.value = newShiftEnd;
                     if (endDateEl && shiftDate) {
@@ -28171,7 +29023,30 @@ Antworte ausschließlich als kompaktes JSON:
                 }
             }
 
-            return { shiftedCount, shiftEndUpdated, newShiftEnd };
+            return { shiftedCount, shiftDir, shiftEndUpdated, newShiftEnd };
+        }
+
+        function nudgeShiftActivityEndBy(idx, deltaMin) {
+            const a = editingShiftActivities[idx];
+            if (!a) return;
+            const toHM = m => `${String(Math.floor(((m % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}:${String(Math.floor(((m % 60) + 60) % 60)).padStart(2, '0')}`;
+            const curStart = a.start || (document.getElementById('shift-start') && document.getElementById('shift-start').value) || '06:00';
+            const curEnd = a.end || toHM(timeToMin(curStart) + 30);
+            const curDur = getShiftActivityDurationMin(curStart, curEnd) || 30;
+            const nextDur = Math.max(5, Math.min(960, curDur + Number(deltaMin || 0)));
+            const nextEnd = toHM(timeToMin(curStart) + nextDur);
+            if (!a.start) a.start = curStart;
+            updateShiftActField(idx, 'end', nextEnd, false);
+        }
+
+        function swapShiftActivityStations(idx) {
+            const a = editingShiftActivities[idx];
+            if (!a) return;
+            pushShiftActivitiesUndo();
+            const tmp = a.startLoc || '';
+            a.startLoc = a.endLoc || '';
+            a.endLoc = tmp;
+            renderShiftModalActivities();
         }
 
         function updateShiftActField(idx, field, val, skipRender) {
@@ -28197,14 +29072,16 @@ Antworte ausschließlich als kompaktes JSON:
             if (!skipRender) renderShiftModalActivities();
 
             if (cascadeInfo && (cascadeInfo.shiftedCount > 0 || cascadeInfo.shiftEndUpdated)) {
+                const dirText = cascadeInfo.shiftDir === 'backward' ? 'nach vorne' : 'nach hinten';
+                const icon = cascadeInfo.shiftDir === 'backward' ? '⏪' : '⏩';
                 const parts = [];
                 if (cascadeInfo.shiftedCount > 0) {
-                    parts.push(`${cascadeInfo.shiftedCount} Folge-Aktivität${cascadeInfo.shiftedCount > 1 ? 'en' : ''} nach hinten verschoben`);
+                    parts.push(`${cascadeInfo.shiftedCount} Folge-Aktivität${cascadeInfo.shiftedCount > 1 ? 'en' : ''} ${dirText} verschoben`);
                 }
                 if (cascadeInfo.shiftEndUpdated && cascadeInfo.newShiftEnd) {
                     parts.push(`Dienstende auf ${cascadeInfo.newShiftEnd} angepasst`);
                 }
-                showToast(`⏩ ${parts.join(' · ')}`, 'info');
+                showToast(`${icon} ${parts.join(' · ')}`, 'info');
             }
         }
 
@@ -29305,10 +30182,15 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                         pushEmployeeNotification(newShift.employeeId, 'shift_assigned', newShift, newShift.notes || '');
                     }
                 }
-                if (fromS && toS && fromS !== toS) recordRouteKnowledgeSegment(fromS, toS, empId);
+                const rkSegsAdded = recordRouteKnowledgeFromManualShift(finalPayload, Boolean(editId));
                 saveState(); closeShiftModal(); renderAll();
-            if (isChefRole() && typeof renderBillingView === 'function') renderBillingView();
-                showToast('✅ Schicht abgegeben & gespeichert!', 'success');
+                if (isChefRole() && typeof renderBillingView === 'function') renderBillingView();
+                showToast(
+                    rkSegsAdded > 0
+                        ? `✅ Schicht gespeichert · 🛤️ ${rkSegsAdded} Abschnitt${rkSegsAdded > 1 ? 'e' : ''} in Streckenkunde übernommen!`
+                        : '✅ Schicht abgegeben & gespeichert!',
+                    'success'
+                );
             };
             if (isShiftPreSubmitCheckEnabled() && chosenStatus === 'erfasst') {
                 const existing = editId ? appState.shifts.find(x => x.id === editId) : null;

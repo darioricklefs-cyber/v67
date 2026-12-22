@@ -75,6 +75,7 @@ jobs:
               '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />',
               '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
               '<uses-permission android:name="android.permission.WAKE_LOCK" />',
+              '<uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />',
               '<uses-permission android:name="android.permission.CAMERA" />',
               '<uses-feature android:name="android.hardware.location.gps" android:required="false" />'
           ]
@@ -108,6 +109,16 @@ jobs:
               </intent-filter>
           </activity>"""
               xml = xml.replace("</activity>", share_filters, 1)
+
+          if "RailTimeLocationService" not in xml:
+              svc_xml = '''
+        <service
+            android:name=".RailTimeLocationService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+    </application>'''
+              xml = xml.replace("</application>", svc_xml, 1)
 
           with open(path, "w", encoding="utf-8") as f:
               f.write(xml)
@@ -209,6 +220,16 @@ jobs:
             cp MainActivity.java android/app/src/main/java/de/ricklefs/railtime/MainActivity.java
           else
             cp native-android/MainActivity.java android/app/src/main/java/de/ricklefs/railtime/MainActivity.java
+          fi
+          if [ -f RailTimeLocationService.java ]; then
+            cp RailTimeLocationService.java android/app/src/main/java/de/ricklefs/railtime/RailTimeLocationService.java
+          elif [ -f native-android/RailTimeLocationService.java ]; then
+            cp native-android/RailTimeLocationService.java android/app/src/main/java/de/ricklefs/railtime/RailTimeLocationService.java
+          fi
+          if [ -f RailTimeBackgroundGpsPlugin.java ]; then
+            cp RailTimeBackgroundGpsPlugin.java android/app/src/main/java/de/ricklefs/railtime/RailTimeBackgroundGpsPlugin.java
+          elif [ -f native-android/RailTimeBackgroundGpsPlugin.java ]; then
+            cp native-android/RailTimeBackgroundGpsPlugin.java android/app/src/main/java/de/ricklefs/railtime/RailTimeBackgroundGpsPlugin.java
           fi
           python3 - << 'EOF'
           gradle_path = "android/app/build.gradle"

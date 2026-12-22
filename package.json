@@ -1,7 +1,7 @@
 {
   "name": "red-railtime",
-  "version": "1.70.0",
-  "description": "RED RailTime v71 – Automatische Folge-Verschiebung (Domino-Effekt) bei geänderten Aktivitätszeiten inkl. A1, Gastfahrt & Dienstende ohne Überschneidung (v1.70.0 / versionCode 17000)",
+  "version": "1.77.0",
+  "description": "RED RailTime v78 – Zentrales Standby-GPS-Intervall (Chef für alle, Standard 2 Min., wählbar 15s–5 Min.) für Akku-schonende Hintergrund-Ortung (v1.77.0 / versionCode 17700)",
   "private": true,
   "scripts": {
     "cap:sync": "npx cap sync android"
