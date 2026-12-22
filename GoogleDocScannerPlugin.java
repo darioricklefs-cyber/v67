@@ -490,4 +490,40 @@ public class GoogleDocScannerPlugin extends Plugin {
             return Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
         }
     }
+
+    @PluginMethod
+    public void getBatteryOptimizationStatus(PluginCall call) {
+        JSObject res = new JSObject();
+        boolean ignored = true;
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M && getContext() != null) {
+                android.os.PowerManager pm = (android.os.PowerManager) getContext().getSystemService(android.content.Context.POWER_SERVICE);
+                ignored = (pm != null && pm.isIgnoringBatteryOptimizations(getContext().getPackageName()));
+            }
+        } catch (Exception ignoredEx) {}
+        res.put("batteryOptIgnored", ignored);
+        call.resolve(res);
+    }
+
+    @PluginMethod
+    public void requestIgnoreBatteryOptimization(PluginCall call) {
+        try {
+            android.content.Context ctx = getContext();
+            if (ctx != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                android.os.PowerManager pm = (android.os.PowerManager) ctx.getSystemService(android.content.Context.POWER_SERVICE);
+                if (pm != null && !pm.isIgnoringBatteryOptimizations(ctx.getPackageName())) {
+                    Intent i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                    i.setData(Uri.parse("package:" + ctx.getPackageName()));
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    ctx.startActivity(i);
+                }
+            }
+            getBatteryOptimizationStatus(call);
+        } catch (Exception e) {
+            JSObject res = new JSObject();
+            res.put("batteryOptIgnored", false);
+            call.resolve(res);
+        }
+    }
 }
+

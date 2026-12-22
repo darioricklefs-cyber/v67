@@ -509,7 +509,7 @@
                         <span id="login-shared-receipt-hint" class="hidden px-3 py-1 rounded-full bg-amber-950/85 border border-amber-400/50 text-[10px] font-bold text-amber-200">📥 Geteilte Rechnung/Beleg wartet – bitte kurz anmelden</span>
                         <span id="login-sync-status-hint" class="text-[10px] text-slate-400"></span>
                     </div>
-                    <div class="text-[11px] text-slate-500">RED Ricklefs Eisenbahn-Dienstleistungen GmbH · Varel · <span class="font-mono text-sky-400/80">v1.77.0</span></div>
+                    <div class="text-[11px] text-slate-500">RED Ricklefs Eisenbahn-Dienstleistungen GmbH · Varel · <span class="font-mono text-sky-400/80">v1.78.0</span></div>
                 </div>
             </div>
         </div>
@@ -1158,7 +1158,7 @@
             <div class="glass-panel rounded-2xl p-4 space-y-3 border border-sky-400/25">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h2 id="settings-main-heading" class="text-base font-extrabold text-white flex flex-wrap items-center gap-2">⚙️ Verwaltung &amp; Einstellungen <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-950/90 border border-sky-400/35 text-sky-300">App v1.77.0</span></h2>
+                        <h2 id="settings-main-heading" class="text-base font-extrabold text-white flex flex-wrap items-center gap-2">⚙️ Verwaltung &amp; Einstellungen <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-950/90 border border-sky-400/35 text-sky-300">App v1.78.0</span></h2>
                         <p id="settings-main-subtitle" class="text-[11px] text-sky-200/75">Aufgeräumt nach Bereichen – alle Funktionen sind optional ein- und ausschaltbar (auch einzeln pro Mitarbeiter).</p>
                     </div>
                     <div id="settings-chef-acc-btns" data-chef-only="1" class="flex gap-1.5">
@@ -3384,8 +3384,8 @@
             window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        const APP_VERSION = '1.77.0';
-        const APP_VERSION_CODE = 17700;
+        const APP_VERSION = '1.78.0';
+        const APP_VERSION_CODE = 17800;
         const STORAGE_KEY = 'red_railtime_state_v1';
         const SESSION_KEY = 'red_railtime_session_v1';
         const DS100_CACHE_KEY = 'red_railtime_ds100_cache_v5';
@@ -23245,19 +23245,19 @@ out center tags;`;
         }
 
         async function requestAndroidBatteryOptExemption() {
-            const p = getRailTimeNativeBgGpsPlugin();
-            if (!p) return;
+            const p = getRailTimeNativeBgGpsPlugin() || (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.GoogleDocScanner);
+            if (!p || typeof p.requestIgnoreBatteryOptimization !== 'function') return;
             try {
                 await p.requestIgnoreBatteryOptimization();
                 setTimeout(async () => {
                     try {
-                        const st = await p.getStatus();
+                        const st = typeof p.getStatus === 'function' ? await p.getStatus() : (typeof p.getBatteryOptimizationStatus === 'function' ? await p.getBatteryOptimizationStatus() : null);
                         renderNativeBgGpsStatusHint(st);
                         if (st && st.batteryOptIgnored) {
                             showToast('✅ Standby-Akku-Schutz für RED RailTime ist jetzt aktiv.', 'success');
                         }
                     } catch (e) {}
-                }, 1500);
+                }, 2000);
             } catch (e) {}
         }
 
@@ -23325,13 +23325,17 @@ out center tags;`;
                     try { await bgPlugin.removeWatcher({ id: nativeBgWatcherId }); } catch (e) {}
                     nativeBgWatcherId = null;
                 }
+                const ivSec = getGpsIntervalSec();
+                const ivMs = ivSec * 1000;
+                const distFilter = ivSec >= 120 ? 150 : (ivSec >= 60 ? 80 : 25);
+                let lastAcceptedBgTs = 0;
                 nativeBgWatcherId = await bgPlugin.addWatcher(
                     {
-                        backgroundMessage: 'RED RailTime erfasst deine Ril-100-Streckenkunde im Hintergrund.',
+                        backgroundMessage: `RED RailTime · Standby-GPS (${formatGpsIntervalLabel(ivSec)}) aktiv`,
                         backgroundTitle: 'RED RailTime · GPS aktiv',
                         requestPermissions: true,
                         stale: false,
-                        distanceFilter: 25
+                        distanceFilter: distFilter
                     },
                     function callback(location, error) {
                         if (error) {
@@ -23341,6 +23345,11 @@ out center tags;`;
                             return;
                         }
                         if (location && location.latitude != null && location.longitude != null) {
+                            const nowTs = Date.now();
+                            if (lastAcceptedBgTs && (nowTs - lastAcceptedBgTs) < Math.max(8000, ivMs - 5000)) {
+                                return;
+                            }
+                            lastAcceptedBgTs = nowTs;
                             handleGpsPositionSuccess({
                                 coords: {
                                     latitude: location.latitude,
@@ -23352,11 +23361,14 @@ out center tags;`;
                         }
                     }
                 );
-                const hint = document.getElementById('live-gps-bg-hint');
-                if (hint) {
-                    hint.innerHTML = '✅ <strong>Nativer Android-Hintergrunddienst aktiv:</strong> GPS-Streckenkunde läuft auch bei gesperrtem Bildschirm und im Hintergrund dauerhaft weiter.';
-                    hint.classList.remove('hidden');
-                }
+                let batStatus = null;
+                try {
+                    const gds = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.GoogleDocScanner;
+                    if (gds && typeof gds.getBatteryOptimizationStatus === 'function') {
+                        batStatus = await gds.getBatteryOptimizationStatus();
+                    }
+                } catch (e) {}
+                renderNativeBgGpsStatusHint(batStatus);
                 return true;
             } catch (e) {
                 return false;

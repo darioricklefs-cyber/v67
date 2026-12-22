@@ -1,7 +1,7 @@
 {
   "name": "red-railtime",
-  "version": "1.77.0",
-  "description": "RED RailTime v78 – Zentrales Standby-GPS-Intervall (Chef für alle, Standard 2 Min., wählbar 15s–5 Min.) für Akku-schonende Hintergrund-Ortung (v1.77.0 / versionCode 17700)",
+  "version": "1.78.0",
+  "description": "RED RailTime v79 – 100 % kompatibler 8-Dateien-Update-Build (kein Workflow-Tausch nötig) + Standby-GPS-Intervall (Chef für alle) & Akku-Schutz (v1.78.0 / versionCode 17800)",
   "private": true,
   "scripts": {
     "cap:sync": "npx cap sync android"
