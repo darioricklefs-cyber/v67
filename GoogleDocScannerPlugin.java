@@ -525,5 +525,55 @@ public class GoogleDocScannerPlugin extends Plugin {
             call.resolve(res);
         }
     }
+
+    @PluginMethod
+    public void ensureAlwaysLocationPermission(PluginCall call) {
+        JSObject res = new JSObject();
+        try {
+            android.content.Context ctx = getContext();
+            if (ctx == null) {
+                res.put("granted", false);
+                call.resolve(res);
+                return;
+            }
+            boolean fine = androidx.core.content.ContextCompat.checkSelfPermission(
+                ctx, android.Manifest.permission.ACCESS_FINE_LOCATION
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                boolean bg = androidx.core.content.ContextCompat.checkSelfPermission(
+                    ctx, android.Manifest.permission.ACCESS_BACKGROUND_LOCATION
+                ) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+                res.put("fine", fine);
+                res.put("background", bg);
+                res.put("granted", fine && bg);
+                if (fine && !bg && getActivity() != null) {
+                    androidx.core.app.ActivityCompat.requestPermissions(
+                        getActivity(),
+                        new String[]{ android.Manifest.permission.ACCESS_BACKGROUND_LOCATION },
+                        44802
+                    );
+                } else if (!fine && getActivity() != null) {
+                    androidx.core.app.ActivityCompat.requestPermissions(
+                        getActivity(),
+                        new String[]{
+                            android.Manifest.permission.ACCESS_FINE_LOCATION,
+                            android.Manifest.permission.ACCESS_COARSE_LOCATION
+                        },
+                        44801
+                    );
+                }
+            } else {
+                res.put("fine", fine);
+                res.put("background", fine);
+                res.put("granted", fine);
+            }
+            call.resolve(res);
+        } catch (Exception e) {
+            res.put("granted", false);
+            call.resolve(res);
+        }
+    }
 }
+
 

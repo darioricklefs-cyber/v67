@@ -509,7 +509,7 @@
                         <span id="login-shared-receipt-hint" class="hidden px-3 py-1 rounded-full bg-amber-950/85 border border-amber-400/50 text-[10px] font-bold text-amber-200">📥 Geteilte Rechnung/Beleg wartet – bitte kurz anmelden</span>
                         <span id="login-sync-status-hint" class="text-[10px] text-slate-400"></span>
                     </div>
-                    <div class="text-[11px] text-slate-500">RED Ricklefs Eisenbahn-Dienstleistungen GmbH · Varel · <span class="font-mono text-sky-400/80">v1.78.0</span></div>
+                    <div class="text-[11px] text-slate-500">RED Ricklefs Eisenbahn-Dienstleistungen GmbH · Varel · <span class="font-mono text-sky-400/80">v1.79.0</span></div>
                 </div>
             </div>
         </div>
@@ -1158,7 +1158,7 @@
             <div class="glass-panel rounded-2xl p-4 space-y-3 border border-sky-400/25">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h2 id="settings-main-heading" class="text-base font-extrabold text-white flex flex-wrap items-center gap-2">⚙️ Verwaltung &amp; Einstellungen <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-950/90 border border-sky-400/35 text-sky-300">App v1.78.0</span></h2>
+                        <h2 id="settings-main-heading" class="text-base font-extrabold text-white flex flex-wrap items-center gap-2">⚙️ Verwaltung &amp; Einstellungen <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-950/90 border border-sky-400/35 text-sky-300">App v1.79.0</span></h2>
                         <p id="settings-main-subtitle" class="text-[11px] text-sky-200/75">Aufgeräumt nach Bereichen – alle Funktionen sind optional ein- und ausschaltbar (auch einzeln pro Mitarbeiter).</p>
                     </div>
                     <div id="settings-chef-acc-btns" data-chef-only="1" class="flex gap-1.5">
@@ -3384,8 +3384,8 @@
             window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        const APP_VERSION = '1.78.0';
-        const APP_VERSION_CODE = 17800;
+        const APP_VERSION = '1.79.0';
+        const APP_VERSION_CODE = 17900;
         const STORAGE_KEY = 'red_railtime_state_v1';
         const SESSION_KEY = 'red_railtime_session_v1';
         const DS100_CACHE_KEY = 'red_railtime_ds100_cache_v5';
@@ -18175,8 +18175,16 @@ ZWBS|Brest-Severny|Bf`;
                 });
                 const next = Object.assign({}, existing);
                 if (sessionObj !== undefined) {
-                    if (sessionObj && sessionObj.id) next.session = { id: String(sessionObj.id), savedAt: Date.now() };
-                    else delete next.session;
+                    if (sessionObj && sessionObj.id) {
+                        const empRef = EMPLOYEES[sessionObj.id] || {};
+                        next.session = {
+                            id: String(sessionObj.id),
+                            name: String(sessionObj.name || empRef.name || ''),
+                            email: String(sessionObj.email || empRef.email || ''),
+                            role: String(sessionObj.role || empRef.role || 'employee'),
+                            savedAt: Date.now()
+                        };
+                    } else delete next.session;
                 }
                 if (cloudSyncObj !== undefined) {
                     if (cloudSyncObj && cloudSyncObj.url) {
@@ -18202,7 +18210,16 @@ ZWBS|Brest-Severny|Bf`;
                 if (plugin && typeof plugin.savePersistentAuth === 'function') {
                     const payload = {};
                     if (sessionObj !== undefined) {
-                        payload.sessionJson = (sessionObj && sessionObj.id) ? JSON.stringify({ id: String(sessionObj.id), savedAt: Date.now() }) : '';
+                        const empRef = (sessionObj && sessionObj.id && EMPLOYEES[sessionObj.id]) ? EMPLOYEES[sessionObj.id] : {};
+                        payload.sessionJson = (sessionObj && sessionObj.id)
+                            ? JSON.stringify({
+                                id: String(sessionObj.id),
+                                name: String(sessionObj.name || empRef.name || ''),
+                                email: String(sessionObj.email || empRef.email || ''),
+                                role: String(sessionObj.role || empRef.role || 'employee'),
+                                savedAt: Date.now()
+                            })
+                            : '';
                     }
                     if (cloudSyncObj !== undefined) {
                         payload.cloudSyncJson = (cloudSyncObj && cloudSyncObj.url)
@@ -18285,10 +18302,21 @@ ZWBS|Brest-Severny|Bf`;
                         await syncWithCloud(true, false);
                         syncRuntimeEmployeesObject(appState);
                     }
-                    if (!currentUser && EMPLOYEES[session.id]) {
-                        currentUser = EMPLOYEES[session.id];
-                        try { localStorage.setItem(SESSION_KEY, JSON.stringify({ id: currentUser.id })); } catch (e) {}
-                        enterApp();
+                    if (!currentUser && session && session.id) {
+                        if (!EMPLOYEES[session.id] && session.name) {
+                            EMPLOYEES[session.id] = {
+                                id: session.id,
+                                name: session.name,
+                                email: session.email || '',
+                                role: session.role || 'employee',
+                                active: true
+                            };
+                        }
+                        if (EMPLOYEES[session.id]) {
+                            currentUser = EMPLOYEES[session.id];
+                            try { localStorage.setItem(SESSION_KEY, JSON.stringify({ id: currentUser.id })); } catch (e) {}
+                            enterApp();
+                        }
                     }
                 } else if (isCloudSyncConfigured() && appState.cloudSync.enabled && navigator.onLine) {
                     syncWithCloud(true, false);
@@ -23235,12 +23263,8 @@ out center tags;`;
         function renderNativeBgGpsStatusHint(status) {
             const hint = document.getElementById('live-gps-bg-hint');
             if (!hint) return;
-            const batOk = !status || status.batteryOptIgnored !== false;
-            const batBtn = !batOk
-                ? ` <button type="button" onclick="requestAndroidBatteryOptExemption()" class="ml-1.5 px-2 py-0.5 rounded bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-[10px]">🔋 Standby-Schutz aktivieren</button>`
-                : ` <span class="text-emerald-300 font-bold">· Akku-Schutz OK</span>`;
             const ivLbl = formatGpsIntervalLabel(getGpsIntervalSec());
-            hint.innerHTML = `✅ <strong>Standby-GPS aktiv (${ivLbl} · Akku-Sparmodus):</strong> Läuft auch bei gesperrtem Bildschirm mit Offline-Puffer weiter.${batBtn}`;
+            hint.innerHTML = `✅ <strong>Hintergrund-GPS aktiv (${ivLbl}):</strong> Permanenter Standortzugriff für die Streckenkunde ist aktiv.`;
             hint.classList.remove('hidden');
         }
 
@@ -23325,9 +23349,15 @@ out center tags;`;
                     try { await bgPlugin.removeWatcher({ id: nativeBgWatcherId }); } catch (e) {}
                     nativeBgWatcherId = null;
                 }
+                try {
+                    const gdsPerm = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.GoogleDocScanner;
+                    if (gdsPerm && typeof gdsPerm.ensureAlwaysLocationPermission === 'function') {
+                        await gdsPerm.ensureAlwaysLocationPermission();
+                    }
+                } catch (e) {}
                 const ivSec = getGpsIntervalSec();
                 const ivMs = ivSec * 1000;
-                const distFilter = ivSec >= 120 ? 150 : (ivSec >= 60 ? 80 : 25);
+                const distFilter = 10;
                 let lastAcceptedBgTs = 0;
                 nativeBgWatcherId = await bgPlugin.addWatcher(
                     {
@@ -23398,6 +23428,17 @@ out center tags;`;
 
         // Beim Aufwachen aus dem Standby sofort alle gepufferten GPS-Punkte aus dem Android-Service abholen
         document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                if (currentUser && currentUser.id) {
+                    try {
+                        if (!localStorage.getItem(SESSION_KEY)) {
+                            localStorage.setItem(SESSION_KEY, JSON.stringify({ id: currentUser.id }));
+                        }
+                    } catch (e) {}
+                } else {
+                    try { recoverPersistentSessionOnBoot(); } catch (e) {}
+                }
+            }
             if (document.visibilityState === 'visible' && appState && appState.gpsEnabled && isNativeCapacitorApp()) {
                 drainNativeBufferedGps().then(cnt => {
                     if (cnt > 0) {

@@ -1,7 +1,7 @@
 {
   "name": "red-railtime",
-  "version": "1.78.0",
-  "description": "RED RailTime v79 – 100 % kompatibler 8-Dateien-Update-Build (kein Workflow-Tausch nötig) + Standby-GPS-Intervall (Chef für alle) & Akku-Schutz (v1.78.0 / versionCode 17800)",
+  "version": "1.79.0",
+  "description": "RED RailTime v80 – Permanenter Hintergrund-Standort (Immer zulassen, ohne Standby-Button) & Xiaomi-Login-Fix mit synchronem SharedPreferences.commit() (v1.79.0 / versionCode 17900)",
   "private": true,
   "scripts": {
     "cap:sync": "npx cap sync android"
