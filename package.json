@@ -1,7 +1,7 @@
 {
   "name": "red-railtime",
-  "version": "1.67.0",
-  "description": "RED RailTime v68 – Ausfallsicherer Dauer-Login über nativen Android-Speicher (SharedPreferences) & IndexedDB inkl. Cloud-Sync-Wiederherstellung für Xiaomi/Poco HyperOS + Schutz gegen Fehl-Logout beim Sync (v1.67.0 / versionCode 16700)",
+  "version": "1.70.0",
+  "description": "RED RailTime v71 – Automatische Folge-Verschiebung (Domino-Effekt) bei geänderten Aktivitätszeiten inkl. A1, Gastfahrt & Dienstende ohne Überschneidung (v1.70.0 / versionCode 17000)",
   "private": true,
   "scripts": {
     "cap:sync": "npx cap sync android"

@@ -473,7 +473,7 @@
                         <span id="login-shared-receipt-hint" class="hidden px-3 py-1 rounded-full bg-amber-950/85 border border-amber-400/50 text-[10px] font-bold text-amber-200">📥 Geteilte Rechnung/Beleg wartet – bitte kurz anmelden</span>
                         <span id="login-sync-status-hint" class="text-[10px] text-slate-400"></span>
                     </div>
-                    <div class="text-[11px] text-slate-500">RED Ricklefs Eisenbahn-Dienstleistungen GmbH · Varel · <span class="font-mono text-sky-400/80">v1.67.0</span></div>
+                    <div class="text-[11px] text-slate-500">RED Ricklefs Eisenbahn-Dienstleistungen GmbH · Varel · <span class="font-mono text-sky-400/80">v1.70.0</span></div>
                 </div>
             </div>
         </div>
@@ -1122,7 +1122,7 @@
             <div class="glass-panel rounded-2xl p-4 space-y-3 border border-sky-400/25">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h2 id="settings-main-heading" class="text-base font-extrabold text-white flex flex-wrap items-center gap-2">⚙️ Verwaltung &amp; Einstellungen <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-950/90 border border-sky-400/35 text-sky-300">App v1.67.0</span></h2>
+                        <h2 id="settings-main-heading" class="text-base font-extrabold text-white flex flex-wrap items-center gap-2">⚙️ Verwaltung &amp; Einstellungen <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-950/90 border border-sky-400/35 text-sky-300">App v1.70.0</span></h2>
                         <p id="settings-main-subtitle" class="text-[11px] text-sky-200/75">Aufgeräumt nach Bereichen – alle Funktionen sind optional ein- und ausschaltbar (auch einzeln pro Mitarbeiter).</p>
                     </div>
                     <div id="settings-chef-acc-btns" data-chef-only="1" class="flex gap-1.5">
@@ -3311,14 +3311,15 @@
     </div>
 
     <datalist id="ds100-datalist"></datalist>
+    <div id="ril100-autocomplete-popup" class="hidden fixed z-[140] max-h-64 overflow-y-auto rt-thin-scroll rounded-xl bg-[#07152e]/98 border border-sky-400/60 shadow-2xl shadow-slate-950/90 py-1 text-xs"></div>
 
     <script>
         if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
             window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        const APP_VERSION = '1.67.0';
-        const APP_VERSION_CODE = 16700;
+        const APP_VERSION = '1.70.0';
+        const APP_VERSION_CODE = 17000;
         const STORAGE_KEY = 'red_railtime_state_v1';
         const SESSION_KEY = 'red_railtime_session_v1';
         const DS100_CACHE_KEY = 'red_railtime_ds100_cache_v5';
@@ -21643,50 +21644,229 @@ out center tags;`;
             }
         }
 
+        let activeRil100Input = null;
+        let activeRil100Results = [];
+        let ril100PopupBlurTimer = null;
+
+        function normalizeRil100SearchFold(str) {
+            return String(str || '')
+                .toLowerCase()
+                .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+                .replace(/[-_.,/()]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function isRil100AutocompleteInput(el) {
+            if (!el || el.tagName !== 'INPUT') return false;
+            if (el.dataset && el.dataset.ril100Input === '1') return true;
+            if (el.getAttribute('list') === 'ds100-datalist') return true;
+            return ['shift-from', 'shift-to', 'rk-manual-from', 'rk-manual-to', 'my-home-station', 'emp-edit-home-station'].includes(el.id);
+        }
+
+        function searchRil100StationsRanked(filterQuery, maxItems) {
+            const limit = maxItems || 35;
+            const list = getAllStations();
+            const raw = String(filterQuery || '').trim();
+            if (!raw) {
+                return DS100_CORE.slice(0, Math.min(limit, 30));
+            }
+            const qLow = raw.toLowerCase();
+            const qUp = raw.toUpperCase();
+            const qNoSp = qUp.replace(/\s+/g, '');
+            const qFold = normalizeRil100SearchFold(raw);
+            const qTokens = qFold.split(' ').filter(Boolean);
+
+            const exactCode = [];
+            const aliasHits = [];
+            const prefixCode = [];
+            const nameStarts = [];
+            const wordStarts = [];
+            const nameContains = [];
+            const seenCodes = new Set();
+
+            const pushUnique = (arr, s, cap) => {
+                if (!s || !s.c || seenCodes.has(s.c) || arr.length >= cap) return;
+                seenCodes.add(s.c);
+                arr.push(s);
+            };
+
+            const learnedAliases = (appState && appState.learningMemory && appState.learningMemory.stationAliases) || {};
+            const aliasCode = RIL100_PRACTICE_ALIASES[qLow] || RIL100_PRACTICE_ALIASES[qFold] || learnedAliases[qLow] || learnedAliases[qFold] || '';
+            if (aliasCode && stationByCodeMap.has(aliasCode)) {
+                pushUnique(aliasHits, stationByCodeMap.get(aliasCode), 5);
+            }
+
+            for (let i = 0; i < list.length; i++) {
+                const s = list[i];
+                if (!s || !s.c) continue;
+                const c = s.c;
+                const n = s.n || '';
+                const cNoSp = c.replace(/\s+/g, '');
+                if (c === qUp || cNoSp === qNoSp) {
+                    pushUnique(exactCode, s, 8);
+                    continue;
+                }
+                if (c.startsWith(qUp) || cNoSp.startsWith(qNoSp)) {
+                    pushUnique(prefixCode, s, 25);
+                    continue;
+                }
+                const nLow = n.toLowerCase();
+                if (nLow.startsWith(qLow)) {
+                    pushUnique(nameStarts, s, 25);
+                    continue;
+                }
+                const nFold = normalizeRil100SearchFold(n);
+                if (qFold && nFold.startsWith(qFold)) {
+                    pushUnique(nameStarts, s, 25);
+                    continue;
+                }
+                if (qTokens.length > 1) {
+                    const combined = `${c.toLowerCase()} ${nFold} ${(s.t || '').toLowerCase()}`;
+                    if (qTokens.every(tk => combined.includes(tk))) {
+                        pushUnique(wordStarts, s, 25);
+                    }
+                    continue;
+                }
+                if (nLow.includes(qLow) || (qFold && nFold.includes(qFold))) {
+                    const wordBoundaryHit = nFold.includes(' ' + qFold);
+                    if (wordBoundaryHit) pushUnique(wordStarts, s, 20);
+                    else pushUnique(nameContains, s, 20);
+                }
+            }
+
+            return exactCode.concat(aliasHits, prefixCode, nameStarts, wordStarts, nameContains).slice(0, limit);
+        }
+
+        function positionRil100AutocompletePopup(inputEl) {
+            const pop = document.getElementById('ril100-autocomplete-popup');
+            if (!pop || !inputEl) return;
+            const rect = inputEl.getBoundingClientRect();
+            const vw = window.innerWidth || 360;
+            const vh = window.innerHeight || 640;
+            const desiredW = Math.max(rect.width, Math.min(340, vw - 16));
+            const left = Math.max(8, Math.min(rect.left, vw - desiredW - 8));
+            const spaceBelow = vh - rect.bottom - 12;
+            const spaceAbove = rect.top - 12;
+            pop.style.width = `${Math.round(desiredW)}px`;
+            pop.style.left = `${Math.round(left)}px`;
+            if (spaceBelow >= 170 || spaceBelow >= spaceAbove) {
+                pop.style.top = `${Math.round(rect.bottom + 4)}px`;
+                pop.style.bottom = 'auto';
+                pop.style.maxHeight = `${Math.max(120, Math.min(260, Math.round(spaceBelow)))}px`;
+            } else {
+                pop.style.top = 'auto';
+                pop.style.bottom = `${Math.round(vh - rect.top + 4)}px`;
+                pop.style.maxHeight = `${Math.max(120, Math.min(260, Math.round(spaceAbove)))}px`;
+            }
+        }
+
+        function hideRil100AutocompletePopup() {
+            const pop = document.getElementById('ril100-autocomplete-popup');
+            if (pop) pop.classList.add('hidden');
+            activeRil100Input = null;
+            activeRil100Results = [];
+        }
+
+        function selectRil100Suggestion(idx) {
+            const s = activeRil100Results[idx];
+            const el = activeRil100Input;
+            if (!s || !el) { hideRil100AutocompletePopup(); return; }
+            if (ril100PopupBlurTimer) { clearTimeout(ril100PopupBlurTimer); ril100PopupBlurTimer = null; }
+            const val = formatStationShortLabel(s.c, s.n);
+            el.value = val;
+            hideRil100AutocompletePopup();
+            try { el.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+            try { el.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+        }
+
+        function openRil100AutocompleteForInput(inputEl) {
+            if (!inputEl) return;
+            if (inputEl.getAttribute('list') === 'ds100-datalist') {
+                inputEl.dataset.ril100Input = '1';
+                inputEl.removeAttribute('list');
+                inputEl.setAttribute('autocomplete', 'off');
+            }
+            const pop = document.getElementById('ril100-autocomplete-popup');
+            if (!pop) return;
+            activeRil100Input = inputEl;
+            const q = String(inputEl.value || '').trim();
+            const picks = searchRil100StationsRanked(q, 35);
+            activeRil100Results = picks;
+            if (!picks.length) {
+                pop.innerHTML = `<div class="px-3 py-2 text-[11px] text-sky-300/75">Keine offizielle Ril-100-Betriebsstelle zu „${escapeHtml(q)}“ gefunden.</div>`;
+            } else {
+                const headerHint = q
+                    ? `<div class="px-2.5 py-1 text-[10px] font-bold text-sky-300/80 border-b border-sky-400/15 flex items-center justify-between"><span>Offizielle Ril-100-Treffer (${picks.length})</span><span class="font-mono text-[9px] text-sky-400/75">12.753 gesamt</span></div>`
+                    : `<div class="px-2.5 py-1 text-[10px] font-bold text-sky-300/80 border-b border-sky-400/15">Häufige Ril-100-Betriebsstellen (tippen für alle 12.753)</div>`;
+                pop.innerHTML = headerHint + picks.map((s, idx) => {
+                    const typeTag = s.t ? `<span class="px-1.5 py-0.5 rounded bg-slate-800/90 text-[9px] font-mono text-sky-300/85 shrink-0">${escapeHtml(s.t)}</span>` : '';
+                    return `<button type="button" onpointerdown="event.preventDefault(); selectRil100Suggestion(${idx})" onmousedown="event.preventDefault(); selectRil100Suggestion(${idx})" class="w-full text-left px-2.5 py-2 hover:bg-sky-900/70 active:bg-sky-800 flex items-center justify-between gap-2 border-b border-sky-400/10 last:border-b-0 transition">
+                        <span class="flex items-center gap-2 min-w-0">
+                            <span class="px-1.5 py-0.5 rounded bg-sky-950 border border-sky-400/45 font-mono font-extrabold text-[11px] text-sky-200 shrink-0">${escapeHtml(s.c)}</span>
+                            <span class="text-white font-semibold truncate">${escapeHtml(s.n)}</span>
+                        </span>
+                        ${typeTag}
+                    </button>`;
+                }).join('');
+            }
+            positionRil100AutocompletePopup(inputEl);
+            pop.classList.remove('hidden');
+        }
+
         function bindDynamicDs100DatalistInputs() {
             if (ds100DatalistBound) return;
             ds100DatalistBound = true;
-            ['shift-from', 'shift-to', 'rk-manual-from', 'rk-manual-to', 'my-home-station', 'emp-edit-home-station'].forEach(id => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                el.addEventListener('input', () => schedulePopulateDs100Datalist(el.value, false));
-                el.addEventListener('focus', () => schedulePopulateDs100Datalist(el.value, true));
+            document.addEventListener('focusin', ev => {
+                const el = ev.target;
+                if (!isRil100AutocompleteInput(el)) return;
+                if (ril100PopupBlurTimer) { clearTimeout(ril100PopupBlurTimer); ril100PopupBlurTimer = null; }
+                openRil100AutocompleteForInput(el);
+            });
+            document.addEventListener('input', ev => {
+                const el = ev.target;
+                if (!isRil100AutocompleteInput(el)) return;
+                if (ds100DatalistTimer) { clearTimeout(ds100DatalistTimer); ds100DatalistTimer = null; }
+                ds100DatalistTimer = setTimeout(() => {
+                    ds100DatalistTimer = null;
+                    if (document.activeElement === el) openRil100AutocompleteForInput(el);
+                }, 45);
+            });
+            document.addEventListener('focusout', ev => {
+                const el = ev.target;
+                if (!isRil100AutocompleteInput(el)) return;
+                if (ril100PopupBlurTimer) clearTimeout(ril100PopupBlurTimer);
+                ril100PopupBlurTimer = setTimeout(() => {
+                    ril100PopupBlurTimer = null;
+                    if (!document.activeElement || !isRil100AutocompleteInput(document.activeElement)) {
+                        hideRil100AutocompletePopup();
+                    }
+                }, 180);
+            });
+            document.addEventListener('keydown', ev => {
+                if (ev.key === 'Escape' && activeRil100Input) hideRil100AutocompletePopup();
+            });
+            window.addEventListener('scroll', () => {
+                if (activeRil100Input) positionRil100AutocompletePopup(activeRil100Input);
+            }, true);
+            window.addEventListener('resize', () => {
+                if (activeRil100Input) positionRil100AutocompletePopup(activeRil100Input);
             });
         }
 
         function populateDs100Datalist(filterQuery) {
             bindDynamicDs100DatalistInputs();
+            if (activeRil100Input && document.activeElement === activeRil100Input) {
+                openRil100AutocompleteForInput(activeRil100Input);
+                return;
+            }
             const dl = document.getElementById('ds100-datalist'); if (!dl) return;
             const list = getAllStations();
             const q = String(filterQuery || '').trim().toLowerCase();
             const cacheKey = `${list.length}|${q}`;
             if (ds100LastRenderedQuery === cacheKey) return;
             ds100LastRenderedQuery = cacheKey;
-            let picks = [];
-
-            if (!q) {
-                picks = DS100_CORE.slice(0, 60);
-            } else {
-                const qUp = q.toUpperCase();
-                const qNoSp = qUp.replace(/\s+/g, '');
-                const exactCode = [], prefixCode = [], nameHits = [];
-                for (let i = 0; i < list.length; i++) {
-                    const s = list[i];
-                    const c = s.c || '';
-                    const n = s.n || '';
-                    const cNoSp = c.replace(/\s+/g, '');
-                    if (c === qUp || cNoSp === qNoSp) {
-                        exactCode.push(s);
-                    } else if (c.startsWith(qUp) || cNoSp.startsWith(qNoSp)) {
-                        if (prefixCode.length < 30) prefixCode.push(s);
-                    } else if (n.toLowerCase().includes(q) || (s.t && s.t.toLowerCase().includes(q))) {
-                        if (nameHits.length < 30) nameHits.push(s);
-                    }
-                    if (exactCode.length + prefixCode.length >= 30 && nameHits.length >= 25) break;
-                }
-                picks = exactCode.concat(prefixCode, nameHits).slice(0, 45);
-            }
-
+            const picks = searchRil100StationsRanked(q, 45);
             dl.innerHTML = picks.map(s => {
                 const val = formatStationShortLabel(s.c, s.n);
                 return `<option value="${escapeHtml(val)}">${escapeHtml(s.t ? `${s.n} (${s.t})` : s.n)}</option>`;
@@ -25208,7 +25388,12 @@ out center tags;`;
             const r = appState.rates[s.customer] || DEFAULT_RATES.SONSTIGE;
             const absenceH = calcRawAbsenceHours(s);
             const totalH = calcHours(s);
-            const rawGuestH = (Number(s.guestMin) || 0) / 60;
+            let effGuestMin = Number(s.guestMin) || 0;
+            if (effGuestMin <= 0 && Array.isArray(s.activities) && s.activities.length) {
+                const actGuestSum = s.activities.reduce((acc, a) => (a && a.type === 'gastfahrt' && a.start && a.end) ? acc + getShiftActivityDurationMin(a.start, a.end) : acc, 0);
+                if (actGuestSum > 0) effGuestMin = actGuestSum;
+            }
+            const rawGuestH = Math.min(totalH, effGuestMin / 60);
             const isAusfall = s.status === 'ausfall';
             const workH = Math.max(0, totalH - rawGuestH);
             const minHrs = r.minHours || 8;
@@ -26783,6 +26968,18 @@ out center tags;`;
                 const st2 = resolveStationByCodeOrLabel(cityOnly);
                 if (st2 && st2.lat != null && st2.lng != null) return { lat: st2.lat, lng: st2.lng, name: st2.n || cityOnly, code: st2.c || '' };
             }
+            const baseName = (st && st.n ? st.n : cityOnly).replace(/\s*\([^)]*\)/g, '').trim();
+            const firstWord = baseName.split(/[\s\-/]+/)[0] || '';
+            if (firstWord.length >= 4) {
+                const fwLow = firstWord.toLowerCase();
+                const allSt = getAllStations();
+                for (let i = 0; i < allSt.length; i++) {
+                    const cand = allSt[i];
+                    if (cand && cand.lat != null && cand.lng != null && cand.n && cand.n.toLowerCase().startsWith(fwLow)) {
+                        return { lat: cand.lat, lng: cand.lng, name: st ? st.n : cand.n, code: st ? st.c : cand.c };
+                    }
+                }
+            }
             return null;
         }
 
@@ -26795,18 +26992,19 @@ out center tags;`;
 
             if (cFrom && cTo) {
                 const airKm = haversineKm(cFrom.lat, cFrom.lng, cTo.lat, cTo.lng);
-                if (airKm < 2) {
+                if (airKm < 2.5) {
                     return { mins: 15, km: Math.max(1, Math.round(airKm)), modeText: 'Bus/Taxi (Nahbereich)', source: 'offline' };
                 }
-                const railKm = airKm * 1.24;
-                const avgSpeed = railKm > 180 ? 92 : (railKm > 75 ? 74 : 58);
+                const railKm = airKm * 1.22;
+                const avgSpeed = railKm > 180 ? 95 : (railKm > 75 ? 76 : (railKm > 25 ? 62 : 45));
                 const railMin = (railKm / avgSpeed) * 60;
-                const transferAndTaxiMin = 12 + (needsLastMileTaxi ? 20 : 12) + (railKm > 90 ? 15 : 5);
-                const rawMin = Math.max(20, Math.min(480, Math.round((railMin + transferAndTaxiMin) / 5) * 5));
+                const lastMile = needsLastMileTaxi ? 15 : (railKm < 20 ? 5 : 10);
+                const transferMin = railKm > 120 ? 15 : (railKm > 35 ? 10 : 5);
+                const rawMin = Math.max(15, Math.min(480, Math.round((railMin + lastMile + transferMin) / 5) * 5));
                 return {
                     mins: rawMin,
                     km: Math.round(railKm),
-                    modeText: 'Bahn + Bus/Taxi',
+                    modeText: railKm < 15 ? 'Bus/Taxi' : 'Bahn + Bus/Taxi',
                     source: 'offline'
                 };
             }
@@ -26867,14 +27065,26 @@ out center tags;`;
                 a.end = newEndHM;
                 if (actIdx === editingShiftActivities.length - 1 && endEl) {
                     const curStartDate = dateEl ? dateEl.value : '';
-                    const curEndDate = (endDateEl && endDateEl.value) ? endDateEl.value : curStartDate;
                     endEl.value = newEndHM;
-                    if (newEndRaw >= 1440 && !prevAlreadyWrapped && endDateEl && curEndDate) {
-                        endDateEl.value = addDaysToIso(curEndDate, 1);
-                        endDateEl.dataset.manual = '1';
-                    } else if (newEndRaw < 1440 && prevAlreadyWrapped && endDateEl && curEndDate && curStartDate && curEndDate > curStartDate) {
-                        endDateEl.value = addDaysToIso(curEndDate, -1);
-                        endDateEl.dataset.manual = (endDateEl.value > curStartDate) ? '1' : '';
+                    if (endDateEl && curStartDate && startEl && startEl.value) {
+                        let totalActMin = 0;
+                        let cursor = timeToMin(startEl.value);
+                        editingShiftActivities.forEach(item => {
+                            if (!item || !item.start || !item.end) return;
+                            const sM = timeToMin(item.start);
+                            const eM = timeToMin(item.end);
+                            let gap = sM - cursor;
+                            if (gap < -720) gap += 1440;
+                            if (gap > 0) totalActMin += gap;
+                            let dur = eM - sM;
+                            if (dur < 0) dur += 1440;
+                            totalActMin += dur;
+                            cursor = eM;
+                        });
+                        const endDayOffset = Math.floor((timeToMin(startEl.value) + totalActMin) / 1440);
+                        const computedEndDate = addDaysToIso(curStartDate, Math.max(0, Math.min(2, endDayOffset)));
+                        endDateEl.value = computedEndDate;
+                        endDateEl.dataset.manual = computedEndDate > curStartDate ? '1' : '';
                     } else {
                         syncShiftEndDateAuto();
                     }
@@ -27005,7 +27215,7 @@ out center tags;`;
 
             const hi = getEmployeeHomeInfo(empId);
             const homeLbl = getHomeLabelForGuestTrip(empId);
-            const isAnreise = directionHint === 'anreise' || (directionHint !== 'rueckreise' && actIdx === 0 && editingShiftActivities.length > 1);
+            const isAnreise = (directionHint === 'anreise' && editingShiftActivities.length > 1) || (directionHint !== 'rueckreise' && actIdx === 0 && editingShiftActivities.length > 1);
             const direction = isAnreise ? 'anreise' : 'rueckreise';
 
             if (isAnreise && !a.startLoc && homeLbl) a.startLoc = homeLbl;
@@ -27026,7 +27236,7 @@ out center tags;`;
             const timeRef = isAnreise ? (a.end || (document.getElementById('shift-start') || {}).value || '06:00') : (a.start || (document.getElementById('shift-end') || {}).value || '18:00');
             const shiftDate = (document.getElementById('shift-date') || {}).value || todayIso();
             const hourBucket = Math.floor(timeToMin(timeRef) / 240);
-            const cacheKey = `${fromStr.toLowerCase()}|${toStr.toLowerCase()}|h${hourBucket}`;
+            const cacheKey = `v2|${empId}|${fromStr.toLowerCase()}|${toStr.toLowerCase()}|h${hourBucket}`;
             const cache = loadGuestTravelCache();
             const cached = cache[cacheKey];
 
@@ -27244,7 +27454,7 @@ Antworte ausschließlich als kompaktes JSON:
                     }
                 } else {
                     start = shiftStart || '06:00';
-                    end = shiftEnd || toHM(timeToMin(start) + durWanted);
+                    end = (type === 'gastfahrt') ? toHM(timeToMin(start) + durWanted) : (shiftEnd || toHM(timeToMin(start) + durWanted));
                 }
             }
 
@@ -27849,16 +28059,153 @@ Antworte ausschließlich als kompaktes JSON:
             cur.label = composeShiftActivityLabel(cur.activityKind, cur.detail, cur.type);
         }
 
+        function cascadeFollowingShiftActivitiesOnTimeChange(changedIdx, field, oldStartVal, oldEndVal) {
+            const cur = editingShiftActivities[changedIdx];
+            if (!cur) return { shiftedCount: 0, shiftEndUpdated: false, newShiftEnd: '' };
+            const toHM = m => `${String(Math.floor(((m % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}:${String(Math.floor(((m % 60) + 60) % 60)).padStart(2, '0')}`;
+            const dateEl = document.getElementById('shift-date');
+            const endDateEl = document.getElementById('shift-end-date');
+            const startEl = document.getElementById('shift-start');
+            const endEl = document.getElementById('shift-end');
+            const shiftDate = (dateEl && dateEl.value) || '';
+            const shiftEndDate = (endDateEl && endDateEl.value) || shiftDate;
+            const shiftStart = (startEl && startEl.value) || '';
+            const shiftEnd = (endEl && endEl.value) || '';
+
+            // 1. Bisherige Zeitleiste (vor der Änderung) in fortlaufende absolute Minuten ab 00:00 Starttag auflösen
+            const baseStartMin = timeToMin(shiftStart || (editingShiftActivities[0] && editingShiftActivities[0].start) || '00:00');
+            const absList = [];
+            let cursor = baseStartMin;
+            for (let i = 0; i < editingShiftActivities.length; i++) {
+                const a = editingShiftActivities[i];
+                const rawS = (i === changedIdx) ? oldStartVal : (a && a.start);
+                const rawE = (i === changedIdx) ? oldEndVal : (a && a.end);
+                if (!rawS && !rawE) {
+                    absList.push(null);
+                    continue;
+                }
+                let sM = rawS ? timeToMin(rawS) : cursor;
+                while (sM < cursor - 360) sM += 1440;
+                let eM = rawE ? timeToMin(rawE) : sM;
+                while (eM < sM) eM += 1440;
+                const dur = Math.max(0, eM - sM);
+                absList.push({ start: sM, end: eM, dur });
+                cursor = eM;
+            }
+
+            const prevSlot = absList[changedIdx];
+            const prevAnchorStart = prevSlot ? prevSlot.start : (changedIdx > 0 && absList[changedIdx - 1] ? absList[changedIdx - 1].end : baseStartMin);
+            const prevAnchorEnd = prevSlot ? prevSlot.end : prevAnchorStart;
+            const prevDur = prevSlot ? prevSlot.dur : 0;
+
+            let newStartAbs = prevAnchorStart;
+            let newEndAbs = prevAnchorEnd;
+
+            if (field === 'start' && cur.start) {
+                let sM = timeToMin(cur.start);
+                const refMin = (changedIdx > 0 && absList[changedIdx - 1]) ? absList[changedIdx - 1].end : baseStartMin;
+                while (sM < refMin - 360) sM += 1440;
+                newStartAbs = sM;
+                if (cur.end) {
+                    // Wenn neuer Start das alte Ende überholt/erreicht, altes Ende um bisherige Dauer mitverschieben
+                    if (newStartAbs >= prevAnchorEnd && prevDur > 0) {
+                        newEndAbs = newStartAbs + prevDur;
+                        cur.end = toHM(newEndAbs);
+                    } else {
+                        let eM = timeToMin(cur.end);
+                        while (eM < newStartAbs) eM += 1440;
+                        newEndAbs = eM;
+                    }
+                } else {
+                    newEndAbs = newStartAbs;
+                }
+            } else if (field === 'end' && cur.end) {
+                let eM = timeToMin(cur.end);
+                while (eM < newStartAbs) eM += 1440;
+                newEndAbs = eM;
+            } else {
+                return { shiftedCount: 0, shiftEndUpdated: false, newShiftEnd: '' };
+            }
+
+            absList[changedIdx] = { start: newStartAbs, end: newEndAbs, dur: Math.max(0, newEndAbs - newStartAbs) };
+
+            // 2. Domino-Verschiebung aller nachfolgenden Aktivitäten (z. B. A1, Gastfahrt) bei zeitlicher Überschneidung
+            let shiftedCount = 0;
+            let carryEndAbs = newEndAbs;
+            for (let i = changedIdx + 1; i < editingShiftActivities.length; i++) {
+                const nxt = editingShiftActivities[i];
+                const slot = absList[i];
+                if (!nxt || !slot) continue;
+                if (slot.start < carryEndAbs) {
+                    const dur = slot.dur > 0 ? slot.dur : (nxt.start && nxt.end ? getShiftActivityDurationMin(nxt.start, nxt.end) : 0);
+                    const nxtNewStart = carryEndAbs;
+                    const nxtNewEnd = nxtNewStart + dur;
+                    nxt.start = toHM(nxtNewStart);
+                    if (nxt.end || dur > 0) nxt.end = toHM(nxtNewEnd);
+                    absList[i] = { start: nxtNewStart, end: nxtNewEnd, dur };
+                    carryEndAbs = nxtNewEnd;
+                    shiftedCount++;
+                } else {
+                    carryEndAbs = Math.max(carryEndAbs, slot.end);
+                }
+            }
+
+            // 3. Schichtende (#shift-end & #shift-end-date) automatisch mit nach hinten anpassen, falls überschritten
+            let shiftEndUpdated = false;
+            let newShiftEnd = '';
+            if (endEl && shiftStart) {
+                let maxEndAbs = newEndAbs;
+                absList.forEach(sl => { if (sl && sl.end > maxEndAbs) maxEndAbs = sl.end; });
+                const curShiftSpan = getModalShiftSpanMin(shiftDate, shiftEndDate, shiftStart, shiftEnd);
+                const curShiftEndAbs = timeToMin(shiftStart) + curShiftSpan;
+                if (maxEndAbs > curShiftEndAbs) {
+                    newShiftEnd = toHM(maxEndAbs);
+                    endEl.value = newShiftEnd;
+                    if (endDateEl && shiftDate) {
+                        const dayOffset = Math.max(0, Math.min(2, Math.floor(maxEndAbs / 1440)));
+                        const computedEndDate = addDaysToIso(shiftDate, dayOffset);
+                        endDateEl.value = computedEndDate;
+                        endDateEl.dataset.manual = computedEndDate > shiftDate ? '1' : '';
+                    }
+                    shiftEndUpdated = true;
+                }
+            }
+
+            return { shiftedCount, shiftEndUpdated, newShiftEnd };
+        }
+
         function updateShiftActField(idx, field, val, skipRender) {
             if (!editingShiftActivities[idx]) return;
+            const isTimeField = (field === 'start' || field === 'end');
+            const oldStartVal = editingShiftActivities[idx].start || '';
+            const oldEndVal = editingShiftActivities[idx].end || '';
+            if (isTimeField) pushShiftActivitiesUndo();
+
             editingShiftActivities[idx][field] = String(val || '');
             if (field === 'type') {
                 const cur = editingShiftActivities[idx];
                 cur.label = composeShiftActivityLabel(cur.activityKind || '__custom__', cur.detail || '', cur.type);
             }
-            if (field === 'start' || field === 'end') shiftActivitiesManualOrder = false;
+
+            let cascadeInfo = null;
+            if (isTimeField) {
+                shiftActivitiesManualOrder = false;
+                cascadeInfo = cascadeFollowingShiftActivitiesOnTimeChange(idx, field, oldStartVal, oldEndVal);
+            }
+
             recalcGuestAndUnpaidFromActivities();
             if (!skipRender) renderShiftModalActivities();
+
+            if (cascadeInfo && (cascadeInfo.shiftedCount > 0 || cascadeInfo.shiftEndUpdated)) {
+                const parts = [];
+                if (cascadeInfo.shiftedCount > 0) {
+                    parts.push(`${cascadeInfo.shiftedCount} Folge-Aktivität${cascadeInfo.shiftedCount > 1 ? 'en' : ''} nach hinten verschoben`);
+                }
+                if (cascadeInfo.shiftEndUpdated && cascadeInfo.newShiftEnd) {
+                    parts.push(`Dienstende auf ${cascadeInfo.newShiftEnd} angepasst`);
+                }
+                showToast(`⏩ ${parts.join(' · ')}`, 'info');
+            }
         }
 
         function applyShiftActPreset(idx, type, label) {
@@ -28062,6 +28409,7 @@ Antworte ausschließlich als kompaktes JSON:
             let guestMin = 0, unpaidMin = 0;
             let hasGuestType = false, hasUnpaidType = false;
             editingShiftActivities.forEach(a => {
+                if (!a) return;
                 if (a.type === 'gastfahrt') hasGuestType = true;
                 if (a.type === 'unbezahlt') hasUnpaidType = true;
                 if (!a.start || !a.end) return;
@@ -28073,12 +28421,22 @@ Antworte ausschließlich als kompaktes JSON:
             const gEl = document.getElementById('shift-guest-min');
             const uEl = document.getElementById('shift-unpaid-min');
             if (gEl) {
-                if (guestMin > 0) { gEl.value = String(Math.round(guestMin)); editingActSyncFlags.guest = true; }
-                else if (editingActSyncFlags.guest && !hasGuestType) { gEl.value = '0'; editingActSyncFlags.guest = false; }
+                if (guestMin > 0) {
+                    gEl.value = String(Math.round(guestMin));
+                    editingActSyncFlags.guest = true;
+                } else if (editingActSyncFlags.guest || hasGuestType) {
+                    gEl.value = '0';
+                    editingActSyncFlags.guest = false;
+                }
             }
             if (uEl) {
-                if (unpaidMin > 0) { uEl.value = String(Math.round(unpaidMin)); editingActSyncFlags.unpaid = true; }
-                else if (editingActSyncFlags.unpaid && !hasUnpaidType) { uEl.value = '0'; editingActSyncFlags.unpaid = false; }
+                if (unpaidMin > 0) {
+                    uEl.value = String(Math.round(unpaidMin));
+                    editingActSyncFlags.unpaid = true;
+                } else if (editingActSyncFlags.unpaid || hasUnpaidType) {
+                    uEl.value = '0';
+                    editingActSyncFlags.unpaid = false;
+                }
             }
             if (typeof updateShiftVmaLivePreview === 'function') updateShiftVmaLivePreview();
         }
@@ -28866,6 +29224,7 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
             ev.preventDefault();
             const forceSubmit = Boolean(shiftModalForceSubmitMode);
             shiftModalForceSubmitMode = false;
+            if (editingShiftActivities.some(a => a && (a.type === 'gastfahrt' || a.type === 'unbezahlt'))) recalcGuestAndUnpaidFromActivities();
             const editId = document.getElementById('shift-edit-id').value;
             const fromS = canonicalizeRil100Station(document.getElementById('shift-from').value.trim());
             const toS = canonicalizeRil100Station(document.getElementById('shift-to').value.trim());
@@ -29963,56 +30322,64 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
             };
 
             function drawRbuHeader(isFirstPage) {
-                doc.setFillColor(225, 6, 0);
-                doc.rect(0, 0, 297, 3.8, 'F');
+                // Schlichter, moderner Geschäftskopf ohne Logo
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(13);
+                doc.setTextColor(15, 23, 42);
+                doc.text('Rechnungsbegründende Unterlage (RBU)', ML, 12.5);
 
                 doc.setFont('helvetica', 'bold');
-                doc.setFontSize(14);
-                doc.setTextColor(225, 6, 0);
-                doc.text('RED', ML, 13.5);
-
-                doc.setFontSize(11.5);
-                doc.setTextColor(15, 23, 42);
-                doc.text('Rechnungsbegründende Unterlage (RBU) – Leistungsnachweis', ML + 14, 13.5);
+                doc.setFontSize(8.4);
+                doc.setTextColor(30, 41, 59);
+                doc.text('RED Ricklefs Eisenbahn-Dienstleistungen GmbH', MR, 11.8, { align: 'right' });
 
                 doc.setFont('helvetica', 'normal');
-                doc.setFontSize(8);
+                doc.setFontSize(8.0);
                 doc.setTextColor(71, 85, 105);
-                doc.text(`Auftraggeber: ${r.name} (${cust})   |   Zeitraum: ${getBillingPeriodString()}   |   Rechnung: ${invNo}`, ML, 19.2);
-                doc.text(`Stand: ${fmtDateDE(todayIso())}  ·  RED Ricklefs Eisenbahn-Dienstleistungen GmbH`, MR, 19.2, { align: 'right' });
+                doc.text(`Auftraggeber: ${sanitizePdfText(r.name)} (${cust})   ·   Leistungszeitraum: ${getBillingPeriodString()}   ·   Rechnung: ${invNo}`, ML, 17.6);
+                doc.text(`Stand: ${fmtDateDE(todayIso())}`, MR, 17.6, { align: 'right' });
 
-                let startY = 25;
+                doc.setDrawColor(203, 213, 225);
+                doc.setLineWidth(0.35);
+                doc.line(ML, 20.2, MR, 20.2);
+
+                let startY = 26.5;
                 if (isFirstPage) {
                     const kpis = [
-                        { lbl: 'Einsatzschichten', val: `${sortedShifts.length} Schichten` },
-                        { lbl: 'Ist-Stunden gesamt', val: `${fmtNum(totIst)} h` },
-                        { lbl: 'Abrechenbare Dienstzeit', val: `${fmtNum(totWork)} h` },
-                        { lbl: 'Abrechenbare Gastfahrt', val: `${fmtNum(totGuest)} h` },
-                        { lbl: totAdHoc > 0 ? `Netto (inkl. ${fmtNum(totAdHoc)} € Ad-hoc)` : 'Gesamtsumme Netto', val: `${fmtNum(totNet)} €` }
+                        { lbl: 'Einsatzschichten', val: `${sortedShifts.length} Schichten`, accent: false },
+                        { lbl: 'Ist-Stunden gesamt', val: `${fmtNum(totIst)} h`, accent: false },
+                        { lbl: 'Abrechenbare Dienstzeit', val: `${fmtNum(totWork)} h`, accent: false },
+                        { lbl: 'Abrechenbare Gastfahrt', val: `${fmtNum(totGuest)} h`, accent: false },
+                        { lbl: totAdHoc > 0 ? `Netto (inkl. ${fmtNum(totAdHoc)} € Ad-hoc)` : 'Gesamtsumme Netto', val: `${fmtNum(totNet)} €`, accent: true }
                     ];
-                    const gap = 2.5;
+                    const gap = 2.8;
                     const boxW = (W - gap * (kpis.length - 1)) / kpis.length;
                     kpis.forEach((k, i) => {
                         const x = ML + i * (boxW + gap);
-                        doc.setFillColor(248, 250, 252);
-                        doc.setDrawColor(203, 213, 225);
-                        doc.setLineWidth(0.25);
-                        doc.roundedRect(x, 22.5, boxW, 13, 1.5, 1.5, 'FD');
+                        if (k.accent) {
+                            doc.setFillColor(241, 245, 249);
+                            doc.setDrawColor(100, 116, 139);
+                        } else {
+                            doc.setFillColor(248, 250, 252);
+                            doc.setDrawColor(226, 232, 240);
+                        }
+                        doc.setLineWidth(0.28);
+                        doc.roundedRect(x, 22.8, boxW, 13.5, 1.4, 1.4, 'FD');
                         doc.setFont('helvetica', 'normal');
-                        doc.setFontSize(7.2);
+                        doc.setFontSize(7.1);
                         doc.setTextColor(100, 116, 139);
-                        doc.text(k.lbl, x + 3, 27);
+                        doc.text(k.lbl, x + 3.2, 27.3);
                         doc.setFont('helvetica', 'bold');
-                        doc.setFontSize(10);
+                        doc.setFontSize(10.2);
                         doc.setTextColor(15, 23, 42);
-                        doc.text(k.val, x + 3, 33);
+                        doc.text(k.val, x + 3.2, 33.6);
                     });
-                    startY = 42.5;
+                    startY = 44.0;
                 }
 
                 // Tabellenkopf
-                doc.setFillColor(15, 23, 42);
-                doc.rect(ML, startY - 5, W, 7.5, 'F');
+                doc.setFillColor(30, 41, 59);
+                doc.rect(ML, startY - 5, W, 7.6, 'F');
                 doc.setFont('helvetica', 'bold');
                 doc.setFontSize(7.6);
                 doc.setTextColor(255, 255, 255);
@@ -30137,11 +30504,14 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                 doc.setFont('helvetica', 'bold');
                 doc.text(`${fmtNum(b.net)} €`, COL.netR, y, { align: 'right' });
 
-                // Eingerückte Detail- & Aktivitäten-Unterzeile über volle Breite
+                // Eingerückter, sauber abgesetzter Aktivitäten-Block
                 if (subLines.length) {
                     const subY = y + mainH - 0.5;
-                    doc.setFillColor(56, 189, 248);
-                    doc.rect(COL.date, subY - 2.5, 0.9, subLines.length * 3.5 + 0.4, 'F');
+                    const boxH = subLines.length * 3.5 + 1.2;
+                    doc.setFillColor(248, 250, 252);
+                    doc.rect(COL.date, subY - 2.7, MR - COL.date, boxH, 'F');
+                    doc.setFillColor(100, 116, 139);
+                    doc.rect(COL.date, subY - 2.7, 0.85, boxH, 'F');
                     doc.setFont('helvetica', 'normal');
                     doc.setFontSize(6.9);
                     doc.setTextColor(51, 65, 85);
@@ -30219,35 +30589,27 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                 });
             }
 
-            // Eigene ruhige Zeile für Konditionen & Hinweise
+            // Eigene ruhige Zeile für Konditionen & Hinweise (ohne Unterschriftsfelder)
             y += 9.5;
+            if (y > 186) { doc.addPage(); y = 24; }
             doc.setFillColor(248, 250, 252);
             doc.setDrawColor(226, 232, 240);
-            doc.roundedRect(ML, y - 3.2, W, 9.2, 1.2, 1.2, 'FD');
+            doc.roundedRect(ML, y - 3.2, W, 9.4, 1.2, 1.2, 'FD');
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(7.4);
             doc.setTextColor(51, 65, 85);
             const condLine = `Vertragskonditionen (${cust}): Dienst ${fmtNum(r.work)} €/h  ·  Gastfahrt ${fmtNum(r.guest)} €/h${r.guestFreeMin > 0 ? ` (${r.guestFreeMin} Min. frei)` : ''}  ·  Mindestabnahme ${r.minHours || 8} h/Schicht${r.adHocEnabled ? '  ·  Ad-hoc: 12–24 h +25 %, < 12 h +50 %' : ''}`;
-            doc.text(condLine, ML + 3, y + 0.6);
+            doc.text(condLine, ML + 3, y + 0.7);
             doc.setFontSize(7.0);
             doc.setTextColor(100, 116, 139);
-            doc.text(`* Mindestabnahme von ${r.minHours || 8} Std./Schicht gemäß Rahmenvertrag angewendet. Betriebsstellen gemäß DB InfraGO Richtlinie 100 (Ril 100).`, ML + 3, y + 4.4);
-
-            // Unterschriftenzeilen
-            y += 14;
-            if (y > 192) { doc.addPage(); y = 30; }
-            doc.setDrawColor(148, 163, 184);
-            doc.setLineWidth(0.3);
-            doc.line(ML, y + 5, ML + 102, y + 5);
-            doc.line(MR - 102, y + 5, MR, y + 5);
-            doc.setFontSize(7.4);
-            doc.setTextColor(71, 85, 105);
-            doc.text('RED Ricklefs Eisenbahn-Dienstleistungen GmbH – Sachlich & rechnerisch richtig', ML, y + 9);
-            doc.text(`Auftraggeber (${cust}) – Geprüft & freigegeben (Datum / Unterschrift)`, MR - 102, y + 9);
+            doc.text(`* Mindestabnahme von ${r.minHours || 8} Std./Schicht gemäß Rahmenvertrag angewendet. Betriebsstellen gemäß DB InfraGO Richtlinie 100 (Ril 100).`, ML + 3, y + 4.5);
 
             const pageCount = doc.internal.getNumberOfPages();
             for (let p = 1; p <= pageCount; p++) {
                 doc.setPage(p);
+                doc.setDrawColor(226, 232, 240);
+                doc.setLineWidth(0.25);
+                doc.line(ML, 199.5, MR, 199.5);
                 doc.setFont('helvetica', 'normal');
                 doc.setFontSize(7.3);
                 doc.setTextColor(100, 116, 139);
