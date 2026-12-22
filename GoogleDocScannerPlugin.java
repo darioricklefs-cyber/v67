@@ -46,7 +46,7 @@ import java.util.List;
 
 @CapacitorPlugin(name = "GoogleDocScanner")
 public class GoogleDocScannerPlugin extends Plugin {
-    private static GoogleDocScannerPlugin activeInstance;
+    private static volatile GoogleDocScannerPlugin activeInstance;
     private ActivityResultLauncher<IntentSenderRequest> scannerLauncher;
     private PluginCall pendingCall;
 
@@ -626,7 +626,6 @@ public class GoogleDocScannerPlugin extends Plugin {
     // =========================================================================
     // PERMANENTER HINTERGRUND-STANDORTDIENST (FOREGROUND SERVICE + STATUSLEISTE)
     // =========================================================================
-    private static volatile GoogleDocScannerPlugin activeInstance = null;
     private static volatile BgLocationService activeBgService = null;
     private static final java.util.List<JSObject> bgLocationBuffer = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
     private static final int MAX_BG_BUFFER = 600;
