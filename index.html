@@ -587,7 +587,7 @@
                         <span id="login-shared-receipt-hint" class="hidden px-3 py-1 rounded-full bg-amber-950/85 border border-amber-400/50 text-[10px] font-bold text-amber-200">📥 Geteilte Rechnung/Beleg wartet – bitte kurz anmelden</span>
                         <span id="login-sync-status-hint" class="text-[10px] text-slate-400"></span>
                     </div>
-                    <div class="text-[11px] text-slate-500">RED Ricklefs Eisenbahn-Dienstleistungen GmbH · Varel · <span class="font-mono text-sky-400/80">v2.24.0</span></div>
+                    <div class="text-[11px] text-slate-500">RED Ricklefs Eisenbahn-Dienstleistungen GmbH · Varel · <span class="font-mono text-sky-400/80">v2.27.0</span></div>
                 </div>
             </div>
         </div>
@@ -675,7 +675,8 @@
                     </select>
                     <div class="col-span-7 sm:col-span-8 flex gap-2">
                         <button type="button" id="btn-live-start" onclick="startLiveShift()" class="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-950/35 transition">▶ Dienst starten</button>
-                        <button type="button" id="btn-live-stop" onclick="stopAndSaveLiveShift()" class="hidden flex-1 min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-red-600 hover:bg-red-500 shadow-lg shadow-red-950/35 transition">⏹ Beenden &amp; speichern</button>
+                        <button type="button" id="btn-live-stop" onclick="stopAndSaveLiveShift()" class="hidden flex-1 min-h-[44px] px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-red-600 hover:bg-red-500 shadow-lg shadow-red-950/35 transition">⏹ Beenden &amp; speichern</button>
+                        <button type="button" id="btn-live-discard" onclick="discardActiveLiveShift()" title="Fälschlich gestartete Live-Schicht verwerfen (wird nicht gespeichert)" class="hidden shrink-0 min-h-[44px] px-3 sm:px-3.5 py-2.5 rounded-xl text-xs font-extrabold text-rose-200 bg-slate-900/95 hover:bg-red-950 border border-red-400/55 transition inline-flex items-center justify-center gap-1"><span>🗑️</span><span class="hidden sm:inline">Verwerfen</span></button>
                     </div>
                 </div>
 
@@ -1513,7 +1514,7 @@
             <div class="glass-panel rounded-2xl p-4 space-y-3 border border-sky-400/25">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h2 id="settings-main-heading" class="text-base font-extrabold text-white flex flex-wrap items-center gap-2">⚙️ Verwaltung &amp; Einstellungen <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-950/90 border border-sky-400/35 text-sky-300">App v2.24.0</span></h2>
+                        <h2 id="settings-main-heading" class="text-base font-extrabold text-white flex flex-wrap items-center gap-2">⚙️ Verwaltung &amp; Einstellungen <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-950/90 border border-sky-400/35 text-sky-300">App v2.27.0</span></h2>
                         <p id="settings-main-subtitle" class="text-[11px] text-sky-200/75">Aufgeräumt nach Bereichen – alle Funktionen sind optional ein- und ausschaltbar (auch einzeln pro Mitarbeiter).</p>
                     </div>
                     <div id="settings-chef-acc-btns" data-chef-only="1" class="flex gap-1.5">
@@ -1695,9 +1696,9 @@
                             </div>
                             <select id="settings-gps-interval" onchange="setGlobalGpsIntervalSec(this.value)" class="pro-input px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">
                                 <option value="15">Alle 15 Sek. (sehr genau)</option>
-                                <option value="30">Alle 30 Sek. (häufig)</option>
+                                <option value="30" selected>Alle 30 Sek. (empfohlen · live)</option>
                                 <option value="60">Alle 1 Min. (ausgewogen)</option>
-                                <option value="120" selected>Alle 2 Min. (empfohlen · spart Akku)</option>
+                                <option value="120">Alle 2 Min. (spart Akku)</option>
                                 <option value="180">Alle 3 Min. (extra sparsam)</option>
                                 <option value="300">Alle 5 Min. (maximal sparsam)</option>
                             </select>
@@ -3279,7 +3280,10 @@
 
             <!-- Aktionen -->
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-sky-400/15">
-                <button type="button" id="btn-ssc-cancel" onclick="cancelPendingShiftSubmission()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100">✏️ Zurück / Korrigieren</button>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" id="btn-ssc-cancel" onclick="cancelPendingShiftSubmission()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100">✏️ Zurück / Korrigieren</button>
+                    <button type="button" id="btn-ssc-discard-live" onclick="discardActiveLiveShift()" title="Fälschlich gestartete Live-Schicht komplett verwerfen (nicht speichern)" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-red-950/85 hover:bg-red-900 border border-red-400/50 text-red-200">🗑️ Verwerfen</button>
+                </div>
                 <div class="flex flex-wrap gap-2 ml-auto">
                     <button type="button" id="btn-ssc-recheck" onclick="rerunPendingShiftAiCheck()" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-indigo-700 hover:bg-indigo-600 text-white">🤖 Neu prüfen</button>
                     <button type="button" id="btn-ssc-confirm" onclick="confirmPendingShiftSubmission()" class="px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-950/35">✅ Schicht abgeben &amp; speichern</button>
@@ -4038,8 +4042,8 @@
             window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        const APP_VERSION = '2.24.0';
-        const APP_VERSION_CODE = 22400;
+        const APP_VERSION = '2.27.0';
+        const APP_VERSION_CODE = 22700;
         const STORAGE_KEY = 'red_railtime_state_v1';
         const LIVE_SHIFT_BACKUP_KEY = 'red_railtime_live_backup_v1';
         const SESSION_KEY = 'red_railtime_session_v1';
@@ -18884,7 +18888,7 @@ ZWBS|Brest-Severny|Bf`;
                     aiInsertLiveOpsEnabled: p.aiInsertLiveOpsEnabled !== false,
                     forceAlwaysGpsEnabled: p.forceAlwaysGpsEnabled !== false,
                     teamLiveBoardEnabled: p.teamLiveBoardEnabled !== false,
-                    gpsIntervalSec: (Number(p.gpsIntervalSec) >= 10 && Number(p.gpsIntervalSec) <= 600) ? Number(p.gpsIntervalSec) : 120,
+                    gpsIntervalSec: (Number(p.gpsIntervalSec) >= 10 && Number(p.gpsIntervalSec) <= 600) ? Number(p.gpsIntervalSec) : 30,
                     learningMemory: (p.learningMemory && typeof p.learningMemory === 'object') ? p.learningMemory : { customerDefaults: {}, stationAliases: {}, expenseVendors: {}, hotelByStation: {}, updatedAt: 0 },
                     notifications: Array.isArray(p.notifications) ? p.notifications : [],
                     changeRequests: Array.isArray(p.changeRequests) ? p.changeRequests : [],
@@ -19945,20 +19949,76 @@ ZWBS|Brest-Severny|Bf`;
         }
 
         let rtLastAckedLocPingTs = 0;
+        let rtPendingLocPings = {}; // { empId: { reqTs, untilTs } }
+        let rtPingBurstPollTimer = null;
+
+        function startChefPingBurstPolling() {
+            if (rtPingBurstPollTimer) clearInterval(rtPingBurstPollTimer);
+            let ticks = 0;
+            rtPingBurstPollTimer = setInterval(async () => {
+                ticks++;
+                const now = Date.now();
+                let anyPending = false;
+                Object.keys(rtPendingLocPings).forEach(eid => {
+                    const p = rtPendingLocPings[eid];
+                    if (!p) return;
+                    const rem = runtimeTeamLiveMap && runtimeTeamLiveMap[eid];
+                    const ackTs = Number((rem && rem.locPingAck) || 0);
+                    const posTs = Number((rem && rem.livePos && rem.livePos.ts) || 0);
+                    if (ackTs >= p.reqTs || posTs >= p.reqTs - 3000) {
+                        p.answeredAt = now;
+                    } else if (now < p.untilTs) {
+                        anyPending = true;
+                    }
+                });
+                await syncAllTeamLiveFromCloud(false);
+                if (!anyPending || ticks >= 14) {
+                    clearInterval(rtPingBurstPollTimer);
+                    rtPingBurstPollTimer = null;
+                    renderChefTeamLiveBoard();
+                }
+            }, 2500);
+        }
+
         function handleIncomingChefLocationPing(pingTs) {
             const pTs = Number(pingTs) || 0;
             if (!pTs || pTs <= rtLastAckedLocPingTs) return;
             if (Date.now() - pTs > 10 * 60 * 1000) { rtLastAckedLocPingTs = pTs; return; }
             rtLastAckedLocPingTs = pTs;
             if (!appState || !appState.gpsEnabled) return;
+
+            // 1) Falls nativer Android-Service läuft: sofort parallelen FUSED/GPS/NETWORK-Fix anstoßen!
+            try {
+                const plug = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.GoogleDocScanner) || null;
+                if (plug && typeof plug.triggerImmediateNativeLocationPush === 'function') {
+                    plug.triggerImmediateNativeLocationPush({ pingTs: pTs }).catch(() => {});
+                }
+            } catch (e) {}
+
+            // 2) Falls letzter Fix schon da ist: sofort als Lebenszeichen senden
+            if (lastGpsFix && lastGpsFix.lat != null) {
+                lastGpsFix.ts = Date.now();
+                pushOwnLiveShiftToCloud();
+            }
+
+            // 3) Frischen Browser/WebView-Fix anfordern (mit Indoor-/Netzwerk-Fallback!)
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(
                     async pos => {
                         await handleGpsPositionSuccess(pos, false);
                         pushOwnLiveShiftToCloud();
                     },
-                    () => { pushOwnLiveShiftToCloud(); },
-                    { enableHighAccuracy: true, maximumAge: 5000, timeout: 9000 }
+                    () => {
+                        navigator.geolocation.getCurrentPosition(
+                            async pos2 => {
+                                await handleGpsPositionSuccess(pos2, false);
+                                pushOwnLiveShiftToCloud();
+                            },
+                            () => { pushOwnLiveShiftToCloud(); },
+                            { enableHighAccuracy: false, maximumAge: 30000, timeout: 8000 }
+                        );
+                    },
+                    { enableHighAccuracy: true, maximumAge: 5000, timeout: 7000 }
                 );
             } else {
                 pushOwnLiveShiftToCloud();
@@ -19977,19 +20037,22 @@ ZWBS|Brest-Severny|Bf`;
             const empName = (EMPLOYEES[empId] && EMPLOYEES[empId].name) || empId;
             try {
                 const nowTs = Date.now();
+                rtPendingLocPings[empId] = { reqTs: nowTs, untilTs: nowTs + 30000, answeredAt: 0 };
+                renderChefTeamLiveBoard();
                 const res = await fetchWithTimeout(ep, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(nowTs)
                 }, 8000);
                 if (res.ok) {
-                    if (!silent) showToast(`📡 Standort-Abruf an ${empName} gesendet (auch im Standby)...`, 'info');
-                    setTimeout(() => { syncAllTeamLiveFromCloud(false); }, 6000);
-                    setTimeout(() => { syncAllTeamLiveFromCloud(false); }, 26000);
+                    if (!silent) showToast(`📡 Standort-Abruf an ${empName} gesendet – warte auf Live-Antwort...`, 'info');
+                    startChefPingBurstPolling();
                     return true;
                 }
             } catch (e) {}
-            if (!silent) showToast(`⚠️ Abruf für ${empName} fehlgeschlagen.`, 'error');
+            delete rtPendingLocPings[empId];
+            renderChefTeamLiveBoard();
+            if (!silent) showToast(`⚠️ Abruf für ${empName} fehlgeschlagen (Internet / Firebase-Regeln prüfen).`, 'error');
             return false;
         }
 
@@ -20006,9 +20069,8 @@ ZWBS|Brest-Severny|Bf`;
                 if (ok) okCnt++;
             }
             if (okCnt > 0) {
-                showToast(`📡 Standort-Abruf an ${okCnt} Mitarbeiter-Handy${okCnt > 1 ? 's' : ''} gesendet (Antwort folgt in wenigen Sekunden)...`, 'success');
-                setTimeout(() => { syncAllTeamLiveFromCloud(false); }, 6000);
-                setTimeout(() => { syncAllTeamLiveFromCloud(false); }, 28000);
+                showToast(`📡 Standort-Abruf an ${okCnt} Mitarbeiter-Handy${okCnt > 1 ? 's' : ''} gesendet – aktualisiere automatisch...`, 'success');
+                startChefPingBurstPolling();
             } else {
                 showToast('⚠️ Standort-Abruf aktuell nicht möglich (Cloud-Sync / Internet prüfen).', 'error');
             }
@@ -20058,12 +20120,12 @@ ZWBS|Brest-Severny|Bf`;
             if (!isChefRole() || !isTeamLiveBoardEnabled() || !isCloudSyncConfigured() || !isFirebaseRtdbSync() || !appState.cloudSync.enabled) return;
             const ep = buildCloudAllTeamLiveEndpoint();
             if (!ep) return;
-            // Zuverlässiger 30-Sek.-Fallback-Abgleich (falls Tablet-Browser SSE im Hintergrund pausiert)
+            // Zuverlässiger 15-Sek.-Abgleich (hält Standorte & „vor X Sek./Min.“ immer frisch)
             cloudTeamLivePollTimer = setInterval(() => {
                 if (document.visibilityState === 'visible' && isChefRole() && isTeamLiveBoardEnabled() && navigator.onLine) {
                     syncAllTeamLiveFromCloud(false);
                 }
-            }, 30000);
+            }, 15000);
             if (typeof EventSource === 'undefined') return;
             try {
                 const es = new EventSource(ep);
@@ -20097,11 +20159,11 @@ ZWBS|Brest-Severny|Bf`;
                             renderChefTeamLiveBoard();
                             return;
                         }
-                        if (seg && parts.length === 2 && parts[1] === 'livePos') {
+                        if (seg && parts.length === 2 && (parts[1] === 'livePos' || parts[1] === 'locPingAck' || parts[1] === 'lastBgPushAt' || parts[1] === 'deviceDiag')) {
                             if (!runtimeTeamLiveMap[seg] || typeof runtimeTeamLiveMap[seg] !== 'object') {
                                 runtimeTeamLiveMap[seg] = { employeeId: seg, active: false };
                             }
-                            runtimeTeamLiveMap[seg].livePos = pkt.data;
+                            runtimeTeamLiveMap[seg][parts[1]] = pkt.data;
                             renderChefTeamLiveBoard();
                             return;
                         }
@@ -20175,15 +20237,32 @@ ZWBS|Brest-Severny|Bf`;
                     || (lastAct && (lastAct.endLoc || lastAct.startLoc))
                     || (isActive && Array.isArray(ls.passedStations) && ls.passedStations.length ? ls.passedStations[ls.passedStations.length - 1].label : '')
                     || '';
-                const ageMin = (pos && pos.ts) ? Math.max(0, Math.round((Date.now() - pos.ts) / 60000)) : null;
-                const ageTxt = ageMin === null ? '' : (ageMin < 1 ? 'gerade eben' : (ageMin < 90 ? `vor ${ageMin} Min.` : (ageMin < 1440 ? `vor ${Math.round(ageMin / 60)} Std.` : new Date(pos.ts).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }))));
+                const ageSec = (pos && pos.ts) ? Math.max(0, Math.round((Date.now() - pos.ts) / 1000)) : null;
+                const ageMin = ageSec === null ? null : Math.round(ageSec / 60);
+                const ageTxt = ageSec === null ? '' : (ageSec < 12 ? 'gerade eben' : (ageSec < 60 ? `vor ${ageSec} Sek.` : (ageMin < 90 ? `vor ${ageMin} Min.` : (ageMin < 1440 ? `vor ${Math.round(ageMin / 60)} Std.` : new Date(pos.ts).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })))));
                 const isStandbyLive = Boolean(pos && pos.standby);
                 const standbyBadge = isStandbyLive
                     ? `<span class="px-1.5 py-0.5 rounded bg-indigo-950/90 border border-indigo-400/45 text-indigo-200 font-bold text-[9px]">🌙 Standby</span>`
                     : '';
                 const isSelfCard = Boolean(currentUser && emp.id === currentUser.id);
+                const pend = (!isSelfCard && rtPendingLocPings && rtPendingLocPings[emp.id]) ? rtPendingLocPings[emp.id] : null;
+                const remAckTs = Number((rem && rem.locPingAck) || 0);
+                const pingAnswered = Boolean(pend && (remAckTs >= pend.reqTs || (pos && Number(pos.ts || 0) >= pend.reqTs - 3000)));
+                const pingWaiting = Boolean(pend && !pingAnswered && Date.now() < pend.untilTs);
+                const pingTimedOut = Boolean(pend && !pingAnswered && Date.now() >= pend.untilTs && (Date.now() - pend.untilTs) < 90000);
+                const dDiag = (rem && rem.deviceDiag && typeof rem.deviceDiag === 'object') ? rem.deviceDiag : null;
+                const diagWarnTxt = (!isSelfCard && dDiag)
+                    ? (!dDiag.permBg ? '⚠️ Auf Handy Standort „Immer zulassen“ fehlt' : (!dDiag.batOk ? '⚠️ Auf Handy Akku auf „Uneingeschränkt“ stellen' : ''))
+                    : '';
+                const pingStatusHtml = pingWaiting
+                    ? `<div class="text-[10px] text-amber-200 font-bold">⏳ Abruf gesendet – warte auf Antwort vom Handy...</div>`
+                    : (pingAnswered && pend && (Date.now() - pend.reqTs) < 60000
+                        ? `<div class="text-[10px] text-emerald-300 font-bold">✅ Live-Antwort erhalten (${ageTxt || 'gerade eben'})</div>`
+                        : (pingTimedOut
+                            ? `<div class="text-[10px] text-rose-300 font-bold">⚠️ Keine Antwort (Handy offline, App beendet oder ältere Version &lt; v126)</div>`
+                            : (diagWarnTxt ? `<div class="text-[10px] text-amber-300 font-bold">${diagWarnTxt}</div>` : '')));
                 const pingBtn = !isSelfCard
-                    ? `<button type="button" onclick="requestEmployeeLocationPing('${escapeHtml(emp.id)}')" title="Aktuellen Standort jetzt abrufen (auch im Standby)" class="px-2 py-0.5 rounded-lg bg-emerald-800/90 hover:bg-emerald-700 border border-emerald-400/40 text-emerald-100 text-[10px] font-bold shrink-0">📍 Abrufen</button>`
+                    ? `<button type="button" onclick="requestEmployeeLocationPing('${escapeHtml(emp.id)}')" ${pingWaiting ? 'disabled' : ''} title="Aktuellen Standort jetzt abrufen (auch im Standby)" class="px-2 py-0.5 rounded-lg ${pingWaiting ? 'bg-amber-700/90 border-amber-300/60 text-amber-100' : 'bg-emerald-800/90 hover:bg-emerald-700 border-emerald-400/40 text-emerald-100'} border text-[10px] font-bold shrink-0">${pingWaiting ? '⏳ Ruft ab…' : '📍 Abrufen'}</button>`
                     : '';
                 const mapBtn = `<div class="flex items-center gap-1 shrink-0">${pingBtn}${(pos && pos.lat != null && pos.lng != null) ? `<a href="https://maps.google.com/?q=${encodeURIComponent(pos.lat + ',' + pos.lng)}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded-lg bg-sky-800 hover:bg-sky-700 text-white text-[10px] font-bold">🗺️ Karte</a>` : ''}</div>`;
 
@@ -20201,6 +20280,7 @@ ZWBS|Brest-Severny|Bf`;
                             </div>
                             <div class="flex items-center gap-1 shrink-0">${standbyBadge}<span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600/60 text-[10px] font-bold text-slate-200">${statusDot} Frei</span></div>
                         </div>
+                        ${pingStatusHtml}
                         ${hasAnyPos ? `<div class="flex items-center justify-between gap-2 pt-1 border-t border-sky-400/15 text-[10px]"><span class="text-sky-200 font-mono truncate">📍 ${escapeHtml(locTxt || 'GPS')}${pos.speedKmh != null && pos.speedKmh > 2 ? ' · ' + pos.speedKmh + ' km/h' : ''}${ageTxt ? ' · ' + ageTxt : ''}</span>${mapBtn}</div>` : (!isSelfCard ? `<div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-700/50 text-[10px]"><span class="text-slate-400 truncate">Wartet auf ersten GPS-Fix vom Handy</span>${pingBtn}</div>` : '')}
                     </div>`;
                 }
@@ -20215,6 +20295,7 @@ ZWBS|Brest-Severny|Bf`;
                         ${modeObj ? `<span class="px-1.5 py-0.5 rounded border font-bold ${modeObj.cls}">${modeObj.icon} ${modeObj.label}${pos && pos.speedKmh != null ? ' · ' + pos.speedKmh + ' km/h' : ''}</span>` : (pos && pos.speedKmh != null && pos.speedKmh > 2 ? `<span class="px-1.5 py-0.5 rounded bg-sky-950/90 border border-sky-400/35 text-sky-200 font-mono font-bold">${pos.speedKmh} km/h</span>` : '')}
                     </div>
                     ${(ls.umlauf || ls.train) ? `<div class="text-[10px] font-mono text-sky-200/80 truncate">${ls.umlauf ? 'Umlauf ' + escapeHtml(ls.umlauf) : ''}${ls.umlauf && ls.train ? ' · ' : ''}${ls.train ? 'Zug ' + escapeHtml(ls.train) : ''}</div>` : ''}
+                    ${pingStatusHtml}
                     <div class="flex items-center justify-between gap-2 pt-1 border-t border-emerald-400/20 text-[10px]">
                         <span class="text-emerald-200 font-mono truncate">${locTxt ? '📍 ' + escapeHtml(locTxt) : '📍 Standort noch offen'}${ageTxt ? ' · ' + ageTxt : ''}</span>
                         ${mapBtn}
@@ -22646,6 +22727,7 @@ ZWBS|Brest-Severny|Bf`;
             const ind = document.getElementById('live-indicator');
             const bStart = document.getElementById('btn-live-start');
             const bStop = document.getElementById('btn-live-stop');
+            const bDiscard = document.getElementById('btn-live-discard');
             const ctrl = document.getElementById('live-controls-bar');
             const prev = document.getElementById('live-activities-preview');
             renderLiveActivityButtons();
@@ -22653,7 +22735,7 @@ ZWBS|Brest-Severny|Bf`;
             updateLivePlannedMatchBarUI();
             if (ls) {
                 ind.className = 'inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 live-pulse';
-                bStart.classList.add('hidden'); bStop.classList.remove('hidden'); ctrl.classList.remove('hidden');
+                bStart.classList.add('hidden'); bStop.classList.remove('hidden'); if (bDiscard) bDiscard.classList.remove('hidden'); ctrl.classList.remove('hidden');
                 const lcEl = document.getElementById('live-customer');
                 const laEl = document.getElementById('live-adhoc');
                 const luEl = document.getElementById('live-umlauf');
@@ -22722,7 +22804,7 @@ ZWBS|Brest-Severny|Bf`;
                 if (!liveTimerInterval) liveTimerInterval = setInterval(updateLiveTimerTick, 1000);
             } else {
                 ind.className = 'inline-block w-2.5 h-2.5 rounded-full bg-slate-500';
-                bStart.classList.remove('hidden'); bStop.classList.add('hidden'); ctrl.classList.add('hidden'); syncLiveAdHocField();
+                bStart.classList.remove('hidden'); bStop.classList.add('hidden'); if (bDiscard) bDiscard.classList.add('hidden'); ctrl.classList.add('hidden'); syncLiveAdHocField();
                 const curBanner = document.getElementById('live-current-act-banner');
                 if (curBanner) curBanner.classList.add('hidden');
                 const idleGuide = document.getElementById('live-idle-guide-hint');
@@ -24498,8 +24580,8 @@ ZWBS|Brest-Severny|Bf`;
         function stampLiveActivity(type, baseLabel, activityId, opts) {
             const ls = getActiveLiveShift(); if (!ls) return;
             const isManual = Boolean(opts && opts.manual);
-            const nowTs = Date.now();
-            const nowHM = nowTimeHM();
+            const nowTs = (opts && opts.fixTs && Number(opts.fixTs) > 1000000000000) ? Number(opts.fixTs) : Date.now();
+            const nowHM = (opts && opts.fixTs && Number(opts.fixTs) > 1000000000000) ? formatFixTsHM(nowTs) : nowTimeHM();
             const curLoc = (appState.gpsEnabled && lastGpsFix) ? lastGpsFix.shortLabel : '';
             const curCode = (appState.gpsEnabled && lastGpsFix && lastGpsFix.code && lastGpsFix.code !== 'GPS') ? String(lastGpsFix.code).toUpperCase() : '';
             const curLat = (appState.gpsEnabled && lastGpsFix && typeof lastGpsFix.lat === 'number') ? lastGpsFix.lat : null;
@@ -24755,6 +24837,49 @@ ZWBS|Brest-Severny|Bf`;
                 stopAiBusy(busyTok);
             }
             return fallback;
+        }
+
+        async function discardActiveLiveShift() {
+            const ls = getActiveLiveShift();
+            if (!ls) return;
+            const actCnt = Array.isArray(ls.activities) ? ls.activities.length : 0;
+            const startLbl = ls.startHM || '--:--';
+            const custLbl = ls.customer || 'Schicht';
+            const hasLinkedPlan = Boolean(ls.sourceShiftId);
+            const msg =
+                `Laufende Live-Schicht wirklich verwerfen?\n\n` +
+                `• ${custLbl} (gestartet um ${startLbl} Uhr · ${actCnt} ${actCnt === 1 ? 'Aktivität' : 'Aktivitäten'})\n` +
+                `• Die Aufzeichnung wird NICHT im Kalender und NICHT in der Abrechnung gespeichert.` +
+                (hasLinkedPlan ? `\n• Die verknüpfte geplante Schicht bleibt unverändert im Kalender erhalten.` : '');
+            if (!confirm(msg)) return;
+
+            // Falls der Abgabe-Prüfdialog offen war, sauber schließen
+            pendingShiftCheck = null;
+            const sscModal = document.getElementById('shift-submit-check-modal');
+            if (sscModal) sscModal.classList.add('hidden');
+
+            // GPS-Spur & Rangier-Boost dieser abgebrochenen Live-Schicht sauber zurücksetzen (GPS-Ortung selbst bleibt aktiv)
+            try { setShuntingGpsBoostMode(false, ''); } catch (e) {}
+            lastTrackedStationLabel = '';
+            gpsPrevAccurateFix = null;
+            gpsCandidateStation = '';
+            gpsCandidateHits = 0;
+            gpsTrailStations = [];
+            rtLivePlanAiLastRunTs = 0;
+            rtLivePlanAiLastGpsCode = '';
+            persistGpsState();
+
+            // Aktiv-Status, lokales & natives Backup sowie Cloud-Live-Status (explicitStop) sofort bereinigen
+            setActiveLiveShift(null);
+            try { pushOwnLiveShiftToCloud(); } catch (e) {}
+            syncLiveShiftUI();
+            renderAll();
+            showToast(
+                hasLinkedPlan
+                    ? '🗑️ Live-Schicht verworfen (nicht gespeichert). Vorgeplante Schicht bleibt im Kalender.'
+                    : '🗑️ Live-Schicht verworfen (nicht gespeichert).',
+                'info'
+            );
         }
 
         async function stopAndSaveLiveShift() {
@@ -25160,7 +25285,7 @@ ZWBS|Brest-Severny|Bf`;
                         if (hcCode) recordLearnedHeadChangeHub(hcCode, hcLoc, hc.anchorLat, hc.anchorLng, elapsedMin, false);
                         if (typeof setShuntingGpsBoostMode === 'function') setShuntingGpsBoostMode(false, '');
 
-                        stampLiveActivity('dienst', 'Zugfahrt', 'act_dienst', { autoFromHeadChangeExit: true });
+                        stampLiveActivity('dienst', 'Zugfahrt', 'act_dienst', { autoFromHeadChangeExit: true, fixTs: nowTs });
                         if (finAct && finAct.autoLiveOpId) {
                             insertLiveOperationalActivityIntoPlannedShift(ls, finAct);
                             setActiveLiveShift(ls);
@@ -25394,7 +25519,7 @@ ZWBS|Brest-Severny|Bf`;
                     const resumeId = resumeAsShunt ? 'act_rangieren' : (st.prevId || 'act_dienst');
                     const finishedBreakAct = curAct;
                     resetStandstillState(ls);
-                    stampLiveActivity(resumeType, resumeKind, resumeId);
+                    stampLiveActivity(resumeType, resumeKind, resumeId, { fixTs: nowTs });
                     if (finishedBreakAct && finishedBreakAct.autoLiveOpId) {
                         insertLiveOperationalActivityIntoPlannedShift(ls, finishedBreakAct);
                         setActiveLiveShift(ls);
@@ -25648,7 +25773,7 @@ ZWBS|Brest-Severny|Bf`;
             return /rangier|vorbereitung|\bv1\b|kopf machen|wagenprüf|bremsprob|besand|aufrüst/.test(lbl);
         }
 
-        function detectShuntingOnGps(ls, lat, lng, acc, speedKmh, nearestRail) {
+        function detectShuntingOnGps(ls, lat, lng, acc, speedKmh, nearestRail, fixTs) {
             if (!ls || !appState || !appState.gpsEnabled) {
                 if (rtShuntingGpsBoostActive) setShuntingGpsBoostMode(false, '');
                 return;
@@ -25664,7 +25789,8 @@ ZWBS|Brest-Severny|Bf`;
                 return;
             }
 
-            const nowTs = Date.now();
+            const nowTs = (fixTs && Number(fixTs) > 1000000000000) ? Number(fixTs) : Date.now();
+            const fixHM = formatFixTsHM(nowTs);
             const spd = (speedKmh != null && !isNaN(speedKmh)) ? Number(speedKmh) : 0;
             const hubInfo = isNearShuntingHub(lat, lng, nearestRail, ls.employeeId);
             const inGuestOrCar = isLiveShiftGuestActivityActive(ls) || Boolean(ls.liveModeState && ls.liveModeState.mode === 'car');
@@ -25721,7 +25847,7 @@ ZWBS|Brest-Severny|Bf`;
                     const curAct = getActiveLiveShiftActivity(ls);
                     if (curAct && (curAct.autoShunting || /rangier/i.test(String(curAct.activityKind || curAct.label || '')))) {
                         const finShunt = curAct;
-                        stampLiveActivity('dienst', 'Zugfahrt', 'act_dienst', { autoFromShuntExit: true });
+                        stampLiveActivity('dienst', 'Zugfahrt', 'act_dienst', { autoFromShuntExit: true, fixTs: nowTs });
                         if (finShunt.autoLiveOpId) {
                             insertLiveOperationalActivityIntoPlannedShift(ls, finShunt);
                             setActiveLiveShift(ls);
@@ -25741,7 +25867,7 @@ ZWBS|Brest-Severny|Bf`;
 
             if (prevPt && stepM < 22) return;
             if (prevPt && stepM > 1200) {
-                ls.shuntingTrack = [{ lat, lng, ts: nowTs, hm: nowTimeHM(), spd, bearing: null }];
+                ls.shuntingTrack = [{ lat, lng, ts: nowTs, hm: fixHM, spd, bearing: null }];
                 return;
             }
 
@@ -25750,7 +25876,7 @@ ZWBS|Brest-Severny|Bf`;
                 lat: Number(lat.toFixed(6)),
                 lng: Number(lng.toFixed(6)),
                 ts: nowTs,
-                hm: nowTimeHM(),
+                hm: fixHM,
                 spd,
                 bearing
             });
@@ -25966,10 +26092,10 @@ ZWBS|Brest-Severny|Bf`;
             return 'walk';
         }
 
-        function updateLiveMovementDetectionOnGps(ls, lat, lng, acc, speedKmh, nearestRail, surfaceHint) {
+        function updateLiveMovementDetectionOnGps(ls, lat, lng, acc, speedKmh, nearestRail, surfaceHint, fixTs) {
             if (!ls || !isEffectiveFeatureEnabled('liveModeDetect', ls.employeeId)) return;
             if (acc > 260) return;
-            const nowTs = Date.now();
+            const nowTs = (fixTs && Number(fixTs) > 1000000000000) ? Number(fixTs) : Date.now();
             const distRailKm = (nearestRail && nearestRail.code !== 'GPS' && typeof nearestRail.distKm === 'number') ? nearestRail.distKm : 99;
             const cand = classifyLiveMovementCandidate(speedKmh, distRailKm, surfaceHint || '', acc, ls);
 
@@ -26000,7 +26126,7 @@ ZWBS|Brest-Severny|Bf`;
                 else { ms.candMode = cand; ms.candHits = 1; }
                 if (strongEvidence || ms.candHits >= 2) {
                     const prevMode = ms.mode;
-                    const nowHM = nowTimeHM();
+                    const nowHM = formatFixTsHM(nowTs);
                     const curLocLbl = (nearestRail && nearestRail.code !== 'GPS' && nearestRail.shortLabel) ? nearestRail.shortLabel : '';
                     const lastSeg = ls.liveModeSegments.length ? ls.liveModeSegments[ls.liveModeSegments.length - 1] : null;
                     if (lastSeg && !lastSeg.endHM) {
@@ -26061,7 +26187,7 @@ ZWBS|Brest-Severny|Bf`;
                 ls.carTrip.includedInShiftTime = true;
                 ls.carTrip.source = 'GPS (PKW · Kunde: Bahn)';
             }
-            stampLiveActivity('gastfahrt', 'Gastfahrt', 'act_gastfahrt');
+            stampLiveActivity('gastfahrt', 'Gastfahrt', 'act_gastfahrt', { fixTs: nowTs });
             showToast('🚄 Gastfahrt gestempelt · PKW-Strecke bleibt für VMA gespeichert.', 'success');
         }
 
@@ -26130,7 +26256,7 @@ ZWBS|Brest-Severny|Bf`;
             }
         }
 
-        async function trackCarArrivalOnGps(ls, lat, lng, acc, speedKmh, nearestRail) {
+        async function trackCarArrivalOnGps(ls, lat, lng, acc, speedKmh, nearestRail, fixTs, replayMode) {
             if (!ls || !isAutoCarDetectEnabledForEmployee(ls.employeeId)) return;
             // PKW-Erkennung während aktiver Gastfahrt ODER bei Anreise zu einer vorgeplanten Schicht mit Gastfahrt
             const plannedStartsWithGuest = Array.isArray(ls.plannedActivities) && ls.plannedActivities.length > 0 && classifyActivitySemanticBucket(ls.plannedActivities[0]) === 'gastfahrt';
@@ -26138,20 +26264,20 @@ ZWBS|Brest-Severny|Bf`;
             if (!isLiveShiftGuestActivityActive(ls) && !inInitialArrival) return;
             if (acc > 220) return;
             if (!Array.isArray(ls.gpsCarTrack)) ls.gpsCarTrack = [];
-            const nowTs = Date.now();
+            const nowTs = (fixTs && Number(fixTs) > 1000000000000) ? Number(fixTs) : Date.now();
             const prevPt = ls.gpsCarTrack.length ? ls.gpsCarTrack[ls.gpsCarTrack.length - 1] : null;
             const stepKm = prevPt ? haversineKm(prevPt.lat, prevPt.lng, lat, lng) : 0;
             const dtMs = prevPt ? (nowTs - prevPt.ts) : 999999;
             if (prevPt && dtMs < 15000 && stepKm < 0.25) return;
 
             const distRailKm = (nearestRail && nearestRail.code !== 'GPS' && typeof nearestRail.distKm === 'number') ? Number(nearestRail.distKm.toFixed(2)) : 99;
-            const pt = { lat: Number(lat.toFixed(5)), lng: Number(lng.toFixed(5)), speedKmh: speedKmh != null ? speedKmh : 0, distRailKm, hm: nowTimeHM(), ts: nowTs, surface: '' };
+            const pt = { lat: Number(lat.toFixed(5)), lng: Number(lng.toFixed(5)), speedKmh: speedKmh != null ? speedKmh : 0, distRailKm, hm: formatFixTsHM(nowTs), ts: nowTs, surface: '' };
 
-            if (pt.speedKmh >= 20 && distRailKm >= 0.65) {
+            if (!replayMode && pt.speedKmh >= 20 && distRailKm >= 0.65) {
                 const surf = await checkPointOnRoadVsRailOverpass(lat, lng);
                 if (surf) {
                     pt.surface = surf;
-                    updateLiveMovementDetectionOnGps(ls, lat, lng, acc, speedKmh, nearestRail, surf);
+                    updateLiveMovementDetectionOnGps(ls, lat, lng, acc, speedKmh, nearestRail, surf, nowTs);
                     updateGpsBannerUI();
                 }
             }
@@ -27789,26 +27915,32 @@ out center tags;`;
         }
         function releaseWakeLock() { try { if (wakeLockSentinel) { wakeLockSentinel.release(); wakeLockSentinel = null; } } catch (e) {} }
 
-        async function handleGpsPositionSuccess(pos, toast) {
+        async function handleGpsPositionSuccess(pos, toast, replayMode) {
             const acc = Math.round(pos.coords.accuracy || 999);
-            const nowTs = Date.now();
+            const rawFixTs = (pos && pos.timestamp && Number(pos.timestamp) > 1000000000000) ? Number(pos.timestamp) : Date.now();
+            const nowTs = rawFixTs;
+            const isReplay = Boolean(replayMode);
             const lat = pos.coords.latitude;
             const lng = pos.coords.longitude;
 
-            // Sehr ungenaue Funkzellen-Sprünge (> 450 m) verwerfen, wenn wir vor < 60 s einen präzisen Fix hatten
-            if (acc > 450 && lastGpsFix && lastGpsFix.accuracy < 150 && (nowTs - lastGpsFix.ts) < 60000 && !toast) {
+            // Veraltete / bereits verarbeitete Fixes überspringen (außer bei manuellem Orten)
+            if (lastGpsFix && lastGpsFix.ts && nowTs < lastGpsFix.ts - 1500 && !toast) {
                 return;
             }
-            gpsLastFixTs = nowTs;
+            // Sehr ungenaue Funkzellen-Sprünge (> 450 m) verwerfen, wenn wir vor < 60 s einen präzisen Fix hatten
+            if (acc > 450 && lastGpsFix && lastGpsFix.accuracy < 150 && Math.abs(nowTs - lastGpsFix.ts) < 60000 && !toast) {
+                return;
+            }
+            gpsLastFixTs = Math.max(gpsLastFixTs || 0, nowTs);
 
-            // Im Hintergrund 22-km-Umkreis inkl. Güterverkehr/Rbf/Abzw/Üst/Bk von OSM laden (alle 9 km neu)
-            if (navigator.onLine) {
+            // Im Hintergrund 22-km-Umkreis inkl. Güterverkehr/Rbf/Abzw/Üst/Bk von OSM laden (im Standby-Replay überspringen für sofortige Nachverarbeitung)
+            if (!isReplay && navigator.onLine) {
                 fetchNearbyOperatingPointsOverpass(lat, lng, 22000, false);
             }
 
             let r = resolveNearestRailLocation(lat, lng, 12);
             // Live-Online-Fallback nicht mehr blockieren, wenn CSV ohne Koordinaten geladen ist!
-            if ((r.code === 'GPS' || r.distKm > 0.8) && navigator.onLine && !overpassBusy) {
+            if (!isReplay && (r.code === 'GPS' || r.distKm > 0.8) && navigator.onLine && !overpassBusy) {
                 const onlineHit = await resolveNearestOnlineFallback(lat, lng);
                 if (onlineHit && (r.code === 'GPS' || onlineHit.distKm + 0.15 < r.distKm)) r = onlineHit;
             }
@@ -27849,7 +27981,7 @@ out center tags;`;
 
                     const canAutoRecord = r.distKm <= 4.5 || !lastTrackedStationLabel;
                     if (canAutoRecord && (isImmediate || gpsCandidateHits >= 2)) {
-                        const timeStr = nowTimeHM();
+                        const timeStr = formatFixTsHM(nowTs);
                         // Automatische 2-Stufen-Lückenerkennung: (1) La-Strecken-Topologie + (2) GPS-Korridor (OSM/IndexedDB)
                         if (appState.gpsCorridorFill !== false && lastTrackedStationLabel) {
                             const fix1 = (gpsPrevAccurateFix && gpsPrevAccurateFix.lat != null) ? gpsPrevAccurateFix : null;
@@ -27896,24 +28028,26 @@ out center tags;`;
             }
 
             if (ls && appState.gpsEnabled) {
-                updateLiveMovementDetectionOnGps(ls, lat, lng, acc, speedKmh, r, '');
-                trackCarArrivalOnGps(ls, lat, lng, acc, speedKmh, r);
-                detectShuntingOnGps(ls, lat, lng, acc, speedKmh, r);
-                detectHeadChangeOnGps(ls, lat, lng, acc, speedKmh, r, pos.timestamp || nowTs);
-                detectStandstillBreakOnGps(ls, lat, lng, acc, speedKmh, r, pos.timestamp || nowTs);
+                updateLiveMovementDetectionOnGps(ls, lat, lng, acc, speedKmh, r, '', nowTs);
+                trackCarArrivalOnGps(ls, lat, lng, acc, speedKmh, r, nowTs, isReplay);
+                detectShuntingOnGps(ls, lat, lng, acc, speedKmh, r, nowTs);
+                detectHeadChangeOnGps(ls, lat, lng, acc, speedKmh, r, nowTs);
+                detectStandstillBreakOnGps(ls, lat, lng, acc, speedKmh, r, nowTs);
                 if (ls.sourceShiftId) {
                     if (typeof autoSwitchLiveActivityFromPlannedGpsOrAi === 'function') {
-                        autoSwitchLiveActivityFromPlannedGpsOrAi(ls, 'gps', pos.timestamp || nowTs);
+                        autoSwitchLiveActivityFromPlannedGpsOrAi(ls, 'gps', nowTs);
                     }
-                    updateLivePlannedMatchBarUI();
-                    const curGpsC = (r && r.code && r.code !== 'GPS') ? String(r.code).toUpperCase() : '';
-                    const stationChanged = Boolean(curGpsC && curGpsC !== rtLivePlanAiLastGpsCode);
-                    const sinceLastAi = Date.now() - rtLivePlanAiLastRunTs;
-                    if ((!ls.plannedProgress || ls.plannedProgress.source !== 'manual') && ((stationChanged && sinceLastAi >= 150000) || sinceLastAi >= 300000)) {
-                        refineLiveShiftPositionWithAi(ls);
+                    if (!isReplay) {
+                        updateLivePlannedMatchBarUI();
+                        const curGpsC = (r && r.code && r.code !== 'GPS') ? String(r.code).toUpperCase() : '';
+                        const stationChanged = Boolean(curGpsC && curGpsC !== rtLivePlanAiLastGpsCode);
+                        const sinceLastAi = Date.now() - rtLivePlanAiLastRunTs;
+                        if ((!ls.plannedProgress || ls.plannedProgress.source !== 'manual') && ((stationChanged && sinceLastAi >= 150000) || sinceLastAi >= 300000)) {
+                            refineLiveShiftPositionWithAi(ls);
+                        }
                     }
                 }
-                if (Date.now() - cloudOwnLiveLastPushTs >= 20000) {
+                if (!isReplay && Date.now() - cloudOwnLiveLastPushTs >= 20000) {
                     scheduleOwnLiveShiftPush();
                 }
             }
@@ -27933,11 +28067,13 @@ out center tags;`;
                 gpsPrevAccurateFix = { lat, lng, accuracy: acc, ts: nowTs };
             }
 
-            persistGpsState();
-            updateGpsBannerUI();
-            if (lastGpsFix && lastGpsFix.shortLabel) {
-                const spdSuffix = (lastGpsFix.speedKmh != null && lastGpsFix.speedKmh > 3) ? ` (${lastGpsFix.speedKmh} km/h)` : '';
-                updateNativeBgLocationStatusBar(`${lastGpsFix.shortLabel}${spdSuffix}`);
+            if (!isReplay) {
+                persistGpsState();
+                updateGpsBannerUI();
+                if (lastGpsFix && lastGpsFix.shortLabel) {
+                    const spdSuffix = (lastGpsFix.speedKmh != null && lastGpsFix.speedKmh > 3) ? ` (${lastGpsFix.speedKmh} km/h)` : '';
+                    updateNativeBgLocationStatusBar(`${lastGpsFix.shortLabel}${spdSuffix}`);
+                }
             }
             if (toast) showToast(`📍 ${r.label} (±${acc} m)`, 'success');
         }
@@ -28191,8 +28327,8 @@ out center tags;`;
         let rtLastStandbyPollTs = 0;
 
         function getEffectiveStandbyIntervalMs() {
-            const sec = Number((appState && appState.gpsIntervalSec) || 120);
-            return Math.max(15000, Math.min(300000, (isNaN(sec) ? 120 : sec) * 1000));
+            const sec = Number((appState && appState.gpsIntervalSec) || 30);
+            return Math.max(15000, Math.min(300000, (isNaN(sec) ? 30 : sec) * 1000));
         }
 
         function triggerStandbyLocationPoll(reason) {
@@ -28283,28 +28419,18 @@ out center tags;`;
         }
 
         async function drainNativeBgLocationBuffer() {
+            // Einheitliche, chronologische & duplikatfreie Nachverarbeitung über die persistente Standby-Queue
             const plug = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.GoogleDocScanner) || null;
-            if (!plug || typeof plug.getBufferedBackgroundLocations !== 'function') return;
-            try {
-                const res = await plug.getBufferedBackgroundLocations({ clear: true });
-                if (res && typeof res.running === 'boolean') {
-                    rtNativeBgServiceActive = res.running;
-                    syncHeaderGpsPillUI();
-                }
-                const fixes = (res && Array.isArray(res.fixes)) ? res.fixes : [];
-                fixes.forEach(fx => {
-                    if (!fx || typeof fx.lat !== 'number' || typeof fx.lng !== 'number') return;
-                    handleGpsPositionSuccess({
-                        coords: {
-                            latitude: fx.lat,
-                            longitude: fx.lng,
-                            accuracy: fx.accuracy || 25,
-                            speed: fx.speed || 0
-                        },
-                        timestamp: fx.timestamp || Date.now()
-                    }, false);
-                });
-            } catch (e) {}
+            if (plug && typeof plug.isBackgroundLocationRunning === 'function') {
+                try {
+                    const st = await plug.isBackgroundLocationRunning();
+                    if (st && typeof st.running === 'boolean') {
+                        rtNativeBgServiceActive = st.running;
+                        syncHeaderGpsPillUI();
+                    }
+                } catch (e) {}
+            }
+            return await drainNativePendingBgFixes();
         }
 
         function getNativeBgCloudPayload() {
@@ -28326,6 +28452,7 @@ out center tags;`;
         }
 
         let rtDrainingNativeFixes = false;
+        let rtLastProcessedBgFixTs = 0;
         async function drainNativePendingBgFixes() {
             if (rtDrainingNativeFixes) return 0;
             const plug = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.GoogleDocScanner) || null;
@@ -28334,10 +28461,16 @@ out center tags;`;
             let count = 0;
             try {
                 const res = await plug.drainPendingBackgroundFixes();
-                const fixes = (res && Array.isArray(res.fixes)) ? res.fixes : [];
+                const rawFixes = (res && Array.isArray(res.fixes)) ? res.fixes : [];
+                const fixes = rawFixes
+                    .filter(fx => fx && typeof fx.lat === 'number' && typeof fx.lng === 'number')
+                    .sort((a, b) => (Number(a.timestamp || 0) - Number(b.timestamp || 0)));
                 for (let i = 0; i < fixes.length; i++) {
                     const fx = fixes[i];
-                    if (!fx || typeof fx.lat !== 'number' || typeof fx.lng !== 'number') continue;
+                    const fxTs = Number(fx.timestamp || 0) || Date.now();
+                    if (fxTs <= rtLastProcessedBgFixTs) continue;
+                    rtLastProcessedBgFixTs = fxTs;
+                    const isLast = (i === fixes.length - 1);
                     await handleGpsPositionSuccess({
                         coords: {
                             latitude: fx.lat,
@@ -28345,9 +28478,19 @@ out center tags;`;
                             accuracy: fx.accuracy || 30,
                             speed: fx.speed || 0
                         },
-                        timestamp: fx.timestamp || Date.now()
-                    }, false);
+                        timestamp: fxTs
+                    }, false, !isLast);
                     count++;
+                }
+                if (count > 0) {
+                    persistGpsState();
+                    updateGpsBannerUI();
+                    if (typeof syncLiveShiftUI === 'function') syncLiveShiftUI();
+                    if (lastGpsFix && lastGpsFix.shortLabel) {
+                        const spdSuffix = (lastGpsFix.speedKmh != null && lastGpsFix.speedKmh > 3) ? ` (${lastGpsFix.speedKmh} km/h)` : '';
+                        updateNativeBgLocationStatusBar(`${lastGpsFix.shortLabel}${spdSuffix}`);
+                    }
+                    if (getActiveLiveShift()) scheduleOwnLiveShiftPush();
                 }
             } catch (e) {}
             rtDrainingNativeFixes = false;
@@ -37846,6 +37989,8 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
             const cancelBtn = document.getElementById('btn-ssc-cancel');
             const recheckBtn = document.getElementById('btn-ssc-recheck');
             if (cancelBtn) cancelBtn.textContent = source === 'live' ? '◀ Weiterlaufen lassen' : '✏️ Zurück / Korrigieren';
+            const discardLiveBtn = document.getElementById('btn-ssc-discard-live');
+            if (discardLiveBtn) discardLiveBtn.classList.toggle('hidden', source !== 'live');
 
             const vt = document.getElementById('ssc-vma-type'); if (vt) vt.value = draft.vmaType || 'auto';
             setShiftHotelStayUI('ssc', draft.hotelStay || 'auto', true);
