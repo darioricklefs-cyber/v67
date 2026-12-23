@@ -1,7 +1,7 @@
 {
   "name": "red-railtime",
-  "version": "2.3.0",
-  "description": "RED RailTime v104 – Live-Schichtfortschritt & KI-/GPS-Positionsanzeige in vorgeplanten Schichten (Erledigt grün ✓ · Aktuell hervorgehoben ▶ · Offen, aufgeräumt & bugfrei) (v2.3.0 / versionCode 20300)",
+  "version": "2.12.0",
+  "description": "RED RailTime v113 – Automatisches GPS- & KI-gesteuertes Umschalten der tatsächlich ausgeführten Aktivitäten bei geplanten Schichten (Abfahrts- & Zielankunfts-Erkennung inkl. Verspätungs-Schutz & Ist-Überschreibung), einzeln deaktivierbar für Chef & jeden Mitarbeiter (v2.12.0 / versionCode 21200)",
   "private": true,
   "scripts": {
     "cap:sync": "npx cap sync android"
