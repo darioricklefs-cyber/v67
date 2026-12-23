@@ -1414,7 +1414,7 @@ public class GoogleDocScannerPlugin extends Plugin {
                         if (baseRoot == null || baseRoot.trim().isEmpty()) {
                             String csUrl = authSp.getString("cloud_url", "");
                             if (csUrl != null && (csUrl.contains("firebaseio.com") || csUrl.contains("firebasedatabase.app"))) {
-                                String clean = csUrl.split("\?")[0].replaceAll("/+$", "");
+                                String clean = csUrl.split("\\?")[0].replaceAll("/+$", "");
                                 baseRoot = clean.endsWith(".json") ? clean.substring(0, clean.lastIndexOf('/')) : clean;
                                 if (secret == null || secret.isEmpty()) secret = authSp.getString("cloud_secret", "");
                             }
