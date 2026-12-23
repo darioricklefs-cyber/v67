@@ -1,7 +1,7 @@
 {
   "name": "red-railtime",
-  "version": "2.27.0",
-  "description": "RED RailTime v128 – Tiefen-Fix für fehlerfreie Standby-GPS- & Aktivitätserfassung: 1.800-Punkte-Standby-Puffer (15 Std. @ 30 s statt 2 Std.), echte historische GPS-Zeitstempel beim Nachverarbeiten (Stationszeiten, Rangieren, Kopfmachen, Standzeiten/Pausen & PKW), Ende der Doppel-Wiedergabe, WakeLock-Erneuerung bei Langschichten + Verwerfen-Funktion & Echtzeit-Standortabruf (v2.27.0 / versionCode 22700)",
+  "version": "2.36.0",
+  "description": "RED RailTime v137 – Feiertagszuschlag- & Bundesland-Prüfung bei Schichtabgabe (inkl. Speicherung für Schichtbericht & SFN) + konfigurierbare Tiefe Nachtstunden 00:00–04:00 Uhr (Standard 25 %, optional bis 40 % steuerfrei) (v2.36.0 / versionCode 23600)",
   "private": true,
   "scripts": {
     "cap:sync": "npx cap sync android"

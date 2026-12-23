@@ -587,7 +587,7 @@
                         <span id="login-shared-receipt-hint" class="hidden px-3 py-1 rounded-full bg-amber-950/85 border border-amber-400/50 text-[10px] font-bold text-amber-200">📥 Geteilte Rechnung/Beleg wartet – bitte kurz anmelden</span>
                         <span id="login-sync-status-hint" class="text-[10px] text-slate-400"></span>
                     </div>
-                    <div class="text-[11px] text-slate-500">RED Ricklefs Eisenbahn-Dienstleistungen GmbH · Varel · <span class="font-mono text-sky-400/80">v2.27.0</span></div>
+                    <div class="text-[11px] text-slate-500">RED Ricklefs Eisenbahn-Dienstleistungen GmbH · Varel · <span class="font-mono text-sky-400/80">v2.36.0</span></div>
                 </div>
             </div>
         </div>
@@ -605,7 +605,7 @@
                 <button type="button" id="header-sync-btn" onclick="manualCloudSyncNow()" title="Echtzeit-Synchronisierung zwischen Tablet &amp; Handy"
                         class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 border border-sky-400/25 hover:border-sky-400/60 text-xs font-bold text-sky-200 transition">☁️ Lokal</button>
                 <button type="button" id="header-exit-btn" onclick="saveAndExitAppCleanly()" title="Alle Daten speichern, Standby/GPS stoppen &amp; App sauber beenden"
-                        class="px-2.5 py-1.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-400/45 text-xs font-extrabold text-rose-100 transition inline-flex items-center gap-1"><span>⏻</span><span class="hidden sm:inline">Beenden</span></button>
+                        class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-rose-950/90 border border-slate-500/35 hover:border-rose-400/55 text-xs font-bold text-slate-200 hover:text-rose-100 transition inline-flex items-center gap-1.5"><svg class="w-4 h-4 shrink-0 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"></path><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path></svg><span class="hidden sm:inline">Beenden</span></button>
                 <details id="header-more-menu" class="relative">
                     <summary class="list-none cursor-pointer px-3 py-1.5 rounded-xl bg-[#0a1b3a] hover:bg-sky-950 border border-sky-400/35 text-xs font-extrabold text-sky-100 select-none flex items-center gap-1.5">
                         <span>☰ Menü</span>
@@ -633,7 +633,7 @@
             <button type="button" onclick="switchTab('calendar')" data-tab="calendar" id="nav-tab-calendar" class="tab-btn px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#081730]/80 border border-sky-400/25 text-sky-100 inline-flex items-center gap-1.5">2. 📅 Kalender <span id="nav-cal-pending-badge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold leading-none">0</span></button>
             <button type="button" onclick="switchTab('billing')" data-tab="billing" id="nav-tab-billing" class="tab-btn px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#081730]/80 border border-sky-400/25 text-sky-100">3. 💶 Abrechnung</button>
             <button type="button" onclick="switchTab('quali')" data-tab="quali" class="tab-btn px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#081730]/80 border border-sky-400/25 text-sky-100">4. 🪪 Nachweise</button>
-            <button type="button" onclick="switchTab('expenses')" data-tab="expenses" id="nav-tab-expenses" class="tab-btn px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#081730]/80 border border-amber-400/35 text-amber-100 inline-flex items-center gap-1.5">5. 🧾 Belege <span id="nav-expenses-pending-badge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold leading-none">0</span></button>
+            <button type="button" onclick="switchTab('expenses')" data-tab="expenses" id="nav-tab-expenses" class="tab-btn px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#081730]/80 border border-sky-400/25 text-sky-100 inline-flex items-center gap-1.5">5. 🧾 Belege <span id="nav-expenses-pending-badge" class="hidden px-1.5 py-0.5 rounded-full bg-sky-500 text-slate-950 text-[10px] font-extrabold leading-none">0</span></button>
             <button type="button" onclick="switchTab('settings')" data-tab="settings" id="nav-tab-settings" class="tab-btn px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#081730]/80 border border-sky-400/25 text-sky-100 inline-flex items-center gap-1.5">6. ⚙️ Einstellungen <span id="nav-wishes-pending-badge" class="hidden px-1.5 py-0.5 rounded-full bg-indigo-500 text-white text-[10px] font-extrabold leading-none">0</span></button>
             <button type="button" onclick="switchTab('profit')" data-tab="profit" id="nav-tab-profit" class="tab-btn px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#081730]/80 border border-emerald-400/35 text-emerald-100">7. 📊 Ertrag</button>
         </nav>
@@ -981,6 +981,7 @@
                         <textarea id="roster-paste-text" rows="3" placeholder="Alternativ Dienstplan-Text, E-Mail-Inhalt oder Tabelle hier einfügen..." class="pro-input w-full px-3 py-2 rounded-xl text-xs font-mono"></textarea>
                         <div class="flex flex-wrap items-center gap-2">
                             <button type="button" onclick="parsePastedRosterText(false)" class="px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-sky-600 hover:bg-sky-500">🔍 Dienstplan intelligent auslesen</button>
+                            <button type="button" id="btn-scan-mail-inbox" onclick="triggerGmailRosterScanFromApp()" title="Scant dein verknüpftes Gmail-Postfach nach Dienstplänen &amp; Schichtinfos (Google Script)" class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 shadow">📧 E-Mail-Postfach scannen</button>
                             <button type="button" onclick="parsePastedRosterText(true)" title="Direkt ohne KI nur mit lokalem Offline-Parser einlesen" class="px-3 py-2 rounded-xl text-[11px] font-bold bg-slate-800 hover:bg-slate-700 border border-sky-400/30 text-sky-200">🧠 Nur Offline</button>
                         </div>
                     </div>
@@ -1127,37 +1128,56 @@
                 <div id="invoice-preview-container" class="p-4 rounded-xl bg-[#040c1b] border border-sky-400/20 text-xs overflow-x-auto"></div>
             </div>
 
-            <!-- BEREICH 2: STEUERBERATER / LOHNBERICHT & BELEGE -->
-            <div id="billing-panel-payroll" class="hidden glass-panel rounded-2xl p-4 sm:p-5 space-y-3.5">
-                <div class="flex flex-wrap items-center justify-between gap-2.5">
-                    <div>
-                        <h3 class="text-sm sm:text-base font-extrabold text-white">🧾 Lohnbericht &amp; Belege für Steuerberater</h3>
-                        <p class="text-[11px] text-sky-200/75">Stunden, VMA (§ 9 Abs. 4a EStG), SFN-Zuschläge (§ 3b EStG), Krankheit (U1), steuerfreie Auslagen &amp; VL/VWL.</p>
+            <!-- BEREICH 2: STEUERBERATER / DATEV, LOHNBERICHT & BELEGE (KLAR GRUPPIERT) -->
+            <div id="billing-panel-payroll" class="hidden glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+                <div>
+                    <h3 class="text-sm sm:text-base font-extrabold text-white">🧾 Steuerberater, DATEV-Export &amp; Belege</h3>
+                    <p class="text-[11px] text-sky-200/75">Stunden, SFN-Zuschläge (§ 3b EStG), VMA (§ 9 Abs. 4a EStG), Krankheit (U1), Auslagen &amp; VL/VWL sauber getrennt.</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                    <!-- Karte A: Lohn & DATEV -->
+                    <div class="p-3 rounded-xl bg-[#051024]/85 border border-emerald-400/25 space-y-2">
+                        <div class="text-[11px] font-extrabold text-emerald-300">🏛️ 1. Lohn &amp; DATEV (alle Angestellten)</div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="exportDatevPayrollCsv()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 shadow">🏛️ DATEV-Export (CSV)</button>
+                            <button type="button" onclick="downloadPayrollPdf()" class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white">📄 Lohnbericht (PDF)</button>
+                            <button type="button" onclick="exportPayrollCsv()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-sky-400/30 text-sky-100">📊 Lohn-CSV</button>
+                        </div>
                     </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="downloadTaxAdvisorMonthlyBundleZip()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 shadow">📦 Komplett-Paket StB (ZIP)</button>
-                        <button type="button" onclick="downloadPayrollPdf()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-500">📄 Lohnbericht (PDF)</button>
-                        <button type="button" onclick="exportPayrollCsv()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white">📊 Lohn-CSV</button>
-                        <button type="button" onclick="downloadExpensesMergedPdf(true)" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white">📎 Beleg-Mappe (PDF)</button>
-                        <button type="button" onclick="downloadExpensesZipForTaxAdvisor(true)" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-indigo-400/40 text-indigo-100">📦 Nur Belege-ZIP</button>
+                    <!-- Karte B: Komplett-Paket & Belege -->
+                    <div class="p-3 rounded-xl bg-[#051024]/85 border border-indigo-400/25 space-y-2">
+                        <div class="text-[11px] font-extrabold text-indigo-200">📦 2. Komplett-Paket &amp; Belege (StB)</div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="downloadTaxAdvisorMonthlyBundleZip()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 shadow">📦 Komplett-Paket (ZIP)</button>
+                            <button type="button" onclick="downloadExpensesMergedPdf(true)" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white">📎 Beleg-Mappe (PDF)</button>
+                            <button type="button" onclick="downloadExpensesZipForTaxAdvisor(true)" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-indigo-400/40 text-indigo-100">📦 Nur Belege-ZIP</button>
+                        </div>
                     </div>
                 </div>
                 <div id="payroll-preview-container" class="space-y-2 text-xs"></div>
             </div>
 
-            <!-- BEREICH 3: MONATLICHE REISEKOSTEN (GF VS. ANGESTELLTE) & LEXWARE -->
-            <div id="billing-panel-travel" class="hidden glass-panel rounded-2xl p-4 sm:p-5 space-y-3.5 border border-emerald-400/30">
-                <div class="flex flex-wrap items-start justify-between gap-2.5">
-                    <div>
-                        <h3 class="text-sm sm:text-base font-extrabold text-white">🧳 Reisekosten-Abrechnung (Geschäftsführer vs. Angestellte)</h3>
-                        <p class="text-[11px] text-sky-200/75">VMA inkl. Mahlzeitenkürzungen, PKW-km, Bahntickets &amp; Hotelbelege sauber getrennt für Steuerberater &amp; Lexware Office.</p>
+            <!-- BEREICH 3: MONATLICHE REISEKOSTEN (GF VS. ANGESTELLTE) & LEXWARE (KLAR GRUPPIERT) -->
+            <div id="billing-panel-travel" class="hidden glass-panel rounded-2xl p-4 sm:p-5 space-y-4 border border-emerald-400/30">
+                <div>
+                    <h3 class="text-sm sm:text-base font-extrabold text-white">🧳 Reisekosten-Abrechnung (Geschäftsführer vs. Angestellte)</h3>
+                    <p class="text-[11px] text-sky-200/75">VMA inkl. Mahlzeitenkürzungen, PKW-km, Bahntickets &amp; Hotelbelege sauber getrennt für Steuerberater &amp; Lexware Office.</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                    <div class="p-3 rounded-xl bg-[#051024]/85 border border-emerald-400/25 space-y-2">
+                        <div class="text-[11px] font-extrabold text-emerald-300">📄 1. Steuerberater-Export</div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="downloadMonthlyTravelPdf()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-500">📄 Reisekosten-PDF</button>
+                            <button type="button" onclick="exportMonthlyTravelCsv()" class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white">📊 Buchungs-CSV</button>
+                            <button type="button" onclick="emailMonthlyTravelReportToTaxAdvisor()" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-amber-600 hover:bg-amber-500 text-white">✉️ E-Mail an StB</button>
+                        </div>
                     </div>
-                    <div class="flex flex-wrap gap-1.5">
-                        <button type="button" onclick="downloadTaxAdvisorMonthlyBundleZip()" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white">📦 Komplett-Paket (ZIP)</button>
-                        <button type="button" onclick="downloadMonthlyTravelPdf()" class="px-3 py-2 rounded-xl text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-500">📄 Reisekosten-PDF (StB)</button>
-                        <button type="button" onclick="exportMonthlyTravelCsv()" class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white">📊 Buchungs-CSV</button>
-                        <button type="button" onclick="emailMonthlyTravelReportToTaxAdvisor()" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-amber-600 hover:bg-amber-500 text-white">✉️ Per E-Mail an StB</button>
-                        <button type="button" id="btn-lexware-travel-sync" onclick="sendMonthlyTravelExpensesToLexware()" class="px-3 py-2 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500">🧾 An Lexware senden (GF + MA)</button>
+                    <div class="p-3 rounded-xl bg-[#051024]/85 border border-rose-400/25 space-y-2">
+                        <div class="text-[11px] font-extrabold text-rose-200">🧾 2. Lexware Office &amp; Monats-ZIP</div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" id="btn-lexware-travel-sync" onclick="sendMonthlyTravelExpensesToLexware()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500">🧾 An Lexware senden (GF + MA)</button>
+                            <button type="button" onclick="downloadTaxAdvisorMonthlyBundleZip()" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white">📦 Komplett-Paket (ZIP)</button>
+                        </div>
                     </div>
                 </div>
                 <div id="travel-lexware-status-banner" class="hidden p-3 rounded-xl border text-xs space-y-1"></div>
@@ -1514,7 +1534,7 @@
             <div class="glass-panel rounded-2xl p-4 space-y-3 border border-sky-400/25">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h2 id="settings-main-heading" class="text-base font-extrabold text-white flex flex-wrap items-center gap-2">⚙️ Verwaltung &amp; Einstellungen <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-950/90 border border-sky-400/35 text-sky-300">App v2.27.0</span></h2>
+                        <h2 id="settings-main-heading" class="text-base font-extrabold text-white flex flex-wrap items-center gap-2">⚙️ Verwaltung &amp; Einstellungen <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-950/90 border border-sky-400/35 text-sky-300">App v2.36.0</span></h2>
                         <p id="settings-main-subtitle" class="text-[11px] text-sky-200/75">Aufgeräumt nach Bereichen – alle Funktionen sind optional ein- und ausschaltbar (auch einzeln pro Mitarbeiter).</p>
                     </div>
                     <div id="settings-chef-acc-btns" data-chef-only="1" class="flex gap-1.5">
@@ -1535,11 +1555,11 @@
                         <button type="button" onclick="clearSettingsSearch()" title="Suche leeren" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-sky-300/70 hover:text-white">✕</button>
                     </div>
                     <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5">
-                        <button type="button" data-scat="all" onclick="setSettingsCategoryFilter('all')" class="col-span-2 sm:col-span-1 px-3 py-1.5 rounded-xl text-xs font-extrabold border bg-sky-600/35 border-sky-300 text-white transition">📋 Alle Bereiche</button>
-                        <button type="button" data-scat="ops" onclick="setSettingsCategoryFilter('ops')" class="px-3 py-1.5 rounded-xl text-xs font-bold border bg-[#061229] border-sky-400/25 text-sky-200 hover:bg-sky-950/80 transition">👥 Betrieb &amp; Team</button>
-                        <button type="button" data-scat="fin" onclick="setSettingsCategoryFilter('fin')" class="px-3 py-1.5 rounded-xl text-xs font-bold border bg-[#061229] border-sky-400/25 text-sky-200 hover:bg-sky-950/80 transition">💰 Verträge &amp; Lexware</button>
-                        <button type="button" data-scat="tech" onclick="setSettingsCategoryFilter('tech')" class="px-3 py-1.5 rounded-xl text-xs font-bold border bg-[#061229] border-sky-400/25 text-sky-200 hover:bg-sky-950/80 transition">🔌 KI, Sync &amp; Ril 100</button>
-                        <button type="button" data-scat="wishes" onclick="setSettingsCategoryFilter('wishes')" class="px-3 py-1.5 rounded-xl text-xs font-bold border bg-[#061229] border-indigo-400/35 text-indigo-200 hover:bg-indigo-950/80 transition">🧠 Selbstlernen &amp; Wünsche</button>
+                        <button type="button" data-scat="ops" onclick="setSettingsCategoryFilter('ops')" class="px-3 py-2 rounded-xl text-xs font-extrabold border bg-sky-600/35 border-sky-300 text-white transition">1. 👥 Team &amp; Betrieb</button>
+                        <button type="button" data-scat="fin" onclick="setSettingsCategoryFilter('fin')" class="px-3 py-2 rounded-xl text-xs font-bold border bg-[#061229] border-sky-400/25 text-sky-200 hover:bg-sky-950/80 transition">2. 💰 Finanzen &amp; Verträge</button>
+                        <button type="button" data-scat="tech" onclick="setSettingsCategoryFilter('tech')" class="px-3 py-2 rounded-xl text-xs font-bold border bg-[#061229] border-sky-400/25 text-sky-200 hover:bg-sky-950/80 transition">3. 🔌 KI, Sync &amp; Technik</button>
+                        <button type="button" data-scat="wishes" onclick="setSettingsCategoryFilter('wishes')" class="px-3 py-2 rounded-xl text-xs font-bold border bg-[#061229] border-indigo-400/35 text-indigo-200 hover:bg-indigo-950/80 transition">4. 💡 Wünsche</button>
+                        <button type="button" data-scat="all" onclick="setSettingsCategoryFilter('all')" class="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl text-xs font-bold border bg-[#061229] border-sky-400/20 text-sky-300/80 hover:text-white transition">Alle</button>
                     </div>
                 </div>
             </div>
@@ -1559,7 +1579,7 @@
                 <div id="settings-emp-profile-summary" class="px-3 py-2 rounded-xl bg-[#051024]/85 border border-sky-400/25 text-xs text-sky-100 flex flex-wrap items-center justify-between gap-2"></div>
 
                 <!-- Gruppe 1: KI & Live-Automatik -->
-                <details open class="rt-acc rounded-xl bg-[#040c1b]/70 border border-indigo-400/25 overflow-hidden">
+                <details class="rt-acc rounded-xl bg-[#040c1b]/70 border border-indigo-400/25 overflow-hidden">
                     <summary class="cursor-pointer px-3 py-2.5 flex items-center justify-between gap-2 hover:bg-indigo-950/30 select-none">
                         <span class="text-xs font-extrabold text-indigo-200">🤖 1. KI &amp; Live-Automatik</span>
                         <span class="flex items-center gap-2 shrink-0"><span id="settings-emp-cnt-ai" class="px-2 py-0.5 rounded-full bg-indigo-950/90 border border-indigo-400/35 text-[10px] font-mono font-bold text-indigo-200"></span><span class="rt-chev text-xs text-indigo-300">▾</span></span>
@@ -1582,18 +1602,23 @@
                 </div>
             </div>
 
-            <!-- WESENTLICHES ZUERST: BETRIEBS-AUTOMATIK & OPTIONALE HILFEN (LOGISCH GRUPPIERT, GLOBAL FÜR CHEF) -->
-            <div data-settings-cat="ops" data-chef-only="1" class="glass-panel rounded-2xl p-4 border border-indigo-400/35 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-indigo-400/20">
-                    <div>
-                        <div class="text-sm font-extrabold text-white">⚡ Betriebs-Automatik &amp; optionale Hilfen (Global)</div>
-                        <div class="text-[11px] text-sky-200/75">Wesentliches zuerst – alle Hilfen sind standardmäßig AN und lassen sich hier global sowie pro Mitarbeiter steuern.</div>
+            <!-- BETRIEBS-AUTOMATIK & OPTIONALE HILFEN (SAUBER KLAPPBAR FÜR MAXIMALE ÜBERSICHT) -->
+            <details id="settings-sec-automation" data-settings-cat="ops" data-chef-only="1" class="rt-acc glass-panel rounded-2xl overflow-hidden border border-indigo-400/35">
+                <summary class="cursor-pointer px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 hover:bg-indigo-950/25 transition select-none">
+                    <div class="min-w-0">
+                        <div class="text-sm font-extrabold text-white">⚡ Betriebs-Automatik, GPS-Intervall &amp; RBU-Optionen</div>
+                        <div class="text-[11px] text-sky-200/70">KI-Abgleich, Rangieren, Kopfmachen, Standby-Takt &amp; Gesten global steuern</div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-1.5"><span id="settings-badge-rbu-acts" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950/90 border border-emerald-400/45 text-emerald-200">Aktivitäten: AN</span><span id="settings-badge-rbu-conns" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950/90 border border-emerald-400/45 text-emerald-200">Verbindungen: AN</span></div>
-                </div>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <span id="settings-badge-rbu-acts" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950/90 border border-emerald-400/45 text-emerald-200">Aktivitäten: AN</span>
+                        <span id="settings-badge-rbu-conns" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950/90 border border-emerald-400/45 text-emerald-200">Verbindungen: AN</span>
+                        <span class="rt-chev text-xs font-bold text-indigo-300">▾</span>
+                    </div>
+                </summary>
+                <div class="px-4 sm:px-5 pb-4 pt-3 border-t border-indigo-400/15 space-y-3">
 
                 <!-- GRUPPE 1: KI & LIVE-AUTOMATIK (KLAPPBAR FÜR MAXIMALE ÜBERSICHT) -->
-                <details open class="rt-acc rounded-xl bg-[#040c1b]/70 border border-indigo-400/25 overflow-hidden">
+                <details class="rt-acc rounded-xl bg-[#040c1b]/70 border border-indigo-400/25 overflow-hidden">
                     <summary class="cursor-pointer px-3 py-2.5 flex items-center justify-between gap-2 hover:bg-indigo-950/30 select-none">
                         <span class="text-xs font-extrabold text-indigo-200">🤖 1. KI &amp; Live-Schicht-Automatik</span>
                         <span class="flex items-center gap-2 shrink-0"><span id="settings-cnt-grp1" class="px-2 py-0.5 rounded-full bg-indigo-950/90 border border-indigo-400/35 text-[10px] font-mono font-bold text-indigo-200">9/9 AN</span><span class="rt-chev text-xs text-indigo-300">▾</span></span>
@@ -1669,7 +1694,7 @@
                 </details>
 
                 <!-- GRUPPE 2: ORTUNG, STANDBY & TEAM -->
-                <details open class="rt-acc rounded-xl bg-[#040c1b]/70 border border-emerald-400/25 overflow-hidden">
+                <details class="rt-acc rounded-xl bg-[#040c1b]/70 border border-emerald-400/25 overflow-hidden">
                     <summary class="cursor-pointer px-3 py-2.5 flex items-center justify-between gap-2 hover:bg-emerald-950/25 select-none">
                         <span class="text-xs font-extrabold text-emerald-200">🛰️ 2. Ortung, Standby-Versand &amp; Team</span>
                         <span class="flex items-center gap-2 shrink-0"><span id="settings-cnt-grp2" class="px-2 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-400/35 text-[10px] font-mono font-bold text-emerald-200">2/2 AN</span><span class="rt-chev text-xs text-emerald-300">▾</span></span>
@@ -1750,7 +1775,8 @@
                         </label>
                     </div>
                 </details>
-            </div>
+                </div>
+            </details>
 
             <!-- ÄNDERUNGSWÜNSCHE & SELBSTLERN-ANPASSUNGEN (FÜR CHEF & ALLE ANGESTELLTEN) -->
             <details id="settings-sec-wishes" data-settings-cat="wishes" class="rt-acc glass-panel rounded-2xl overflow-hidden border border-indigo-400/40">
@@ -2614,6 +2640,14 @@
                     </div>
                 </div>
 
+                <!-- Klarer 3-Bereiche-Umschalter für maximale Übersicht -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" id="btn-profit-sub-team" onclick="setProfitSubView('team')" class="flex-1 min-w-[130px] px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 text-white shadow transition">1. 👤 Mitarbeiter &amp; EBT</button>
+                    <button type="button" id="btn-profit-sub-evu" onclick="setProfitSubView('evu')" class="flex-1 min-w-[130px] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#061229] border border-sky-400/25 text-sky-200 hover:text-white transition">2. 🚆 Kunden (EVU)</button>
+                    <button type="button" id="btn-profit-sub-trend" onclick="setProfitSubView('trend')" class="flex-1 min-w-[140px] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#061229] border border-indigo-400/25 text-indigo-200 hover:text-white transition">3. 📆 Verlauf &amp; Rechner</button>
+                    <button type="button" id="btn-profit-sub-all" onclick="setProfitSubView('all')" title="Alle Bereiche untereinander anzeigen" class="px-3 py-2 rounded-xl text-xs font-bold bg-[#061229] border border-sky-400/20 text-sky-300/85 hover:text-white transition shrink-0">Alle</button>
+                </div>
+
                 <!-- Zeitraum & Filterleiste -->
                 <div class="p-3 rounded-xl bg-[#051024]/80 border border-sky-400/20 flex flex-wrap items-center gap-2.5">
                     <select id="profit-period-mode" onchange="renderProfitabilityView()" class="pro-input px-3 py-2 rounded-xl text-xs font-bold">
@@ -2667,15 +2701,24 @@
                     <button type="button" onclick="openSettingsSectionByTargetId('cost-def-ag-pct')" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-xs shrink-0">⚙️ Jetzt eintragen</button>
                 </div>
 
-                <!-- Mitarbeiter-Detailkarten -->
-                <div id="profit-cards-container" class="space-y-3.5"></div>
+                <div id="profit-panel-team" class="space-y-4">
+                    <!-- Kompakte Team-Übersichtstabelle (alle Angestellten auf einen Blick) -->
+                    <div id="profit-overview-table" class="rounded-2xl bg-[#040c1b]/95 border border-sky-400/25 overflow-hidden"></div>
 
-                <!-- GmbH-Gesamtergebnis (EBT) nach allgemeinen Firmen-Fixkosten -->
-                <div id="profit-ebt-box" class="p-4 rounded-2xl bg-gradient-to-r from-[#071630] via-[#081c3a] to-[#071630] border border-emerald-400/35 space-y-2"></div>
+                    <!-- GmbH-Gesamtergebnis (EBT) direkt unter der Tabelle -->
+                    <div id="profit-ebt-box" class="p-4 rounded-2xl bg-gradient-to-r from-[#071630] via-[#081c3a] to-[#071630] border border-emerald-400/35 space-y-2"></div>
+
+                    <!-- Mitarbeiter-Detailkarten (einzeln aufklappbar für perfekte Übersicht) -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div class="text-xs font-extrabold text-sky-200">👤 Einzel-Karten pro Mitarbeiter</div>
+                        <button type="button" id="btn-profit-toggle-all-details" onclick="toggleAllProfitCardDetails()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-sky-400/30 text-[11px] font-bold text-sky-200">📂 Alle Details aufklappen</button>
+                    </div>
+                    <div id="profit-cards-container" class="space-y-3"></div>
+                </div>
             </div>
 
             <!-- MARGE PRO KUNDE / AUFTRAGGEBER (EVU – GASTFAHRT-FALLE SICHTBAR) -->
-            <details id="profit-evu-details" open class="rt-acc glass-panel rounded-2xl overflow-hidden border border-sky-400/30">
+            <details id="profit-evu-details" open class="hidden rt-acc glass-panel rounded-2xl overflow-hidden border border-sky-400/30">
                 <summary class="cursor-pointer px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 hover:bg-sky-950/35 transition select-none">
                     <div class="min-w-0">
                         <div class="text-sm font-extrabold text-white">🚆 Rentabilität pro Auftraggeber (EVU) &amp; Gastfahrt-Anteil</div>
@@ -2687,7 +2730,7 @@
             </details>
 
             <!-- 12-MONATS-VERLAUF (JAN–DEZ) -->
-            <details id="profit-yearly-details" class="rt-acc glass-panel rounded-2xl overflow-hidden border border-emerald-400/25">
+            <details id="profit-yearly-details" open class="hidden rt-acc glass-panel rounded-2xl overflow-hidden border border-emerald-400/25">
                 <summary class="cursor-pointer px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 hover:bg-sky-950/35 transition select-none">
                     <div class="min-w-0">
                         <div class="text-sm font-extrabold text-white">📆 12-Monats-Verlauf (<span id="profit-yearly-title-year">2026</span> · Jan–Dez)</div>
@@ -2699,7 +2742,7 @@
             </details>
 
             <!-- KLAPPBARER "WAS-WÄRE-WENN"-SIMULATOR -->
-            <details id="profit-sim-details" class="rt-acc glass-panel rounded-2xl overflow-hidden border border-indigo-400/30">
+            <details id="profit-sim-details" open class="hidden rt-acc glass-panel rounded-2xl overflow-hidden border border-indigo-400/30">
                 <summary class="cursor-pointer px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 hover:bg-sky-950/35 transition select-none">
                     <div class="min-w-0">
                         <div class="text-sm font-extrabold text-white">🧮 Schnell-Kalkulator: „Was muss ein Mitarbeiter bringen?“</div>
@@ -3144,13 +3187,19 @@
                                         </div>
                                     </div>
                                     <div id="shift-car-fields" class="hidden grid grid-cols-2 sm:grid-cols-12 gap-2 pt-1">
-                                        <input id="shift-car-from" type="text" placeholder="Von (z. B. Westerstede)" class="pro-input col-span-2 sm:col-span-4 px-2.5 py-2 rounded-lg text-xs">
-                                        <input id="shift-car-to" type="text" onchange="updateShiftVmaLivePreview()" placeholder="Nach (z. B. Bremen Hbf)" class="pro-input col-span-2 sm:col-span-4 px-2.5 py-2 rounded-lg text-xs">
-                                        <input id="shift-car-km" type="number" min="0" step="0.5" oninput="updateShiftVmaLivePreview(); updateShiftExtrasSummaryBadge()" placeholder="km (real)" title="Reale gefahrene PKW-Kilometer (für VMA)" class="pro-input col-span-1 sm:col-span-2 px-2.5 py-2 rounded-lg text-xs font-mono">
-                                        <input id="shift-car-min" type="number" min="0" step="5" oninput="updateShiftVmaLivePreview(); updateShiftExtrasSummaryBadge()" placeholder="Min. (PKW)" title="Reale PKW-Fahrzeit in Minuten (für VMA)" class="pro-input col-span-1 sm:col-span-2 px-2.5 py-2 rounded-lg text-xs font-mono">
-                                        <div class="col-span-2 sm:col-span-12 flex flex-wrap items-center justify-between gap-1.5 text-[10px] text-sky-200/85 bg-[#051024] border border-sky-400/20 rounded-lg px-2.5 py-1.5">
-                                            <span>🍽️ PKW nur intern (Personalunterlagen &amp; VMA) · Kundenabrechnung erfolgt immer als Zugfahrt.</span>
-                                            <button type="button" onclick="addRailBillingGuestFromCarTrip()" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[10px] shrink-0">🚄 Gastfahrt ergänzen</button>
+                                        <input id="shift-car-from" type="text" onchange="autoCalcShiftCarRoute(false)" placeholder="Von (Ort, PLZ oder Adresse, z. B. 26655 Westerstede)" class="pro-input col-span-2 sm:col-span-4 px-2.5 py-2 rounded-lg text-xs">
+                                        <input id="shift-car-to" type="text" onchange="autoCalcShiftCarRoute(false); updateShiftVmaLivePreview()" placeholder="Nach (Ort, PLZ oder Adresse, z. B. 28195 Bremen)" class="pro-input col-span-2 sm:col-span-4 px-2.5 py-2 rounded-lg text-xs">
+                                        <input id="shift-car-km" type="number" min="0" step="0.5" oninput="updateShiftVmaLivePreview(); updateShiftExtrasSummaryBadge()" placeholder="km (ges.)" title="Gefahrene PKW-Kilometer (bei Hin- &amp; Rückfahrt automatisch ×2)" class="pro-input col-span-1 sm:col-span-2 px-2.5 py-2 rounded-lg text-xs font-mono">
+                                        <input id="shift-car-min" type="number" min="0" step="5" oninput="updateShiftVmaLivePreview(); updateShiftExtrasSummaryBadge()" placeholder="Min. (ges.)" title="PKW-Fahrzeit in Minuten (wird automatisch berechnet)" class="pro-input col-span-1 sm:col-span-2 px-2.5 py-2 rounded-lg text-xs font-mono">
+                                        <div class="col-span-2 sm:col-span-12 flex flex-wrap items-center justify-between gap-2 text-[10px] text-sky-200/90 bg-[#051024] border border-sky-400/20 rounded-lg px-2.5 py-1.5">
+                                            <label class="inline-flex items-center gap-1.5 font-bold text-amber-200 cursor-pointer select-none">
+                                                <input id="shift-car-roundtrip" type="checkbox" checked onchange="toggleShiftCarRoundTrip(this.checked)" class="accent-amber-400">
+                                                <span>🔁 Hin- &amp; Rückfahrt (×2 km)</span>
+                                            </label>
+                                            <div class="flex flex-wrap items-center gap-1.5">
+                                                <button type="button" onclick="autoCalcShiftCarRoute(true)" title="Kilometer &amp; Fahrzeit für Von → Nach automatisch berechnen" class="px-2 py-0.5 rounded bg-sky-700 hover:bg-sky-600 text-white font-bold text-[10px] shrink-0">🧭 km/Zeit berechnen</button>
+                                                <button type="button" onclick="addRailBillingGuestFromCarTrip()" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[10px] shrink-0">🚄 Gastfahrt ergänzen</button>
+                                            </div>
                                         </div>
                                         <div id="shift-car-note" class="hidden col-span-2 sm:col-span-12 text-[10px] text-sky-300/85"></div>
                                     </div>
@@ -3272,6 +3321,26 @@
                 <div id="ssc-vma-ai-apply-row" class="hidden pt-1 flex flex-wrap items-center gap-1.5">
                     <button type="button" id="btn-ssc-apply-ai-vma" onclick="applyAiSuggestedVmaType()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-extrabold">✨ KI-VMA-Vorschlag übernehmen</button>
                     <button type="button" id="btn-ssc-open-home" onclick="openMyHomeProfileModal()" class="hidden px-2.5 py-1 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-[10px] font-bold">🏠 Wohnort jetzt eintragen</button>
+                </div>
+            </div>
+
+            <!-- Feiertags- & Bundesland-Prüfung (nur sichtbar wenn ein Feiertag berührt wird) -->
+            <div id="ssc-holiday-box" class="hidden p-3 rounded-xl bg-amber-950/45 border border-amber-400/45 text-[11px] space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-extrabold text-amber-200">🗓️ Feiertagszuschlag-Prüfung (nach Einsatz-Bundesland)</span>
+                    <span id="ssc-holiday-badge" class="px-2 py-0.5 rounded-full bg-amber-900/90 border border-amber-400/45 text-amber-100 text-[10px] font-bold">Prüfe...</span>
+                </div>
+                <div id="ssc-holiday-summary" class="text-sky-100/95 leading-snug"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1 items-center">
+                    <label class="sm:col-span-6 inline-flex items-center gap-2 text-xs font-bold text-white cursor-pointer select-none">
+                        <input id="ssc-holiday-eligible" type="checkbox" class="w-4 h-4 accent-emerald-500">
+                        <span>Feiertagszuschlag steht zu</span>
+                    </label>
+                    <div class="sm:col-span-6 flex items-center gap-1.5">
+                        <span class="text-[10px] text-sky-200/80 whitespace-nowrap">Feiertags-Std.:</span>
+                        <input id="ssc-holiday-hours" type="number" min="0" max="24" step="0.25" class="pro-input w-20 px-2 py-1 rounded-lg text-xs font-mono font-bold text-right">
+                        <span class="text-[10px] text-sky-300/75">h</span>
+                    </div>
                 </div>
             </div>
 
@@ -3542,6 +3611,10 @@
                     </div>
                 </div>
                 <div>
+                    <label class="block text-[10px] text-emerald-300 font-bold mb-1">📧 Gmail-Scanner Web-App-URL (optional · Google Script)</label>
+                    <input id="emp-edit-mail-scanner-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="pro-input w-full px-3 py-2 rounded-xl text-xs font-mono">
+                </div>
+                <div>
                     <div class="flex items-center justify-between gap-1 mb-1">
                         <label class="text-[10px] text-sky-200/75">Passwort *</label>
                         <button type="button" onclick="generateRandomEmpPassword()" class="text-[10px] font-bold text-emerald-300 hover:text-white underline">🎲 Zufällig erzeugen</button>
@@ -3662,6 +3735,37 @@
                         </div>
                     </div>
                 </div>
+                <details id="emp-edit-cost-details" class="rt-acc rounded-xl bg-[#040c1b] border border-amber-400/30 overflow-hidden">
+                    <summary class="cursor-pointer px-3 py-2.5 flex items-center justify-between gap-2 text-xs font-extrabold text-amber-200 hover:bg-amber-950/25 select-none">
+                        <span>📊 Gehalt &amp; Kosten (für Ertrags-Übersicht)</span>
+                        <span class="rt-chev text-amber-300">▾</span>
+                    </summary>
+                    <div class="px-3 pb-3 pt-2 border-t border-amber-400/15 grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-sky-200/75 mb-1">Kosten ab Monat</label>
+                            <input id="emp-edit-cost-from" type="month" class="pro-input w-full px-2.5 py-1.5 rounded-lg text-xs font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-sky-200/75 mb-1">Vergütungsart</label>
+                            <select id="emp-edit-cost-paytype" onchange="toggleEmpModalCostPayType()" class="pro-input w-full px-2.5 py-1.5 rounded-lg text-xs font-bold">
+                                <option value="salary">Festgehalt / Mon.</option>
+                                <option value="hourly">Stundenlohn / h</option>
+                            </select>
+                        </div>
+                        <div id="emp-edit-cost-gross-wrap">
+                            <label class="block text-[10px] text-emerald-300 font-bold mb-1">Bruttogehalt (€/Mon.)</label>
+                            <input id="emp-edit-cost-gross" type="number" min="0" step="0.01" placeholder="z. B. 4500" class="pro-input w-full px-2.5 py-1.5 rounded-lg text-xs font-mono">
+                        </div>
+                        <div id="emp-edit-cost-hourly-wrap" class="hidden">
+                            <label class="block text-[10px] text-emerald-300 font-bold mb-1">Brutto-Lohn (€/Std.)</label>
+                            <input id="emp-edit-cost-hourly" type="number" min="0" step="0.01" placeholder="z. B. 26.50" class="pro-input w-full px-2.5 py-1.5 rounded-lg text-xs font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-sky-200/75 mb-1">BahnCard / Auto (€/Mon.)</label>
+                            <input id="emp-edit-cost-veh" type="number" min="0" step="0.01" placeholder="z. B. 560.15" class="pro-input w-full px-2.5 py-1.5 rounded-lg text-xs font-mono">
+                        </div>
+                    </div>
+                </details>
                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-sky-400/15">
                     <button type="button" id="btn-emp-copy-invite-modal" onclick="copyInviteFromEmpModal()" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white">📲 Einladung</button>
                     <div class="flex gap-2 ml-auto">
@@ -4042,8 +4146,8 @@
             window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        const APP_VERSION = '2.27.0';
-        const APP_VERSION_CODE = 22700;
+        const APP_VERSION = '2.36.0';
+        const APP_VERSION_CODE = 23600;
         const STORAGE_KEY = 'red_railtime_state_v1';
         const LIVE_SHIFT_BACKUP_KEY = 'red_railtime_live_backup_v1';
         const SESSION_KEY = 'red_railtime_session_v1';
@@ -4106,7 +4210,8 @@
             hourlyWage: 0,
             customAgPct: null,       // null = globalen AG-NK-Satz nutzen
             sfnAutoEnabled: true,    // SFN-Zuschläge automatisch minutengenau aus Schichten berechnen
-            sfnNightPct: 25,         // Nachtzuschlag %
+            sfnNightPct: 25,         // Nachtzuschlag % (20–06 Uhr)
+            sfnDeepNightPct: 25,     // Tiefe Nachtstunden % (00–04 Uhr bei Dienstbeginn vor 00 Uhr, bis 40 % steuerfrei)
             sfnSundayPct: 50,        // Sonntagszuschlag %
             sfnHolidayPct: 100,      // Feiertagszuschlag %
             sfnMonthly: 0,           // optionaler zusätzlicher/pauschaler SFN-Betrag (€/Mon.)
@@ -4128,6 +4233,7 @@
                 customAgPct: null,
                 sfnAutoEnabled: true,
                 sfnNightPct: 25,
+                sfnDeepNightPct: 25,
                 sfnSundayPct: 50,
                 sfnHolidayPct: 100,
                 sfnMonthly: 0,
@@ -17662,6 +17768,7 @@ ZWBS|Brest-Severny|Bf`;
             if (!lm.shuntingHubs || typeof lm.shuntingHubs !== 'object') lm.shuntingHubs = {};
             if (!lm.headChangeHubs || typeof lm.headChangeHubs !== 'object') lm.headChangeHubs = {};
             if (!lm.opsTuning || typeof lm.opsTuning !== 'object') lm.opsTuning = {};
+            if (!lm.carRoutes || typeof lm.carRoutes !== 'object') lm.carRoutes = {};
             return lm;
         }
 
@@ -17831,6 +17938,27 @@ ZWBS|Brest-Severny|Bf`;
                     recordLearnedShuntingHub(code, locRaw, null, null);
                 }
             });
+            if (shift.carTrip && shift.carTrip.used && shift.carTrip.from && shift.carTrip.to) {
+                const ct = shift.carTrip;
+                const rtFlag = ct.roundTrip !== false;
+                const destObj = resolveStationByCodeOrLabel(ct.to);
+                const destKey = `${shift.employeeId}::${((destObj && destObj.c) || String(ct.to).trim().toUpperCase().slice(0, 18))}`;
+                const prevCr = lm.carRoutes[destKey] || { count: 0 };
+                const totalKm = Math.max(0, Number(ct.km) || 0);
+                const totalMin = Math.max(0, Number(ct.actualMin) || 0);
+                const oneWayKm = (rtFlag && totalKm > 0) ? Number((totalKm / 2).toFixed(1)) : totalKm;
+                const oneWayMin = (rtFlag && totalMin > 0) ? Math.round(totalMin / 2) : totalMin;
+                lm.carRoutes[destKey] = {
+                    from: String(ct.from).trim(),
+                    to: String(ct.to).trim(),
+                    oneWayKm: oneWayKm || prevCr.oneWayKm || 0,
+                    oneWayMin: oneWayMin || prevCr.oneWayMin || 0,
+                    roundTrip: rtFlag,
+                    count: Number(prevCr.count || 0) + 1,
+                    ts: now
+                };
+                pruneLearningMap(lm.carRoutes, 80);
+            }
             lm.updatedAt = now;
         }
 
@@ -20874,6 +21002,7 @@ ZWBS|Brest-Severny|Bf`;
                     const mergedEmp = Object.assign({}, rE);
                     if (rE.homeCity === undefined && lE.homeCity) mergedEmp.homeCity = lE.homeCity;
                     if (rE.homeStation === undefined && lE.homeStation) mergedEmp.homeStation = lE.homeStation;
+                    if (rE.mailScannerUrl === undefined && lE.mailScannerUrl) mergedEmp.mailScannerUrl = lE.mailScannerUrl;
                     if (rE.hasBahnCard100 === undefined && typeof lE.hasBahnCard100 === 'boolean') mergedEmp.hasBahnCard100 = lE.hasBahnCard100;
                     if (rE.features === undefined && lE.features) mergedEmp.features = lE.features;
                     if (rE.selfPrefs === undefined && lE.selfPrefs) mergedEmp.selfPrefs = lE.selfPrefs;
@@ -21252,6 +21381,7 @@ ZWBS|Brest-Severny|Bf`;
                 lLm.shuntingHubs = mergeLearnBucket(lLm.shuntingHubs, rLm.shuntingHubs, 60, 'std');
                 lLm.headChangeHubs = mergeLearnBucket(lLm.headChangeHubs, rLm.headChangeHubs, 60, 'std');
                 lLm.opsTuning = mergeLearnBucket(lLm.opsTuning, rLm.opsTuning, 30, 'std');
+                lLm.carRoutes = mergeLearnBucket(lLm.carRoutes, rLm.carRoutes, 80, 'std');
                 lLm.updatedAt = Math.max(Number(lLm.updatedAt || 0), Number(rLm.updatedAt || 0));
                 localSt.learningMemory = lLm;
             } else if (Number(lLm.updatedAt || 0) > 0) {
@@ -22227,7 +22357,7 @@ ZWBS|Brest-Severny|Bf`;
             document.getElementById('app-shell').classList.add('hidden');
             document.getElementById('login-screen').classList.remove('hidden');
         }
-        let currentSettingsCatFilter = 'all';
+        let currentSettingsCatFilter = 'ops';
 
         function setSettingsCategoryFilter(cat) {
             currentSettingsCatFilter = cat || 'all';
@@ -22251,8 +22381,10 @@ ZWBS|Brest-Severny|Bf`;
                 const c = el.getAttribute('data-settings-cat');
                 const hide = currentSettingsCatFilter !== 'all' && c !== currentSettingsCatFilter;
                 el.classList.toggle('hidden', hide);
-                if (!hide && currentSettingsCatFilter !== 'all' && el.tagName === 'DETAILS') {
-                    el.open = true;
+                if (!hide && el.tagName === 'DETAILS') {
+                    // Nur Wünsche automatisch öffnen (einzelne Karte); alle anderen bleiben übersichtlich zugeklappt!
+                    if (currentSettingsCatFilter === 'wishes') el.open = true;
+                    else if (currentSettingsCatFilter !== 'all') el.open = false;
                 }
             });
         }
@@ -25012,6 +25144,7 @@ ZWBS|Brest-Severny|Bf`;
                 setShuntingGpsBoostMode(false, '');
                 lastTrackedStationLabel = ''; gpsPrevAccurateFix = null; gpsCandidateStation = ''; gpsCandidateHits = 0; gpsTrailStations = []; persistGpsState();
                 setActiveLiveShift(null); saveState(false); syncLiveShiftUI(); renderAll();
+                if (finalShift && finalShift.id) triggerShiftPdfEmailWebhook(finalShift.id);
                 showToast(existingIdx >= 0 ? '✅ Live-Schicht mit vorgeplanter Schicht kombiniert & abgegeben!' : '✅ Live-Schicht beendet & abgegeben!', 'success');
                 if (isAutoCarDetectEnabledForEmployee(finalShift.employeeId) && carTrackCopy.length >= 3 && isCarDetectAiEnabled() && navigator.onLine) {
                     analyzeCarTripWithGemini(finalShift.id, false);
@@ -32027,19 +32160,99 @@ out center tags;`;
                 btn.textContent = '✅ Alle übernehmen';
             }
         }
+        function triggerShiftPdfEmailWebhook(shiftId) {
+            if (!shiftId || !navigator.onLine) return;
+            const chefEmp = (EMPLOYEES && EMPLOYEES.emp_dario) || (appState && appState.employees && appState.employees.emp_dario) || null;
+            const url = String((chefEmp && chefEmp.mailScannerUrl) || '').trim();
+            if (!url || !/^https:\/\/script\.google\.com\//i.test(url)) return;
+            // Kurz warten, damit der Cloud-Sync die abgegebene Schicht zuerst in Firebase hochlädt
+            setTimeout(() => {
+                try {
+                    const target = url + (url.includes('?') ? '&' : '?') + 'action=shift_pdf&shiftId=' + encodeURIComponent(shiftId) + '&t=' + Date.now();
+                    fetchWithTimeout(target, { method: 'GET', cache: 'no-store' }, 25000).catch(() => {});
+                } catch (e) {}
+            }, 2500);
+        }
+
+        async function triggerGmailRosterScanFromApp() {
+            if (!currentUser) return;
+            const emp = EMPLOYEES[currentUser.id] || {};
+            let url = String(emp.mailScannerUrl || '').trim();
+            if (!url) {
+                const entered = prompt(
+                    '📧 Google-Script Web-App-URL für dein E-Mail-Postfach eingeben (einmalig):\n\n(Erhältst du in script.google.com unter Bereitstellen → Neue Bereitstellung → Web-App)',
+                    'https://script.google.com/macros/s/'
+                );
+                if (!entered || !/^https:\/\/script\.google\.com\//i.test(entered.trim())) {
+                    if (entered) showToast('Bitte eine gültige Google-Apps-Script Web-App-URL (https://script.google.com/...) eingeben.', 'error');
+                    return;
+                }
+                url = entered.trim();
+                ensureSyncContainers(appState);
+                if (appState.employees && appState.employees[currentUser.id]) {
+                    appState.employees[currentUser.id].mailScannerUrl = url;
+                    appState.employees[currentUser.id].updatedAt = Date.now();
+                    appState.sectionUpdatedAt.employees = Date.now();
+                    syncRuntimeEmployeesObject(appState);
+                    saveState();
+                }
+            }
+            const btn = document.getElementById('btn-scan-mail-inbox');
+            const st = document.getElementById('roster-scan-status');
+            if (btn) { btn.disabled = true; btn.textContent = '⏳ Scanne Postfach...'; }
+            if (st) st.textContent = '📧 Verbinde mit Google-Script & durchsuche E-Mail-Postfach nach Dienstplänen & Schichtinfos...';
+            try {
+                const targetUrl = url + (url.includes('?') ? '&' : '?') + 'action=scan&t=' + Date.now();
+                const resp = await fetchWithTimeout(targetUrl, { method: 'GET', cache: 'no-store' }, 45000);
+                const data = resp.ok ? await resp.json().catch(() => null) : null;
+                if (data && data.ok) {
+                    if (st) st.textContent = data.message || '✅ Postfach erfolgreich gescannt.';
+                    showToast(data.message || '✅ E-Mail-Postfach erfolgreich gescannt!', 'success');
+                    if (typeof manualCloudSyncNow === 'function') await manualCloudSyncNow();
+                } else {
+                    const errTxt = (data && data.error) ? data.error : ('HTTP ' + (resp ? resp.status : '?'));
+                    if (st) st.textContent = '❌ Scanner-Fehler: ' + errTxt;
+                    showToast('❌ E-Mail-Scan fehlgeschlagen: ' + errTxt, 'error');
+                }
+            } catch (e) {
+                if (st) st.textContent = '❌ Google-Script nicht erreichbar. Prüfe Web-App-Zugriff ("Jeder") & Internetverbindung.';
+                showToast('❌ Google-Script nicht erreichbar – bitte Web-App-URL & Zugriff "Jeder" prüfen.', 'error');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = '📧 E-Mail-Postfach scannen'; }
+            }
+        }
+
         function importAllPreviewShifts() {
             if (!pendingRosterShifts.length) return;
             const empId = getRosterImportTargetEmployeeId();
             if (!empId || !EMPLOYEES[empId]) return;
             let added = 0, skipped = 0;
+            const addedShifts = [];
             pendingRosterShifts.forEach(s => {
                 const exists = appState.shifts.some(x => x && x.employeeId === empId && x.date === s.date && x.start === s.start && x.end === s.end);
                 if (exists) { skipped++; return; }
                 const cleanS = Object.assign({}, s);
                 delete cleanS.hasV1; delete cleanS.hasA1; delete cleanS.v1a1Added; delete cleanS.employeeId; delete cleanS.detectedEmpId;
-                appState.shifts.push(Object.assign({ id: genId('sh'), status: 'geplant', updatedAt: Date.now() }, cleanS, { employeeId: empId }));
+                const newSh = Object.assign({ id: genId('sh'), status: 'geplant', updatedAt: Date.now() }, cleanS, { employeeId: empId });
+                appState.shifts.push(newSh);
+                addedShifts.push(newSh);
                 added++;
             });
+            if (isChefRole() && addedShifts.length > 0 && currentUser && empId !== currentUser.id) {
+                addedShifts.forEach(sh => {
+                    pushEmployeeNotification(empId, 'shift_assigned', sh, 'Aus Dienstplan zugewiesen', true);
+                });
+                const firstSh = addedShifts[0];
+                const dt1 = firstSh.date ? fmtDateDE(firstSh.date) : '';
+                const tm1 = (firstSh.start && firstSh.end) ? `${firstSh.start}–${firstSh.end}` : '';
+                const nTitle = addedShifts.length === 1
+                    ? '🚆 Neue Schicht zugewiesen'
+                    : `🚆 ${addedShifts.length} neue Schichten zugewiesen`;
+                const nBody = addedShifts.length === 1
+                    ? `${firstSh.customer || 'Schicht'}${dt1 ? ' · ' + dt1 : ''}${tm1 ? ' (' + tm1 + ')' : ''}`
+                    : `Ab ${dt1 || 'sofort'} (${firstSh.customer || 'Dienstplan'}) – bitte im Kalender prüfen.`;
+                pushNativeShiftAlertToCloud(empId, nTitle, nBody, firstSh.id);
+            }
             pendingRosterShifts = [];
             document.getElementById('roster-preview-box').classList.add('hidden');
             if (isChefRole()) {
@@ -32916,9 +33129,240 @@ out center tags;`;
             }
         }
 
+        function getLearnedCarRouteForShift(empId, targetStationStr) {
+            if (!empId || !targetStationStr) return null;
+            const lm = ensureLearningMemory();
+            const map = lm.carRoutes || {};
+            const stObj = resolveStationByCodeOrLabel(targetStationStr);
+            const codeKey = `${empId}::${((stObj && stObj.c) || String(targetStationStr).trim().toUpperCase().slice(0, 18))}`;
+            if (map[codeKey]) return map[codeKey];
+            const lowTarget = String(targetStationStr).trim().toLowerCase();
+            const keys = Object.keys(map);
+            for (let i = 0; i < keys.length; i++) {
+                if (!keys[i].startsWith(empId + '::')) continue;
+                const rec = map[keys[i]];
+                if (rec && rec.to && String(rec.to).trim().toLowerCase() === lowTarget) return rec;
+            }
+            return null;
+        }
+
+        function applyLearnedCarRouteIfAvailable(forceEvenIfUnchecked) {
+            const empId = isChefRole()
+                ? ((document.getElementById('shift-employee-select') && document.getElementById('shift-employee-select').value) || 'emp_dario')
+                : (currentUser ? currentUser.id : 'emp_dario');
+            const shiftFrom = ((document.getElementById('shift-from') || {}).value || '').trim();
+            const shiftTo = ((document.getElementById('shift-to') || {}).value || '').trim();
+            const learned = getLearnedCarRouteForShift(empId, shiftFrom) || getLearnedCarRouteForShift(empId, shiftTo);
+            const cuEl = document.getElementById('shift-car-used');
+            const cfEl = document.getElementById('shift-car-from');
+            const ctoEl = document.getElementById('shift-car-to');
+            const ckmEl = document.getElementById('shift-car-km');
+            const cminEl = document.getElementById('shift-car-min');
+            const crtEl = document.getElementById('shift-car-roundtrip');
+            const csb = document.getElementById('shift-car-source-badge');
+            const cnb = document.getElementById('shift-car-note');
+            if (!learned) return false;
+            if (forceEvenIfUnchecked && learned.count >= 2 && cuEl && !cuEl.checked) {
+                cuEl.checked = true;
+                const box = document.getElementById('shift-car-fields');
+                if (box) box.classList.remove('hidden');
+            }
+            if (cuEl && cuEl.checked) {
+                if (cfEl && !cfEl.value.trim()) cfEl.value = learned.from || '';
+                if (ctoEl && !ctoEl.value.trim()) ctoEl.value = learned.to || '';
+                const isRt = learned.roundTrip !== false;
+                if (crtEl) crtEl.checked = isRt;
+                const mult = isRt ? 2 : 1;
+                if (ckmEl && !Number(ckmEl.value) && learned.oneWayKm > 0) {
+                    ckmEl.value = String(Number((learned.oneWayKm * mult).toFixed(1)));
+                }
+                if (cminEl && !Number(cminEl.value) && learned.oneWayMin > 0) {
+                    cminEl.value = String(Math.round(learned.oneWayMin * mult));
+                }
+                if (csb) { csb.textContent = '🧠 Gelernt'; csb.classList.remove('hidden'); }
+                if (cnb && !cnb.textContent.trim()) {
+                    cnb.textContent = `🧠 Gelernte PKW-Strecke (${learned.from} ↔ ${learned.to}${isRt ? ' · Hin- & Rückfahrt' : ' · einfach'})`;
+                    cnb.classList.remove('hidden');
+                }
+                updateShiftVmaLivePreview();
+                updateShiftExtrasSummaryBadge();
+                return true;
+            }
+            return false;
+        }
+
+        function toggleShiftCarRoundTrip(isRoundTrip) {
+            const ckmEl = document.getElementById('shift-car-km');
+            const cminEl = document.getElementById('shift-car-min');
+            const curKm = Number((ckmEl && ckmEl.value) || 0);
+            const curMin = Number((cminEl && cminEl.value) || 0);
+            if (curKm > 0) {
+                ckmEl.value = String(Number((isRoundTrip ? curKm * 2 : curKm / 2).toFixed(1)));
+            }
+            if (curMin > 0) {
+                cminEl.value = String(Math.max(5, Math.round(isRoundTrip ? curMin * 2 : curMin / 2)));
+            }
+            const cnb = document.getElementById('shift-car-note');
+            if (cnb && curKm > 0) {
+                const oneW = isRoundTrip ? (Number(ckmEl.value) / 2) : Number(ckmEl.value);
+                cnb.textContent = isRoundTrip
+                    ? `🔁 Hin- & Rückfahrt: 2 × ${oneW.toFixed(1)} km = ${ckmEl.value} km (${cminEl ? cminEl.value : '?'} Min. gesamt)`
+                    : `➡️ Einfache Fahrt: ${ckmEl.value} km (${cminEl ? cminEl.value : '?'} Min.)`;
+                cnb.classList.remove('hidden');
+            }
+            updateShiftVmaLivePreview();
+            updateShiftExtrasSummaryBadge();
+        }
+
+        const RT_GEO_CACHE_KEY = 'red_railtime_geo_cache_v1';
+        function loadPlaceGeoCache() {
+            try { return JSON.parse(localStorage.getItem(RT_GEO_CACHE_KEY) || '{}') || {}; } catch (e) { return {}; }
+        }
+        function savePlaceGeoCache(obj) {
+            try {
+                const keys = Object.keys(obj || {});
+                if (keys.length > 200) {
+                    keys.sort((a, b) => ((obj[a] && obj[a].ts) || 0) - ((obj[b] && obj[b].ts) || 0))
+                        .slice(0, keys.length - 160).forEach(k => delete obj[k]);
+                }
+                localStorage.setItem(RT_GEO_CACHE_KEY, JSON.stringify(obj));
+            } catch (e) {}
+        }
+
+        async function geocodeAddressOrPlaceDE(rawQuery) {
+            const q = String(rawQuery || '').trim();
+            if (!q) return null;
+            const key = q.toLowerCase().replace(/\s+/g, ' ');
+            const cache = loadPlaceGeoCache();
+            if (cache[key] && typeof cache[key].lat === 'number' && typeof cache[key].lng === 'number') {
+                return cache[key];
+            }
+            // 1) Online-Geocoding für echte Orte, Postleitzahlen & Straßen in Deutschland (OpenStreetMap Nominatim)
+            if (navigator.onLine) {
+                try {
+                    const ctrl = new AbortController();
+                    const tid = setTimeout(() => ctrl.abort(), 5000);
+                    const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=de&limit=1&q=${encodeURIComponent(q)}`;
+                    const resp = await fetch(url, { headers: { 'Accept-Language': 'de' }, signal: ctrl.signal });
+                    clearTimeout(tid);
+                    if (resp.ok) {
+                        const arr = await resp.json();
+                        if (Array.isArray(arr) && arr[0] && arr[0].lat && arr[0].lon) {
+                            const hit = {
+                                lat: Number(arr[0].lat),
+                                lng: Number(arr[0].lon),
+                                label: String(arr[0].display_name || q).split(',').slice(0, 2).join(', ').trim(),
+                                ts: Date.now()
+                            };
+                            cache[key] = hit;
+                            savePlaceGeoCache(cache);
+                            return hit;
+                        }
+                    }
+                } catch (e) {}
+            }
+            // 2) Offline-Fallback über lokale Betriebsstellen-Koordinaten (falls Ort/Bahnhof lokal bekannt)
+            const st = resolveStationByCodeOrLabel(q);
+            if (st && st.lat != null && st.lng != null) {
+                return { lat: Number(st.lat), lng: Number(st.lng), label: st.n || q };
+            }
+            return null;
+        }
+
+        async function autoCalcShiftCarRoute(showFeedback) {
+            const cfEl = document.getElementById('shift-car-from');
+            const ctoEl = document.getElementById('shift-car-to');
+            const ckmEl = document.getElementById('shift-car-km');
+            const cminEl = document.getElementById('shift-car-min');
+            const crtEl = document.getElementById('shift-car-roundtrip');
+            const cnb = document.getElementById('shift-car-note');
+            const csb = document.getElementById('shift-car-source-badge');
+            const fromStr = (cfEl && cfEl.value || '').trim();
+            const toStr = (ctoEl && ctoEl.value || '').trim();
+            if (!fromStr || !toStr || fromStr.toLowerCase() === toStr.toLowerCase()) {
+                if (showFeedback) showToast('Bitte zuerst „Von“ und „Nach“ (Ort, PLZ oder Adresse) angeben.', 'info');
+                return;
+            }
+            const isRt = !crtEl || crtEl.checked;
+            const mult = isRt ? 2 : 1;
+
+            if (showFeedback && cnb) {
+                cnb.textContent = '⏳ Suche Orte/PLZ & berechne Straßenroute...';
+                cnb.classList.remove('hidden');
+            }
+
+            const [p1, p2] = await Promise.all([
+                geocodeAddressOrPlaceDE(fromStr),
+                geocodeAddressOrPlaceDE(toStr)
+            ]);
+
+            let oneWayKm = 0;
+            let oneWayMin = 0;
+            if (p1 && p2 && p1.lat != null && p2.lat != null) {
+                const airKm = haversineKm(p1.lat, p1.lng, p2.lat, p2.lng);
+                oneWayKm = Math.max(1.5, Number((airKm * 1.24).toFixed(1)));
+                const avgKmh = oneWayKm > 55 ? 82 : (oneWayKm > 20 ? 64 : 46);
+                oneWayMin = Math.max(5, Math.round(((oneWayKm / avgKmh) * 60) / 5) * 5);
+
+                if (navigator.onLine) {
+                    try {
+                        const ctrl = new AbortController();
+                        const tid = setTimeout(() => ctrl.abort(), 5000);
+                        const url = `https://router.project-osrm.org/route/v1/driving/${p1.lng},${p1.lat};${p2.lng},${p2.lat}?overview=false`;
+                        const resp = await fetch(url, { signal: ctrl.signal });
+                        clearTimeout(tid);
+                        if (resp.ok) {
+                            const j = await resp.json();
+                            const rt0 = j && Array.isArray(j.routes) && j.routes[0];
+                            if (rt0 && rt0.distance > 200 && rt0.duration > 60) {
+                                oneWayKm = Number((rt0.distance / 1000).toFixed(1));
+                                oneWayMin = Math.max(5, Math.round(rt0.duration / 60));
+                            }
+                        }
+                    } catch (e) {}
+                }
+            }
+
+            if (oneWayKm > 0) {
+                const totKm = Number((oneWayKm * mult).toFixed(1));
+                const totMin = Math.round(oneWayMin * mult);
+                if (ckmEl) ckmEl.value = String(totKm);
+                if (cminEl) cminEl.value = String(totMin);
+                if (csb && !csb.textContent.trim()) { csb.textContent = '🧭 Auto'; csb.classList.remove('hidden'); }
+                if (cnb) {
+                    cnb.textContent = isRt
+                        ? `🧭 Straßenroute (Hin- & Rückfahrt): 2 × ${oneWayKm} km = ${totKm} km · ca. ${totMin} Min. gesamt`
+                        : `🧭 Straßenroute (einfach): ${totKm} km · ca. ${totMin} Min.`;
+                    cnb.classList.remove('hidden');
+                }
+                updateShiftVmaLivePreview();
+                updateShiftExtrasSummaryBadge();
+                if (showFeedback) showToast(`🚗 PKW berechnet: ${totKm} km · ca. ${totMin} Min.`, 'success');
+            } else if (showFeedback) {
+                if (cnb) cnb.classList.add('hidden');
+                showToast('ℹ️ Ort/PLZ konnte gerade nicht gefunden werden (offline?) – km bitte kurz selbst eintragen.', 'info');
+            }
+        }
+
         function toggleShiftCarFields(checked) {
             const box = document.getElementById('shift-car-fields');
             if (box) box.classList.toggle('hidden', !checked);
+            if (checked) {
+                const applied = applyLearnedCarRouteIfAvailable(false);
+                if (!applied) {
+                    const empId = isChefRole()
+                        ? ((document.getElementById('shift-employee-select') && document.getElementById('shift-employee-select').value) || 'emp_dario')
+                        : (currentUser ? currentUser.id : 'emp_dario');
+                    const cfEl = document.getElementById('shift-car-from');
+                    const ctoEl = document.getElementById('shift-car-to');
+                    const hi = getEmployeeHomeInfo(empId);
+                    if (cfEl && !cfEl.value.trim()) cfEl.value = hi.homeCity || hi.homeStation || '';
+                    if (ctoEl && !ctoEl.value.trim()) ctoEl.value = ((document.getElementById('shift-from') || {}).value || '').trim();
+                    if (cfEl && cfEl.value.trim() && ctoEl && ctoEl.value.trim()) {
+                        autoCalcShiftCarRoute(false);
+                    }
+                }
+            }
         }
 
         function calcShiftBilling(s) {
@@ -33596,13 +34040,27 @@ out center tags;`;
             if (!ids.size) { showToast('Keine Schichten ausgewählt.', 'info'); return; }
             const now = Date.now();
             let moved = 0;
+            const movedShifts = [];
             (appState.shifts || []).forEach(s => {
                 if (s && ids.has(s.id) && s.employeeId !== toEmp) {
                     s.employeeId = toEmp;
                     s.updatedAt = now;
+                    movedShifts.push(s);
                     moved++;
                 }
             });
+            if (movedShifts.length > 0 && currentUser && toEmp !== currentUser.id) {
+                movedShifts.forEach(sh => {
+                    pushEmployeeNotification(toEmp, 'shift_assigned', sh, 'Neu zugewiesen', true);
+                });
+                const fSh = movedShifts[0];
+                const dt1 = fSh.date ? fmtDateDE(fSh.date) : '';
+                const nTitle = movedShifts.length === 1 ? '🚆 Neue Schicht zugewiesen' : `🚆 ${movedShifts.length} neue Schichten zugewiesen`;
+                const nBody = movedShifts.length === 1
+                    ? `${fSh.customer || 'Schicht'}${dt1 ? ' · ' + dt1 : ''}${fSh.start && fSh.end ? ' (' + fSh.start + '–' + fSh.end + ')' : ''}`
+                    : `Dir wurden ${movedShifts.length} Schichten im Kalender zugewiesen.`;
+                pushNativeShiftAlertToCloud(toEmp, nTitle, nBody, fSh.id);
+            }
             if (moved > 0) {
                 saveState();
                 renderAll();
@@ -34957,6 +35415,10 @@ out center tags;`;
 
             if (cached && !forceManual && cached.mins >= 10 && (Date.now() - (cached.ts || 0)) < 30 * 86400000) {
                 const cleanCachedSum = normalizeGuestRouteSummary(cached.summary || offEst.modeText);
+                if (cached.trainNumbers && editingShiftActivities[actIdx]) {
+                    editingShiftActivities[actIdx].guestTrainNumbers = cached.trainNumbers;
+                    if (!editingShiftActivities[actIdx].detail) editingShiftActivities[actIdx].detail = cached.trainNumbers;
+                }
                 applyGuestTravelDurationToActivity(actIdx, cached.mins, direction, cleanCachedSum, cached.connDetail || offEst.connDetail || undefined);
                 showToast(`🚄+🚕 Gastfahrt berechnet (${fmtShiftActDur(cached.mins)} · ${cleanCachedSum})`, 'success');
                 return;
@@ -34999,6 +35461,7 @@ Antworte ausschließlich als kompaktes JSON:
   "railMinutes": 65,
   "taxiBusMinutes": 30,
   "routeSummary": "Bahn + Bus/Taxi",
+  "trainNumbers": "RE 1, ICE 519",
   "connectionDetail": "RE 1 (ca. 65 Min.) + Bus/Taxi (ca. 30 Min.)",
   "note": "kurzer Hinweis (max 55 Zeichen)"
 }`;
@@ -35027,19 +35490,33 @@ Antworte ausschließlich als kompaktes JSON:
                         clearCachedGeminiModel();
                         model = await resolveGeminiModel(apiKey, true);
                         res = await run(model);
-                    } else throw e;
+                    } else {
+                        // 1 automatischer Retry bei kurzem Netz-/Timeout-Hänger (damit es direkt beim 1. Anhieb klappt)
+                        await new Promise(r => setTimeout(r, 700));
+                        res = await run(model);
+                    }
                 }
                 if (res && Number(res.totalMinutes) >= 10 && Number(res.totalMinutes) <= 540) {
                     const mins = Math.round(Number(res.totalMinutes) / 5) * 5;
                     const sumTxt = normalizeGuestRouteSummary(res.routeSummary);
-                    const connTxt = String(res.connectionDetail || res.note || '').trim().slice(0, 140);
-                    cache[cacheKey] = { mins, summary: sumTxt, connDetail: connTxt, ts: Date.now() };
+                    const trainNums = String(res.trainNumbers || '').trim().slice(0, 60);
+                    let connTxt = String(res.connectionDetail || res.note || '').trim().slice(0, 140);
+                    if (trainNums && connTxt && !connTxt.toLowerCase().includes(trainNums.split(',')[0].trim().toLowerCase())) {
+                        connTxt = `${trainNums} · ${connTxt}`.slice(0, 140);
+                    } else if (trainNums && !connTxt) {
+                        connTxt = trainNums;
+                    }
+                    cache[cacheKey] = { mins, summary: sumTxt, connDetail: connTxt, trainNumbers: trainNums, ts: Date.now() };
                     saveGuestTravelCache(cache);
                     const liveIdx = editingShiftActivities.indexOf(a);
                     const applyIdx = liveIdx !== -1 ? liveIdx : actIdx;
                     if (editingShiftActivities[applyIdx] && editingShiftActivities[applyIdx].type === 'gastfahrt') {
+                        if (trainNums) {
+                            editingShiftActivities[applyIdx].guestTrainNumbers = trainNums;
+                            if (!editingShiftActivities[applyIdx].detail) editingShiftActivities[applyIdx].detail = trainNums;
+                        }
                         applyGuestTravelDurationToActivity(applyIdx, mins, direction, sumTxt, connTxt || undefined, forceManual ? { clearTaxi: true } : { preserveTaxi: true });
-                        showToast(`🤖 Gastfahrt-Reisezeit: ${fmtShiftActDur(mins)} (${sumTxt})`, 'success');
+                        showToast(`🤖 Gastfahrt-Reisezeit: ${fmtShiftActDur(mins)} (${trainNums ? trainNums + ' · ' : ''}${sumTxt})`, 'success');
                     }
                 }
             } catch (e) {
@@ -36625,6 +37102,7 @@ Antworte ausschließlich als kompaktes JSON:
             const ctoEl = document.getElementById('shift-car-to'); if (ctoEl) ctoEl.value = (ct && ct.to) || '';
             const ckmEl = document.getElementById('shift-car-km'); if (ckmEl) ckmEl.value = (ct && ct.km) ? String(ct.km) : '';
             const cminEl = document.getElementById('shift-car-min'); if (cminEl) cminEl.value = (ct && ct.actualMin) ? String(Math.round(ct.actualMin)) : '';
+            const crtEl = document.getElementById('shift-car-roundtrip'); if (crtEl) crtEl.checked = ct ? (ct.roundTrip !== false) : true;
             const csb = document.getElementById('shift-car-source-badge');
             if (csb) {
                 if (carOn && ct.source) { csb.textContent = ct.source; csb.classList.remove('hidden'); }
@@ -36804,7 +37282,7 @@ Antworte ausschließlich als kompaktes JSON:
                     if (openCnt > 0) wishesDet.open = true;
                 }
             }
-            if (isChef) setSettingsCategoryFilter(currentSettingsCatFilter || 'all');
+            if (isChef) setSettingsCategoryFilter(currentSettingsCatFilter || 'ops');
         }
 
         function ensureChangeRequestsList() {
@@ -37292,7 +37770,32 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
             return appState.notifications;
         }
 
-        function pushEmployeeNotification(targetEmpId, type, shiftObj, noteText) {
+        async function pushNativeShiftAlertToCloud(targetEmpId, title, body, shiftId) {
+            if (!targetEmpId || !currentUser || targetEmpId === currentUser.id) return false;
+            if (!isCloudSyncConfigured() || !isFirebaseRtdbSync() || !appState.cloudSync.enabled || !navigator.onLine) return false;
+            const root = getCloudSyncBaseRoot();
+            if (!root) return false;
+            const ep = appendCloudAuth(`${root}/red_railtime_live/${encodeURIComponent(targetEmpId)}/shiftAlert.json`);
+            try {
+                const payload = {
+                    ts: Date.now(),
+                    title: String(title || '🚆 Neue Schicht zugewiesen'),
+                    body: String(body || 'Dir wurde eine neue Schicht zugewiesen.'),
+                    shiftId: String(shiftId || ''),
+                    fromName: (currentUser && currentUser.name) || 'Chef'
+                };
+                const res = await fetchWithTimeout(ep, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                }, 8000);
+                return Boolean(res && res.ok);
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function pushEmployeeNotification(targetEmpId, type, shiftObj, noteText, skipNativeAlert) {
             if (!targetEmpId || !currentUser || targetEmpId === currentUser.id) return;
             const list = ensureNotificationsList();
             const now = Date.now();
@@ -37312,6 +37815,14 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
             };
             list.unshift(rec);
             if (list.length > 100) list.length = 100;
+            if (!skipNativeAlert) {
+                const dt = rec.shiftDate ? fmtDateDE(rec.shiftDate) : '';
+                const tm = (rec.shiftStart && rec.shiftEnd) ? `${rec.shiftStart}–${rec.shiftEnd}` : '';
+                const isRet = rec.type === 'shift_returned';
+                const nTitle = isRet ? '↩️ Schicht zur Korrektur zurückgegeben' : '🚆 Neue Schicht zugewiesen';
+                const nBody = `${rec.customer || 'Schicht'}${dt ? ' · ' + dt : ''}${tm ? ' (' + tm + ')' : ''}${rec.note ? ' – ' + rec.note : ''}`;
+                pushNativeShiftAlertToCloud(targetEmpId, nTitle, nBody, rec.shiftId);
+            }
         }
 
         function checkAndShowEmployeeNotifications() {
@@ -37502,6 +38013,7 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                     to: ((document.getElementById('shift-car-to') || {}).value || '').trim(),
                     km: Math.max(0, Number((document.getElementById('shift-car-km') || {}).value) || 0),
                     actualMin: Math.max(0, Math.round(Number((document.getElementById('shift-car-min') || {}).value) || 0)),
+                    roundTrip: document.getElementById('shift-car-roundtrip') ? Boolean(document.getElementById('shift-car-roundtrip').checked) : true,
                     source: ((document.getElementById('shift-car-source-badge') || {}).textContent || '').trim() || 'Manuell',
                     note: ((document.getElementById('shift-car-note') || {}).textContent || '').trim()
                 } : { used: false, from: '', to: '', km: 0, source: '', note: '' },
@@ -37511,6 +38023,7 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
             };
             const commitManual = (finalPayload) => {
                 try { recordShiftLearning(finalPayload); } catch (e) {}
+                let savedShiftId = editId || '';
                 if (editId) {
                     const idx = appState.shifts.findIndex(x => x.id === editId);
                     if (idx !== -1) {
@@ -37522,6 +38035,7 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                     }
                 } else {
                     const newShift = Object.assign({ id: genId('sh') }, finalPayload);
+                    savedShiftId = newShift.id;
                     appState.shifts.push(newShift);
                     if (isChefRole() && currentUser && newShift.employeeId && newShift.employeeId !== currentUser.id) {
                         pushEmployeeNotification(newShift.employeeId, 'shift_assigned', newShift, newShift.notes || '');
@@ -37529,6 +38043,9 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                 }
                 const rkSegsAdded = recordRouteKnowledgeFromManualShift(finalPayload, Boolean(editId));
                 saveState(); closeShiftModal(); renderAll();
+                if (savedShiftId && (finalPayload.status === 'erfasst' || finalPayload.submitted)) {
+                    triggerShiftPdfEmailWebhook(savedShiftId);
+                }
                 if (isChefRole() && typeof renderBillingView === 'function') renderBillingView();
                 showToast(
                     rkSegsAdded > 0
@@ -37548,6 +38065,7 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                     const merged = Object.assign({}, payload, {
                         hotelStay: checkedShift.hotelStay || 'auto',
                         vmaType: checkedShift.vmaType,
+                        holidayCheck: checkedShift.holidayCheck || null,
                         mealBreakfast: checkedShift.mealBreakfast,
                         mealLunch: checkedShift.mealLunch,
                         mealDinner: checkedShift.mealDinner,
@@ -37982,6 +38500,152 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
             }
         }
 
+
+        /* ===================== FEIERTAGS- & BUNDESLAND-PRÜFUNG BEI SCHICHTABGABE ===================== */
+        const GERMAN_STATES_ALL = ['BW','BY','BE','BB','HB','HH','HE','MV','NI','NW','RP','SL','SN','ST','SH','TH'];
+        const RIL100_FIRST_TO_STATES = {
+            A: ['HH','SH'], B: ['BE','BB'], D: ['SN'], E: ['NW'], F: ['HE'],
+            H: ['NI','HB'], K: ['NW','RP'], L: ['ST'], M: ['BY'], N: ['BY'],
+            R: ['BW'], S: ['RP','SL'], T: ['BW'], U: ['TH'], W: ['MV']
+        };
+        function inferGermanStatesFromText(rawText) {
+            const txt = String(rawText || '');
+            const found = new Set();
+            const low = txt.toLowerCase();
+            const cityMap = [
+                [/\b(bremen|bremerhaven|hb|hbn|hbg|hbr|hbh|hbhsk|hbhnh)\b/i, 'HB'],
+                [/\b(hamburg|waltershof|dradenau|harburg|maschen|ah|ahw|ahsu|ahar)\b/i, 'HH'],
+                [/\b(oldenburg|varel|wilhelmshaven|emden|leer|hannover|braunschweig|göttingen|osnabrück|cloppenburg|papenburg|westerstede|ocholt|sande|brake|nordenham|hude|delmenhorst|hold|hva|hw|he|hlee|hh|hbrs|hg|ho|hoch|hsan)\b/i, 'NI'],
+                [/\b(fulda|frankfurt|kassel|hanau|gießen|marburg|wiesbaden|offenbach|ffu|ff|fk|fh)\b/i, 'HE'],
+                [/\b(dortmund|duisburg|köln|düsseldorf|essen|bochum|münster|hamm|hagen|oberhausen|bielefeld|rheine|edo|edg|kk|kd|ee|emst|ehm|hr)\b/i, 'NW'],
+                [/\b(münchen|nürnberg|würzburg|augsburg|regensburg|ingolstadt|passau|rosenheim|mh|nn|nwh|ma|nrh)\b/i, 'BY'],
+                [/\b(stuttgart|mannheim|karlsruhe|freiburg|ulm|heilbronn|ts|rm|rk|rf|tu)\b/i, 'BW'],
+                [/\b(berlin|bl|bln|bgs)\b/i, 'BE'],
+                [/\b(potsdam|cottbus|frankfurt \(oder\)|brandenburg)\b/i, 'BB'],
+                [/\b(rostock|schwerin|stralsund|wismar|wr|ws)\b/i, 'MV'],
+                [/\b(leipzig|dresden|chemnitz|zwickau|ll|dh|dc)\b/i, 'SN'],
+                [/\b(magdeburg|halle|dessau|stendal|lm|lh)\b/i, 'ST'],
+                [/\b(erfurt|jena|gera|weimar|eisenach|ue|uj)\b/i, 'TH'],
+                [/\b(kiel|lübeck|flensburg|neumünster|ak|al|af)\b/i, 'SH'],
+                [/\b(mainz|koblenz|trier|ludwigshafen|kaiserslautern|fmz|kko|str|rl)\b/i, 'RP'],
+                [/\b(saarbrücken|neunkirchen|homburg|ssh)\b/i, 'SL']
+            ];
+            cityMap.forEach(([rx, st]) => { if (rx.test(low)) found.add(st); });
+            // Ril-100-Präfix-Fallback für erkannte Großbuchstaben-Kürzel (2–5 Zeichen)
+            if (found.size === 0) {
+                const codes = txt.match(/\b[A-Z]{2,5}\b/g) || [];
+                codes.forEach(c => {
+                    const stList = RIL100_FIRST_TO_STATES[c[0]];
+                    if (stList && stList.length === 1) found.add(stList[0]);
+                });
+            }
+            return Array.from(found);
+        }
+
+        function evaluateShiftHolidayAndStates(shift) {
+            if (!shift || !shift.date) return { isHoliday: false, checked: false };
+            const d1 = shift.date;
+            const d2 = (typeof getShiftEndDate === 'function') ? getShiftEndDate(shift) : d1;
+            const datesToCheck = d2 && d2 !== d1 ? [d1, d2] : [d1];
+
+            // Welche Bundesländer haben an einem der Schichttage einen gesetzlichen Feiertag?
+            const holidayStatesSet = new Set();
+            const holidayDates = [];
+            datesToCheck.forEach(iso => {
+                const hitStates = GERMAN_STATES_ALL.filter(st => isIsoGermanHoliday(iso, st));
+                if (hitStates.length > 0) {
+                    holidayDates.push({ iso, states: hitStates, nationwide: hitStates.length === GERMAN_STATES_ALL.length });
+                    hitStates.forEach(st => holidayStatesSet.add(st));
+                }
+            });
+            if (!holidayDates.length) return { isHoliday: false, checked: false };
+
+            const nationwide = holidayDates.some(h => h.nationwide);
+            // Einsatz-Bundesländer aus Strecke, Aktivitäten, GPS-Stationen (und Fallback Wohnort) bestimmen
+            const routeText = [
+                shift.fromStation || '',
+                shift.toStation || '',
+                ...(Array.isArray(shift.activities) ? shift.activities.map(a => `${a.startLoc || ''} ${a.endLoc || ''} ${a.label || ''}`) : []),
+                ...(Array.isArray(shift.passedStations) ? shift.passedStations.map(p => (typeof p === 'string' ? p : `${p.c || ''} ${p.n || ''}`)) : [])
+            ].join(' ');
+            let workStates = inferGermanStatesFromText(routeText);
+            let sourceNote = workStates.length ? 'aus Strecke/Betriebsstellen' : '';
+            if (!workStates.length) {
+                const hi = typeof getEmployeeHomeInfo === 'function' ? getEmployeeHomeInfo(shift.employeeId) : {};
+                workStates = inferGermanStatesFromText(`${hi.homeCity || ''} ${hi.homeStation || ''}`);
+                if (workStates.length) sourceNote = 'aus Wohnort/Heimatbahnhof (Fallback)';
+            }
+            if (!workStates.length) {
+                const g = getCostGlobals();
+                workStates = [g.sfnHolidayState || 'NI'];
+                sourceNote = 'aus Firmensitz-Standard';
+            }
+
+            const matchingStates = workStates.filter(st => holidayStatesSet.has(st));
+            const eligible = nationwide || matchingStates.length > 0;
+            const totalNetH = typeof calcHours === 'function' ? calcHours(shift) : 0;
+            // Anteilige Schätzung bei länderübergreifender Fahrt an regionalem Feiertag
+            let estHolH = 0;
+            if (eligible) {
+                if (nationwide || matchingStates.length === workStates.length) {
+                    estHolH = Number(totalNetH.toFixed(2));
+                } else {
+                    estHolH = Number(((totalNetH * matchingStates.length) / Math.max(1, workStates.length)).toFixed(2));
+                }
+            }
+
+            const holDateLabels = holidayDates.map(h => fmtDateDE(h.iso)).join(', ');
+            const summary = nationwide
+                ? `Bundeseinheitlicher Feiertag (${holDateLabels}) · Einsatz-Bundesland: ${workStates.join(', ')} (${sourceNote}) → Feiertagszuschlag steht zu (${fmtNum(estHolH)} h).`
+                : (eligible
+                    ? `Regionaler Feiertag (${holDateLabels}) in ${Array.from(holidayStatesSet).join(', ')} · Einsatz in ${workStates.join(', ')} (${sourceNote}) → Feiertagszuschlag für ${matchingStates.join(', ')} (${fmtNum(estHolH)} h, ggf. anteilig prüfen).`
+                    : `Regionaler Feiertag (${holDateLabels}) gilt nur in ${Array.from(holidayStatesSet).join(', ')} · Einsatz war in ${workStates.join(', ')} (${sourceNote}) → kein Feiertagszuschlag.`);
+
+            return {
+                isHoliday: true,
+                checked: true,
+                nationwide,
+                holidayDates: holidayDates.map(h => h.iso),
+                holidayStates: Array.from(holidayStatesSet),
+                workStates,
+                matchingStates,
+                primaryState: matchingStates[0] || workStates[0] || 'NI',
+                eligible,
+                holidayHours: estHolH,
+                summary
+            };
+        }
+
+        function renderShiftCheckHolidayBox(draft) {
+            const box = document.getElementById('ssc-holiday-box');
+            if (!box) return;
+            const hc = (draft && draft.holidayCheck && draft.holidayCheck.checked)
+                ? draft.holidayCheck
+                : evaluateShiftHolidayAndStates(draft);
+            if (!hc || !hc.isHoliday) {
+                box.classList.add('hidden');
+                if (pendingShiftCheck) pendingShiftCheck.holidayCheck = null;
+                return;
+            }
+            if (pendingShiftCheck) pendingShiftCheck.holidayCheck = hc;
+            box.classList.remove('hidden');
+            const badge = document.getElementById('ssc-holiday-badge');
+            const sumEl = document.getElementById('ssc-holiday-summary');
+            const eligEl = document.getElementById('ssc-holiday-eligible');
+            const hrsEl = document.getElementById('ssc-holiday-hours');
+            if (badge) {
+                badge.textContent = hc.eligible
+                    ? (hc.nationwide ? '✅ Bundeseinheitlich' : `✅ Regional (${hc.matchingStates.join('/')})`)
+                    : `ℹ️ Kein Feiertag in ${hc.workStates.join('/')}`;
+                badge.className = hc.eligible
+                    ? 'px-2 py-0.5 rounded-full bg-emerald-900/90 border border-emerald-400/50 text-emerald-100 text-[10px] font-bold'
+                    : 'px-2 py-0.5 rounded-full bg-slate-800 border border-slate-500/50 text-slate-200 text-[10px] font-bold';
+            }
+            if (sumEl) sumEl.textContent = hc.summary;
+            if (eligEl) eligEl.checked = Boolean(hc.eligible);
+            if (hrsEl) hrsEl.value = String(Number(hc.holidayHours || 0));
+        }
+
         async function openShiftPreSubmitCheck(draft, source, onCommit) {
             pendingShiftCheck = { draft: Object.assign({}, draft), source, onCommit, latestResult: null };
             const modal = document.getElementById('shift-submit-check-modal');
@@ -37998,6 +38662,7 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
             const ml = document.getElementById('ssc-meal-lunch'); if (ml) ml.checked = Boolean(draft.mealLunch);
             const md = document.getElementById('ssc-meal-dinner'); if (md) md.checked = Boolean(draft.mealDinner);
             updateShiftCheckVmaPreview();
+            renderShiftCheckHolidayBox(pendingShiftCheck.draft);
 
             const localRes = runLocalShiftPlausibilityCheck(pendingShiftCheck.draft);
             renderShiftCheckModalContent(localRes, null);
@@ -38062,7 +38727,19 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
         function confirmPendingShiftSubmission() {
             if (!pendingShiftCheck) return;
             updateShiftCheckVmaPreview();
-            const { draft, onCommit, latestResult } = pendingShiftCheck;
+            const { draft, onCommit, latestResult, holidayCheck } = pendingShiftCheck;
+            if (holidayCheck && holidayCheck.isHoliday) {
+                const eligEl = document.getElementById('ssc-holiday-eligible');
+                const hrsEl = document.getElementById('ssc-holiday-hours');
+                const isElig = eligEl ? Boolean(eligEl.checked) : Boolean(holidayCheck.eligible);
+                const hHrs = isElig ? Math.max(0, Number((hrsEl && hrsEl.value) || holidayCheck.holidayHours || 0)) : 0;
+                draft.holidayCheck = Object.assign({}, holidayCheck, {
+                    checked: true,
+                    eligible: isElig,
+                    holidayHours: Number(hHrs.toFixed(2)),
+                    summary: holidayCheck.summary
+                });
+            }
             draft.aiCheck = latestResult || { status: 'ok', summary: 'Vor Abgabe geprüft', engine: 'offline', checkedAt: Date.now() };
             pendingShiftCheck = null;
             const modal = document.getElementById('shift-submit-check-modal');
@@ -38918,8 +39595,14 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                 const cutInfo = (orig > 0 && curMin > 0 && curMin < orig) ? ` von ${fmtShiftActDur(orig)} auf ${fmtShiftActDur(curMin)}` : '';
                 const det = a.connDetail ? ` · ${a.connDetail}` : '';
                 txt = `Taxi (manuell gekuerzt${cutInfo}${det})`;
-            } else if (a.connDetail && String(a.connDetail).trim()) {
-                txt = `Verb.: ${String(a.connDetail).trim()}`;
+            } else if ((a.connDetail && String(a.connDetail).trim()) || (a.guestTrainNumbers && String(a.guestTrainNumbers).trim())) {
+                const cDet = String(a.connDetail || '').trim();
+                const gTr = String(a.guestTrainNumbers || '').trim();
+                if (gTr && cDet && !cDet.toLowerCase().includes(gTr.split(',')[0].trim().toLowerCase())) {
+                    txt = `Zug/Verb.: ${gTr} · ${cDet}`;
+                } else {
+                    txt = `Verb.: ${cDet || gTr}`;
+                }
             }
             return (forPdf && txt) ? sanitizePdfText(txt) : txt;
         }
@@ -39746,6 +40429,39 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                 .then(i => showToast(i && i.native ? `📊 Lohn-CSV in ${i.location}` : '📊 Lohn-CSV heruntergeladen!', 'success'));
         }
 
+        function exportDatevPayrollCsv() {
+            if (!isChefRole()) return;
+            const ym = `${currentViewYear}-${String(currentViewMonth + 1).padStart(2, '0')}`;
+            const all = getMonthShiftsAllEmployees();
+            const g = getCostGlobals();
+            const vacs = (appState.vacations || []).filter(v => v && v.status === 'genehmigt' && v.start && v.start.startsWith(ym));
+            const emps = Object.values(EMPLOYEES).filter(e => e && e.active !== false);
+            let csv = '\uFEFFPersonalnummer;Nachname_Vorname;Funktion;Abrechnungsmonat;Schichten_Anz;Ist_Stunden;Soll_Stunden;Differenz_Stunden;SFN_Nacht_Std;SFN_Sonntag_Std;SFN_Feiertag_Std;SFN_Steuerfrei_EUR;SFN_SV_Pflichtig_EUR;VMA_Steuerfrei_EUR;PKW_km;PKW_Erstattung_EUR;Auslagen_Belege_Steuerfrei_EUR;VL_AG_Anteil_EUR;VL_AN_Anteil_EUR;Urlaubstage;Krankheitstage_U1;Hinweis\n';
+            emps.forEach((emp, idx) => {
+                const es = all.filter(s => s.employeeId === emp.id);
+                const c = getEmployeeContract(emp.id);
+                const sfn = calcEmployeeSfnSummaryForShifts(emp.id, es);
+                const sick = calcEmployeeSickDaysInPeriod(emp.id, 'month', currentViewYear, currentViewMonth);
+                const expSum = calcEmployeeExpensesInPeriod(emp.id, 'month', currentViewYear, currentViewMonth, true);
+                const hrs = es.reduce((a, s) => a + calcHours(s), 0);
+                const sollH = Number(c.monthlyTargetHours || 173.33);
+                const diffH = hrs - sollH;
+                const vma = es.reduce((a, s) => a + calcShiftBilling(s).vma, 0);
+                const carKm = es.reduce((a, s) => a + ((s.carTrip && s.carTrip.used) ? (Number(s.carTrip.km) || 0) : 0), 0);
+                const carEur = carKm * g.carKmRate;
+                const sfnFreeEur = Math.max(0, (sfn.totalEur || 0) - (sfn.svLiableEur || 0));
+                const vlAg = c.vlActive ? Number(c.vlEmployer || 0) : 0;
+                const vlAn = c.vlActive ? Number(c.vlEmployee || 0) : 0;
+                const vacDays = vacs.filter(v => v.employeeId === emp.id).reduce((a, v) => a + (Number(v.days) || 0), 0);
+                const pnr = String(idx + 1).padStart(4, '0');
+                const roleLbl = emp.role === 'chef' ? 'Geschaeftsfuehrer' : 'Angestellter';
+                const note = c.vlActive && c.vlProvider ? `VL: ${c.vlProvider} ${c.vlContractNo || ''}`.trim() : '';
+                csv += `"${pnr}";"${(emp.name || '').replace(/"/g, '""')}";"${roleLbl}";"${ym}";${es.length};${fmtNum(hrs)};${fmtNum(sollH)};${fmtNum(diffH)};${fmtNum(sfn.nightH)};${fmtNum(sfn.sundayH)};${fmtNum(sfn.holidayH)};${fmtNum(sfnFreeEur)};${fmtNum(sfn.svLiableEur)};${fmtNum(vma)};${fmtNum(carKm)};${fmtNum(carEur)};${fmtNum(expSum.grossEur)};${fmtNum(vlAg)};${fmtNum(vlAn)};${fmtNum(vacDays)};${fmtNum(sick.days)};"${note.replace(/"/g, '""')}"\n`;
+            });
+            saveOrDownloadFile(`RED_DATEV_Lohn_${ym}.csv`, 'text/csv;charset=utf-8;', csv, 'download')
+                .then(i => showToast(i && i.native ? `🏛️ DATEV-Lohn-CSV in ${i.location}` : '🏛️ DATEV-Lohn-CSV heruntergeladen!', 'success'));
+        }
+
         /* ===================== MITARBEITER-KOSTEN & RENTABILITÄT (TAB 5 & TAB 4 – NUR CHEF) ===================== */
         function getCostGlobals() {
             const g = Object.assign({}, DEFAULT_COST_GLOBALS, appState.costGlobals || {});
@@ -39806,6 +40522,7 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                     : Math.max(0, Number(merged.customAgPct)),
                 sfnAutoEnabled: merged.sfnAutoEnabled !== false,
                 sfnNightPct: Math.max(0, Number(merged.sfnNightPct != null ? merged.sfnNightPct : 25)),
+                sfnDeepNightPct: Math.max(0, Number(merged.sfnDeepNightPct != null ? merged.sfnDeepNightPct : (merged.sfnNightPct != null ? merged.sfnNightPct : 25))),
                 sfnSundayPct: Math.max(0, Number(merged.sfnSundayPct != null ? merged.sfnSundayPct : 50)),
                 sfnHolidayPct: Math.max(0, Number(merged.sfnHolidayPct != null ? merged.sfnHolidayPct : 100)),
                 sfnMonthly: Math.max(0, Number(merged.sfnMonthly) || 0),
@@ -39926,8 +40643,11 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
             const nEndMin = g.sfnNightEnd * 60;
             const isNightMinute = m => (nStartMin > nEndMin) ? (m >= nStartMin || m < nEndMin) : (m >= nStartMin && m < nEndMin);
 
-            let nightMin = 0, sundayMin = 0, holidayMin = 0;
+            let nightMin = 0, deepNightMin = 0, sundayMin = 0, holidayMin = 0;
             const startMs = startDt.getTime();
+            const startedBeforeMidnight = (startParts[0] >= 12 || startParts[0] > 0) && (endIso !== s.date || startParts[0] >= 20);
+            const hc = (s.holidayCheck && typeof s.holidayCheck === 'object') ? s.holidayCheck : null;
+            const effState = (hc && hc.primaryState) ? hc.primaryState : g.sfnHolidayState;
             let curDayKey = '', curIsHol = false, curIsSun = false;
 
             for (let i = 0; i < totalMin; i++) {
@@ -39935,26 +40655,38 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                 const dk = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
                 if (dk !== curDayKey) {
                     curDayKey = dk;
-                    curIsHol = isIsoGermanHoliday(dk, g.sfnHolidayState);
+                    if (hc && hc.checked && hc.eligible === false) {
+                        curIsHol = false;
+                    } else {
+                        curIsHol = isIsoGermanHoliday(dk, effState);
+                    }
                     curIsSun = !curIsHol && cur.getDay() === 0;
                 }
                 const mod = cur.getHours() * 60 + cur.getMinutes();
                 const isN = isNightMinute(mod);
+                const isDeepN = isN && startedBeforeMidnight && mod >= 0 && mod < 240;
                 if (g.sfnStackNight) {
-                    if (isN) nightMin++;
+                    if (isDeepN) deepNightMin++;
+                    else if (isN) nightMin++;
                     if (curIsHol) holidayMin++;
                     else if (curIsSun) sundayMin++;
                 } else {
                     if (curIsHol) holidayMin++;
                     else if (curIsSun) sundayMin++;
+                    else if (isDeepN) deepNightMin++;
                     else if (isN) nightMin++;
                 }
             }
 
-            const nightH = (nightMin / 60) * paidRatio;
+            const stdNightH = (nightMin / 60) * paidRatio;
+            const deepNightH = (deepNightMin / 60) * paidRatio;
+            const nightH = stdNightH + deepNightH;
             const sundayH = (sundayMin / 60) * paidRatio;
-            const holidayH = (holidayMin / 60) * paidRatio;
-            const nightEur = nightH * baseHourly * (ec.sfnNightPct / 100);
+            const holidayH = (hc && hc.checked && hc.eligible && typeof hc.holidayHours === 'number' && hc.holidayHours >= 0)
+                ? hc.holidayHours
+                : ((holidayMin / 60) * paidRatio);
+            const deepPct = Number(ec.sfnDeepNightPct != null ? ec.sfnDeepNightPct : ec.sfnNightPct);
+            const nightEur = (stdNightH * baseHourly * (ec.sfnNightPct / 100)) + (deepNightH * baseHourly * (deepPct / 100));
             const sundayEur = sundayH * baseHourly * (ec.sfnSundayPct / 100);
             const holidayEur = holidayH * baseHourly * (ec.sfnHolidayPct / 100);
             const totalEur = nightEur + sundayEur + holidayEur;
@@ -39962,7 +40694,7 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                 ? ((baseHourly - g.sfnSvCapHourly) / baseHourly)
                 : 0;
             const svLiableEur = totalEur * svExcessRatio;
-            return { nightH, sundayH, holidayH, nightEur, sundayEur, holidayEur, totalEur, svLiableEur, baseHourly };
+            return { nightH, deepNightH, sundayH, holidayH, nightEur, sundayEur, holidayEur, totalEur, svLiableEur, baseHourly };
         }
 
         function calcEmployeeSfnSummaryForShifts(empId, shifts) {
@@ -40147,10 +40879,14 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                             </label>
                             <span class="text-[10px] text-sky-300/75 font-mono">${g.sfnNightStart}:00–${String(g.sfnNightEnd).padStart(2,'0')}:00</span>
                         </div>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
                             <div>
                                 <label class="block text-[10px] text-sky-200/75 mb-0.5">Nacht (%)</label>
                                 <input id="ec-sfnn-${emp.id}" type="number" min="0" max="150" step="1" value="${ec.sfnNightPct}" class="pro-input w-full px-2 py-1 rounded-lg text-xs font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-indigo-300 mb-0.5" title="Tiefe Nachtstunden 00:00–04:00 Uhr bei Dienstbeginn vor 00:00 Uhr (§ 3b EStG: bis 40 % steuerfrei; Standard: 25 %)">Tiefe N. 0–4h (%)</label>
+                                <input id="ec-sfndn-${emp.id}" type="number" min="0" max="150" step="1" value="${ec.sfnDeepNightPct}" title="Standard 25 % – optional bis 40 % steuerfrei (§ 3b Abs. 3 EStG)" class="pro-input w-full px-2 py-1 rounded-lg text-xs font-mono">
                             </div>
                             <div>
                                 <label class="block text-[10px] text-sky-200/75 mb-0.5">Sonntag (%)</label>
@@ -40227,6 +40963,7 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                     customAgPct: agRawVal === '' ? null : Math.max(0, parseFloat(agRawVal) || 0),
                     sfnAutoEnabled: sfnAutoEl ? sfnAutoEl.checked : true,
                     sfnNightPct: Math.max(0, num('ec-sfnn-' + eid, 25)),
+                    sfnDeepNightPct: Math.max(0, num('ec-sfndn-' + eid, 25)),
                     sfnSundayPct: Math.max(0, num('ec-sfns-' + eid, 50)),
                     sfnHolidayPct: Math.max(0, num('ec-sfnh-' + eid, 100)),
                     sfnMonthly: Math.max(0, num('ec-sfn-' + eid, 0)),
@@ -40601,6 +41338,46 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
             return { mode, year, monthIdx, ym, periodLabel, monthFactor, includePlanned, includeOvertime, g, rows, evuRows, totals, gmbhFixedTotal, ebt, ebtMarginPct };
         }
 
+        let currentProfitSubView = 'team';
+        function setProfitSubView(view) {
+            currentProfitSubView = view || 'team';
+            const teamEl = document.getElementById('profit-panel-team');
+            const evuEl = document.getElementById('profit-evu-details');
+            const yrEl = document.getElementById('profit-yearly-details');
+            const simEl = document.getElementById('profit-sim-details');
+            const showTeam = (currentProfitSubView === 'team' || currentProfitSubView === 'all');
+            const showEvu = (currentProfitSubView === 'evu' || currentProfitSubView === 'all');
+            const showTrend = (currentProfitSubView === 'trend' || currentProfitSubView === 'all');
+            if (teamEl) teamEl.classList.toggle('hidden', !showTeam);
+            if (evuEl) { evuEl.classList.toggle('hidden', !showEvu); if (showEvu) evuEl.open = true; }
+            if (yrEl) { yrEl.classList.toggle('hidden', !showTrend); if (showTrend) yrEl.open = true; }
+            if (simEl) { simEl.classList.toggle('hidden', !showTrend); if (showTrend) simEl.open = true; }
+            const cfg = [
+                ['btn-profit-sub-team', 'team', 'bg-emerald-600 text-white shadow', 'bg-[#061229] border border-sky-400/25 text-sky-200 hover:text-white'],
+                ['btn-profit-sub-evu', 'evu', 'bg-sky-600 text-white shadow', 'bg-[#061229] border border-sky-400/25 text-sky-200 hover:text-white'],
+                ['btn-profit-sub-trend', 'trend', 'bg-indigo-600 text-white shadow', 'bg-[#061229] border border-indigo-400/25 text-indigo-200 hover:text-white'],
+                ['btn-profit-sub-all', 'all', 'bg-sky-600 text-white shadow', 'bg-[#061229] border border-sky-400/20 text-sky-300/85 hover:text-white']
+            ];
+            cfg.forEach(([id, key, actCls, inactCls]) => {
+                const b = document.getElementById(id);
+                if (!b) return;
+                const isAct = currentProfitSubView === key;
+                const base = key === 'all' ? 'px-3 py-2 rounded-xl text-xs transition shrink-0' : 'flex-1 min-w-[130px] px-3 py-2 rounded-xl text-xs sm:text-sm transition';
+                b.className = `${base} ${isAct ? 'font-extrabold ' + actCls : 'font-bold ' + inactCls}`;
+            });
+        }
+
+        function toggleAllProfitCardDetails() {
+            const btn = document.getElementById('btn-profit-toggle-all-details');
+            const currentlyOpen = btn && btn.dataset.open === '1';
+            const nextOpen = !currentlyOpen;
+            document.querySelectorAll('#profit-cards-container details.profit-card-details').forEach(d => { d.open = nextOpen; });
+            if (btn) {
+                btn.dataset.open = nextOpen ? '1' : '0';
+                btn.textContent = nextOpen ? '📁 Alle Details zuklappen' : '📂 Alle Details aufklappen';
+            }
+        }
+
         function renderProfitabilityView() {
             if (!isChefRole()) return;
             const mp = document.getElementById('profit-month-picker');
@@ -40639,6 +41416,73 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                 rose: 'bg-rose-950/90 border-rose-400/50 text-rose-200',
                 slate: 'bg-slate-800/90 border-slate-500/40 text-slate-300'
             };
+
+            const ovBox = document.getElementById('profit-overview-table');
+            if (ovBox) {
+                if (!rows.length) {
+                    ovBox.innerHTML = '<div class="p-3 text-xs text-sky-300/75">Keine Mitarbeiter im gewählten Filter vorhanden.</div>';
+                } else {
+                    const totMarginCls = totals.marginPct >= g.marginGreenPct ? 'text-emerald-300' : (totals.marginPct >= g.marginYellowPct ? 'text-amber-300' : 'text-rose-300');
+                    ovBox.innerHTML = `
+                        <div class="px-3.5 py-2 bg-[#07152e] border-b border-sky-400/20 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-white">📋 Mitarbeiter-Übersicht auf einen Blick (${rows.length})</span>
+                            <span class="text-[10px] text-sky-300/80">${escapeHtml(periodLabel)}</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b border-sky-400/15 text-[10px] text-sky-300/80 uppercase tracking-wider bg-[#051024]/80">
+                                        <th class="py-2 px-3">Mitarbeiter</th>
+                                        <th class="py-2 px-2 text-right">Std.</th>
+                                        <th class="py-2 px-2 text-right text-emerald-300">Bringt</th>
+                                        <th class="py-2 px-2 text-right text-rose-300">Kostet</th>
+                                        <th class="py-2 px-2 text-right">Ergebnis</th>
+                                        <th class="py-2 px-2 text-right">Marge</th>
+                                        <th class="py-2 px-3 text-right">Sätze</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-sky-400/10">
+                                    ${rows.map(r => {
+                                        const dot = r.notYetActive ? '📅' : (r.statusColor === 'emerald' ? '🟢' : (r.statusColor === 'amber' ? '🟡' : (r.statusColor === 'rose' ? '🔴' : '⚪')));
+                                        const mCls = r.notYetActive ? 'text-slate-400' : (r.statusColor === 'emerald' ? 'text-emerald-300' : (r.statusColor === 'amber' ? 'text-amber-300' : (r.statusColor === 'rose' ? 'text-rose-300' : 'text-slate-400')));
+                                        return `<tr class="hover:bg-sky-950/35 transition">
+                                            <td class="py-2 px-3 font-bold text-white whitespace-nowrap">
+                                                <span>${dot} ${escapeHtml(r.emp.name)}</span>
+                                                ${!r.hasWageConfigured ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-400/40 text-amber-200 text-[9px] font-bold">0 € Gehalt</span>' : ''}
+                                            </td>
+                                            <td class="py-2 px-2 text-right font-mono text-sky-200 whitespace-nowrap">${fmtNum(r.istHours)} h</td>
+                                            <td class="py-2 px-2 text-right font-mono font-bold text-emerald-300 whitespace-nowrap">${fmtNum(r.revNet)} €</td>
+                                            <td class="py-2 px-2 text-right font-mono font-bold text-rose-300 whitespace-nowrap">${fmtNum(r.totalCost)} €</td>
+                                            <td class="py-2 px-2 text-right font-mono font-extrabold whitespace-nowrap ${r.profit >= 0 ? 'text-emerald-300' : 'text-rose-400'}">${r.profit >= 0 ? '+' : ''}${fmtNum(r.profit)} €</td>
+                                            <td class="py-2 px-2 text-right font-mono font-bold whitespace-nowrap ${mCls}">${r.notYetActive ? 'ab ' + r.ec.activeFromMonth : fmtNum(r.marginPct) + ' %'}</td>
+                                            <td class="py-2 px-3 text-right whitespace-nowrap">
+                                                <button type="button" onclick="openSettingsSectionByTargetId('ec-gross-${r.emp.id}')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-sky-400/30 text-[10px] font-bold text-sky-100">⚙️</button>
+                                            </td>
+                                        </tr>`;
+                                    }).join('')}
+                                </tbody>
+                                <tfoot>
+                                    <tr class="border-t border-sky-400/25 bg-[#07152e]/90 font-extrabold">
+                                        <td class="py-2 px-3 text-white">Gesamt (${rows.length})</td>
+                                        <td class="py-2 px-2 text-right font-mono text-white">${fmtNum(totals.istHours)} h</td>
+                                        <td class="py-2 px-2 text-right font-mono text-emerald-300">${fmtNum(totals.revNet)} €</td>
+                                        <td class="py-2 px-2 text-right font-mono text-rose-300">${fmtNum(totals.totalCost)} €</td>
+                                        <td class="py-2 px-2 text-right font-mono ${totals.profit >= 0 ? 'text-emerald-300' : 'text-rose-400'}">${totals.profit >= 0 ? '+' : ''}${fmtNum(totals.profit)} €</td>
+                                        <td class="py-2 px-2 text-right font-mono ${totMarginCls}">${fmtNum(totals.marginPct)} %</td>
+                                        <td class="py-2 px-3"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>`;
+                }
+            }
+
+            const defaultDetailsOpen = false;
+            const toggleAllBtn = document.getElementById('btn-profit-toggle-all-details');
+            if (toggleAllBtn) {
+                toggleAllBtn.textContent = defaultDetailsOpen ? '📁 Alle Details zuklappen' : '📂 Alle Details aufklappen';
+                toggleAllBtn.dataset.open = defaultDetailsOpen ? '1' : '0';
+            }
 
             const box = document.getElementById('profit-cards-container');
             if (!box) return;
@@ -40740,7 +41584,12 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-1 text-xs">
+                    <details ${defaultDetailsOpen ? 'open' : ''} class="rt-acc profit-card-details pt-1 border-t border-sky-400/15">
+                        <summary class="cursor-pointer flex items-center justify-between gap-2 text-[11px] font-bold text-sky-300 hover:text-white select-none py-1">
+                            <span>📋 Aufschlüsselung Ertrag &amp; Kosten (${r.shiftsCount} Schichten · ${fmtNum(r.istHours)} h · ${fmtNum(r.costPerIstH)} €/h)</span>
+                            <span class="rt-chev text-sky-300">▾</span>
+                        </summary>
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-2 text-xs">
                         <div class="p-3 rounded-xl bg-[#040c1b] border border-emerald-400/20 space-y-1.5">
                             <div class="text-[11px] font-extrabold text-emerald-300">💶 Was er bringt (Ertrag Netto)</div>
                             <div class="grid grid-cols-2 gap-y-1 text-[11px]">
@@ -40765,7 +41614,8 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                             ${extraListHtml}
                             ${sickListHtml}
                         </div>
-                    </div>
+                        </div>
+                    </details>
                 </div>`;
             }).join('');
 
@@ -46835,13 +47685,19 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
             grid.innerHTML = list.map(emp => {
                 const c = getEmployeeContract(emp.id);
                 const pw = getEmployeePassword(emp.id);
+                const ec = getEmployeeCostConfig(emp.id);
+                const hasWage = (ec.payType === 'hourly' ? ec.hourlyWage : ec.grossMonthly) > 0;
+                const wageChip = hasWage
+                    ? `<button type="button" onclick="openSettingsSectionByTargetId('ec-gross-${escapeHtml(emp.id)}')" class="px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-950/90 border border-emerald-400/40 text-emerald-200 hover:border-emerald-300">${ec.payType === 'hourly' ? fmtNum(ec.hourlyWage) + ' €/h' : fmtNum(ec.grossMonthly) + ' €/Mon.'}</button>`
+                    : `<button type="button" onclick="openSettingsSectionByTargetId('ec-gross-${escapeHtml(emp.id)}')" class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-950/85 border border-amber-400/45 text-amber-200 hover:border-amber-300">⚠️ Gehalt offen</button>`;
                 const isChef = emp.id === 'emp_dario' || emp.role === 'chef';
                 return `<div class="p-3.5 rounded-xl bg-[#051024]/80 border ${isChef ? 'border-amber-400/35' : 'border-sky-400/25'} space-y-2.5">
                     <div class="flex flex-wrap items-start justify-between gap-2">
                         <div class="min-w-0">
-                            <div class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                            <div class="text-xs font-extrabold text-white flex flex-wrap items-center gap-1.5">
                                 <span>${isChef ? '👑' : '🚆'} ${escapeHtml(emp.name)}</span>
                                 <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold ${isChef ? 'bg-amber-900/70 text-amber-200 border border-amber-400/40' : 'bg-sky-900/70 text-sky-200 border border-sky-400/30'}">${isChef ? 'Chef' : 'Lokführer'}</span>
+                                ${wageChip}
                             </div>
                             <div class="text-[10px] font-mono text-sky-200/80 truncate mt-0.5">${escapeHtml(emp.email || '')}${emp.resetEmail ? ` · Reset: ${escapeHtml(emp.resetEmail)}` : ''}</div>
                             <div class="text-[10px] text-emerald-300/90 truncate mt-0.5">${emp.homeCity || emp.homeStation ? `🏠 ${escapeHtml(emp.homeCity || 'Wohnort offen')}${emp.homeStation ? ` · 🚉 ${escapeHtml(emp.homeStation)}` : ''}` : '<span class="text-amber-300/90">🏠 Wohnort noch nicht hinterlegt (für VMA)</span>'}</div>
@@ -46870,9 +47726,15 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                             <input id="ec-pw-${escapeHtml(emp.id)}" type="text" value="${escapeHtml(pw)}" class="pro-input w-full px-2 py-1 rounded text-[11px] font-mono">
                         </div>
                     </div>
-                    <div class="space-y-1.5 pt-1.5 border-t border-sky-400/15">
-                        <div class="text-[10px] font-bold text-sky-200/75">⚙️ Freigaben für ${escapeHtml(emp.name.split(' ')[0])} (1-Tipp AN/AUS):</div>
-                        <div class="flex flex-wrap gap-1.5">
+                    <details class="rt-acc pt-1.5 border-t border-sky-400/15">
+                        <summary class="cursor-pointer flex items-center justify-between gap-2 text-[10px] font-bold text-sky-200/85 hover:text-white select-none">
+                            <span>⚙️ Freigaben für ${escapeHtml(emp.name.split(' ')[0])} (BahnCard, KI, GPS)</span>
+                            <span class="flex items-center gap-1.5 shrink-0">
+                                <span class="px-1.5 py-0.5 rounded-full bg-sky-950 border border-sky-400/30 text-[9px] font-mono text-sky-200">${(() => { const ef = getEmployeeFeatures(emp.id); const keys = ['guestTravelAi','smartSuggestions','shiftAiMerge','liveModeDetect','shuntingDetect','autoCarDetect','rosterImport','shiftPreCheck']; return keys.filter(k => ef[k]).length + '/' + keys.length + ' AN'; })()}</span>
+                                <span class="rt-chev text-sky-300">▾</span>
+                            </span>
+                        </summary>
+                        <div class="flex flex-wrap gap-1.5 pt-2">
                             ${(() => {
                                 const ef = getEmployeeFeatures(emp.id);
                                 const chip = (fk, lbl, activeCls) => `<button type="button" onclick="toggleEmployeeFeature('${escapeHtml(emp.id)}','${fk}')" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border transition ${ef[fk] ? activeCls : 'bg-slate-900/90 border-slate-600/80 text-slate-400 hover:border-sky-400'}">${lbl}: ${ef[fk] ? 'AN' : 'AUS'}</button>`;
@@ -46891,7 +47753,7 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                                 ].join('');
                             })()}
                         </div>
-                    </div>
+                    </details>
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-sky-400/15">
                         <span class="text-[10px] text-sky-200/80 truncate">${c.vlActive ? `💰 VL: <strong class="text-emerald-300 font-mono">${fmtNum(c.vlEmployer)} € AG</strong>${c.vlEmployee > 0 ? ` + ${fmtNum(c.vlEmployee)} € AN` : ''}/Mon.${c.vlProvider ? ` · ${escapeHtml(c.vlProvider)}` : ''}` : '💰 Vermögenswirksame Leistungen (VL): inaktiv'}</span>
                         <button type="button" onclick="openEditEmployeeModal('${escapeHtml(emp.id)}')" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950/75 hover:bg-emerald-900 border border-emerald-400/35 text-emerald-200 shrink-0">${c.vlActive ? '✏️ VL ändern' : '+ VL erfassen'}</button>
@@ -47013,6 +47875,7 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
             document.getElementById('emp-edit-email').value = '';
             document.getElementById('emp-edit-email').dataset.userEdited = '';
             document.getElementById('emp-edit-reset-email').value = '';
+            const msN = document.getElementById('emp-edit-mail-scanner-url'); if (msN) msN.value = '';
             const hcN = document.getElementById('emp-edit-home-city'); if (hcN) hcN.value = '';
             const hsN = document.getElementById('emp-edit-home-station'); if (hsN) hsN.value = '';
             document.getElementById('emp-edit-pass').value = generateSimpleTempPass();
@@ -47029,8 +47892,23 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
             const vlPr = document.getElementById('emp-edit-vl-provider'); if (vlPr) vlPr.value = '';
             const vlCn = document.getElementById('emp-edit-vl-contract'); if (vlCn) vlCn.value = '';
             toggleEmpVlModalFields(false);
+            const cfN = document.getElementById('emp-edit-cost-from'); if (cfN) cfN.value = '';
+            const cpN = document.getElementById('emp-edit-cost-paytype'); if (cpN) cpN.value = 'salary';
+            const cgN = document.getElementById('emp-edit-cost-gross'); if (cgN) cgN.value = '';
+            const chN = document.getElementById('emp-edit-cost-hourly'); if (chN) chN.value = '';
+            const cvN = document.getElementById('emp-edit-cost-veh'); if (cvN) cvN.value = '';
+            const cdN = document.getElementById('emp-edit-cost-details'); if (cdN) cdN.open = true;
+            toggleEmpModalCostPayType();
             document.getElementById('btn-emp-copy-invite-modal').classList.add('hidden');
             document.getElementById('employee-edit-modal').classList.remove('hidden');
+        }
+
+        function toggleEmpModalCostPayType() {
+            const pt = (document.getElementById('emp-edit-cost-paytype') || {}).value || 'salary';
+            const gw = document.getElementById('emp-edit-cost-gross-wrap');
+            const hw = document.getElementById('emp-edit-cost-hourly-wrap');
+            if (gw) gw.classList.toggle('hidden', pt === 'hourly');
+            if (hw) hw.classList.toggle('hidden', pt !== 'hourly');
         }
 
         function openEditEmployeeModal(empId) {
@@ -47043,6 +47921,7 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
             const emEl = document.getElementById('emp-edit-email');
             emEl.value = emp.email || ''; emEl.dataset.userEdited = '1';
             document.getElementById('emp-edit-reset-email').value = emp.resetEmail || '';
+            const msE = document.getElementById('emp-edit-mail-scanner-url'); if (msE) msE.value = emp.mailScannerUrl || '';
             const hcE = document.getElementById('emp-edit-home-city'); if (hcE) hcE.value = emp.homeCity || '';
             const hsE = document.getElementById('emp-edit-home-station'); if (hsE) hsE.value = emp.homeStation || '';
             document.getElementById('emp-edit-pass').value = getEmployeePassword(empId);
@@ -47070,6 +47949,14 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
             const vlPr = document.getElementById('emp-edit-vl-provider'); if (vlPr) vlPr.value = c.vlProvider || '';
             const vlCn = document.getElementById('emp-edit-vl-contract'); if (vlCn) vlCn.value = c.vlContractNo || '';
             toggleEmpVlModalFields(Boolean(c.vlActive));
+            const ecEdit = getEmployeeCostConfig(empId);
+            const cfE = document.getElementById('emp-edit-cost-from'); if (cfE) cfE.value = ecEdit.activeFromMonth || '';
+            const cpE = document.getElementById('emp-edit-cost-paytype'); if (cpE) cpE.value = ecEdit.payType || 'salary';
+            const cgE = document.getElementById('emp-edit-cost-gross'); if (cgE) cgE.value = ecEdit.grossMonthly ? String(ecEdit.grossMonthly) : '';
+            const chE = document.getElementById('emp-edit-cost-hourly'); if (chE) chE.value = ecEdit.hourlyWage ? String(ecEdit.hourlyWage) : '';
+            const cvE = document.getElementById('emp-edit-cost-veh'); if (cvE) cvE.value = ecEdit.vehicleMonthly ? String(ecEdit.vehicleMonthly) : '';
+            const cdE = document.getElementById('emp-edit-cost-details'); if (cdE) cdE.open = false;
+            toggleEmpModalCostPayType();
             document.getElementById('btn-emp-copy-invite-modal').classList.toggle('hidden', emp.id === 'emp_dario');
             document.getElementById('employee-edit-modal').classList.remove('hidden');
         }
@@ -47127,6 +48014,7 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                 id: empId, name,
                 role: (empId === 'emp_dario') ? 'chef' : 'employee',
                 email, resetEmail,
+                mailScannerUrl: String((document.getElementById('emp-edit-mail-scanner-url') || {}).value || '').trim(),
                 homeCity: homeCityVal,
                 homeStation: homeStationVal,
                 active: true,
@@ -47163,11 +48051,33 @@ Antworte NUR als JSON: {"canAutoApply": boolean, "action": string, "params": obj
                 initialHoursBalance: isNaN(bal) ? 0 : bal,
                 vlActive, vlEmployer, vlEmployee, vlProvider, vlContractNo
             };
+            // Kosten-Basiswerte direkt mit in employeeCosts sichern, damit der Mitarbeiter sofort sauber in "Ertrag" steht
+            if (!appState.employeeCosts || typeof appState.employeeCosts !== 'object') appState.employeeCosts = {};
+            const prevEc = getEmployeeCostConfig(empId);
+            const cFromVal = String((document.getElementById('emp-edit-cost-from') || {}).value || '').trim();
+            const cPayType = ((document.getElementById('emp-edit-cost-paytype') || {}).value === 'hourly') ? 'hourly' : 'salary';
+            const cGrossVal = Math.max(0, Number((document.getElementById('emp-edit-cost-gross') || {}).value) || 0);
+            const cHourlyVal = Math.max(0, Number((document.getElementById('emp-edit-cost-hourly') || {}).value) || 0);
+            const cVehVal = Math.max(0, Number((document.getElementById('emp-edit-cost-veh') || {}).value) || 0);
+            appState.employeeCosts[empId] = Object.assign({}, prevEc, {
+                enabled: true,
+                activeFromMonth: cFromVal,
+                payType: cPayType,
+                grossMonthly: cGrossVal,
+                hourlyWage: cHourlyVal,
+                vehicleMonthly: cVehVal
+            });
             appState.sectionUpdatedAt.employees = nowTs;
             appState.sectionUpdatedAt.employeeContracts = nowTs;
             syncRuntimeEmployeesObject(appState);
             refreshAllEmployeeSelects();
-            saveState(); renderEmployeeManager(); renderActivityTypesSettings(); renderAll(); closeEmployeeModal();
+            saveState();
+            renderEmployeeManager();
+            renderEmployeeCostSettings();
+            renderActivityTypesSettings();
+            if (typeof renderProfitabilityView === 'function') renderProfitabilityView();
+            renderAll();
+            closeEmployeeModal();
             showToast(isNew
                 ? `✅ „${name}“ angelegt! Jetzt kannst du ihm über „📲 Einladung“ seine Zugangsdaten schicken.`
                 : `✅ „${name}“ aktualisiert!`, 'success');

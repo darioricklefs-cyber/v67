@@ -871,6 +871,9 @@ public class GoogleDocScannerPlugin extends Plugin {
     private static volatile double bgCloudLastLng = Double.NaN;
     private static volatile float bgCloudLastSpeedKmh = -1f;
     private static volatile long bgLastHandledPingTs = 0L;
+    private static volatile long bgLastHandledShiftAlertTs = 0L;
+    private static final String SHIFT_ALERT_CHANNEL_ID = "red_railtime_shift_alerts_v1";
+    private static final int SHIFT_ALERT_NOTIF_ID_BASE = 44950;
     private static volatile int bgCloudLastHttpCode = 0;
     private static volatile long bgCloudLastOkTs = 0L;
 
@@ -1007,7 +1010,7 @@ public class GoogleDocScannerPlugin extends Plugin {
                     diag.put("permBg", dBg);
                     diag.put("batOk", dBat);
                     diag.put("bgSvc", bgServiceRunning);
-                    diag.put("ver", "2.27.0");
+                    diag.put("ver", "2.28.0");
                 } catch (Exception ignored) {}
 
                 org.json.JSONObject patchBody = new org.json.JSONObject();
@@ -1141,6 +1144,130 @@ public class GoogleDocScannerPlugin extends Plugin {
                 }
             } catch (Exception ignored) {}
         });
+    }
+
+    private static void ensureShiftAlertChannel(Context ctx) {
+        if (ctx == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        try {
+            android.app.NotificationManager nm = (android.app.NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            android.app.NotificationChannel ch = new android.app.NotificationChannel(
+                SHIFT_ALERT_CHANNEL_ID,
+                "RED RailTime Schicht-Zuweisungen",
+                android.app.NotificationManager.IMPORTANCE_HIGH
+            );
+            ch.setDescription("Pop-up- und Sperrbildschirm-Benachrichtigungen bei neu zugewiesenen Schichten");
+            ch.enableVibration(true);
+            ch.enableLights(true);
+            ch.setShowBadge(true);
+            ch.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
+            nm.createNotificationChannel(ch);
+        } catch (Exception ignored) {}
+    }
+
+    private static void showNativeShiftAlertNotification(Context ctx, String title, String body) {
+        if (ctx == null) return;
+        try {
+            Context appCtx = ctx.getApplicationContext();
+            if (Build.VERSION.SDK_INT >= 33) {
+                if (androidx.core.content.ContextCompat.checkSelfPermission(appCtx, android.Manifest.permission.POST_NOTIFICATIONS)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    return;
+                }
+            }
+            ensureShiftAlertChannel(appCtx);
+            Intent openIntent = new Intent(appCtx, MainActivity.class);
+            openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+            int piFlags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                ? (android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE)
+                : android.app.PendingIntent.FLAG_UPDATE_CURRENT;
+            android.app.PendingIntent pi = android.app.PendingIntent.getActivity(appCtx, 44951, openIntent, piFlags);
+
+            String safeTitle = (title != null && !title.trim().isEmpty()) ? title.trim() : "Neue Schicht zugewiesen";
+            String safeBody = (body != null && !body.trim().isEmpty()) ? body.trim() : "Dir wurde eine neue Schicht in RED RailTime zugewiesen.";
+
+            android.app.Notification.Builder b = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                ? new android.app.Notification.Builder(appCtx, SHIFT_ALERT_CHANNEL_ID)
+                : new android.app.Notification.Builder(appCtx);
+            b.setContentTitle(safeTitle)
+                .setContentText(safeBody)
+                .setStyle(new android.app.Notification.BigTextStyle().bigText(safeBody))
+                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setAutoCancel(true)
+                .setCategory(android.app.Notification.CATEGORY_MESSAGE)
+                .setVisibility(android.app.Notification.VISIBILITY_PUBLIC)
+                .setContentIntent(pi);
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+                b.setPriority(android.app.Notification.PRIORITY_HIGH);
+                b.setDefaults(android.app.Notification.DEFAULT_ALL);
+            }
+            android.app.NotificationManager nm = (android.app.NotificationManager) appCtx.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) {
+                int nid = SHIFT_ALERT_NOTIF_ID_BASE + (int) ((System.currentTimeMillis() / 1000L) % 40);
+                nm.notify(nid, b.build());
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private static void checkChefShiftAlertInStandby(Context ctx) {
+        if (ctx == null) return;
+        final Context appCtx = ctx.getApplicationContext();
+        bgPingCheckExecutor.execute(() -> {
+            try {
+                SharedPreferences sp = appCtx.getSharedPreferences(BG_CLOUD_PREFS, Context.MODE_PRIVATE);
+                String baseRoot = sp.getString("cloud_base_root", "");
+                String secret = sp.getString("cloud_secret", "");
+                String empId = sp.getString("emp_id", "");
+                SharedPreferences authSp = appCtx.getSharedPreferences(AUTH_PREFS_NAME, Context.MODE_PRIVATE);
+                if (baseRoot == null || baseRoot.trim().isEmpty()) {
+                    String csUrl = authSp.getString("cloud_url", "");
+                    if (csUrl != null && (csUrl.contains("firebaseio.com") || csUrl.contains("firebasedatabase.app"))) {
+                        String clean = csUrl.split("\\?")[0].replaceAll("/+$", "");
+                        baseRoot = clean.endsWith(".json") ? clean.substring(0, clean.lastIndexOf('/')) : clean;
+                        if (secret == null || secret.isEmpty()) secret = authSp.getString("cloud_secret", "");
+                    }
+                }
+                if (empId == null || empId.trim().isEmpty()) {
+                    empId = authSp.getString("session_id", "");
+                }
+                if (baseRoot == null || baseRoot.trim().isEmpty() || empId == null || empId.trim().isEmpty()) return;
+                String cleanRoot = baseRoot.trim().replaceAll("/+$", "");
+                if (!cleanRoot.contains("firebaseio.com") && !cleanRoot.contains("firebasedatabase.app")) return;
+
+                String encEmp = java.net.URLEncoder.encode(empId.trim(), "UTF-8");
+                String authSuffix = (secret != null && !secret.trim().isEmpty())
+                    ? ("?auth=" + java.net.URLEncoder.encode(secret.trim(), "UTF-8"))
+                    : "";
+                String alertUrl = cleanRoot + "/red_railtime_live/" + encEmp + "/shiftAlert.json" + authSuffix;
+                String raw = sendNativeGetRequest(alertUrl);
+                if (raw == null || raw.isEmpty() || "null".equals(raw)) return;
+                org.json.JSONObject obj = new org.json.JSONObject(raw);
+                long alertTs = obj.optLong("ts", 0L);
+                long savedTs = Math.max(bgLastHandledShiftAlertTs, sp.getLong("last_shift_alert_ts", 0L));
+                if (alertTs <= 0L || alertTs <= savedTs) return;
+                // Nur Benachrichtigungen der letzten 48 Stunden anzeigen
+                if (System.currentTimeMillis() - alertTs > 48L * 60L * 60L * 1000L) {
+                    bgLastHandledShiftAlertTs = alertTs;
+                    sp.edit().putLong("last_shift_alert_ts", alertTs).apply();
+                    return;
+                }
+                bgLastHandledShiftAlertTs = alertTs;
+                sp.edit().putLong("last_shift_alert_ts", alertTs).commit();
+                String title = obj.optString("title", "Neue Schicht zugewiesen");
+                String body = obj.optString("body", "Dir wurde eine neue Schicht zugewiesen.");
+                showNativeShiftAlertNotification(appCtx, title, body);
+            } catch (Exception ignored) {}
+        });
+    }
+
+    @PluginMethod
+    public void showShiftAssignedNotification(PluginCall call) {
+        String title = call.getString("title", "Neue Schicht zugewiesen");
+        String body = call.getString("body", "Dir wurde eine neue Schicht in RED RailTime zugewiesen.");
+        showNativeShiftAlertNotification(getContext(), title, body);
+        JSObject res = new JSObject();
+        res.put("shown", true);
+        call.resolve(res);
     }
 
     private static synchronized void enqueueNativeBgFix(Context ctx, double lat, double lng, float acc, float speed, long ts, String provider) {
@@ -1531,8 +1658,9 @@ public class GoogleDocScannerPlugin extends Plugin {
                         }
                     }
                 }
-                // Fallback-Ping-Prüfung (falls SSE kurz getrennt war)
+                // Fallback-Ping-Prüfung & Schicht-Zuweisungs-Benachrichtigungen prüfen
                 checkChefLocationPingInStandby(BgLocationService.this, BgLocationService.this);
+                checkChefShiftAlertInStandby(BgLocationService.this);
             } catch (Exception ignored) {}
         }
 
