@@ -587,7 +587,7 @@
                         <span id="login-shared-receipt-hint" class="hidden px-3 py-1 rounded-full bg-amber-950/85 border border-amber-400/50 text-[10px] font-bold text-amber-200">📥 Geteilte Rechnung/Beleg wartet – bitte kurz anmelden</span>
                         <span id="login-sync-status-hint" class="text-[10px] text-slate-400"></span>
                     </div>
-                    <div class="text-[11px] text-slate-500">RED Ricklefs Eisenbahn-Dienstleistungen GmbH · Varel · <span class="font-mono text-sky-400/80">v2.36.0</span></div>
+                    <div class="text-[11px] text-slate-500">RED Ricklefs Eisenbahn-Dienstleistungen GmbH · Varel · <span class="font-mono text-sky-400/80">v2.38.0</span></div>
                 </div>
             </div>
         </div>
@@ -1534,7 +1534,7 @@
             <div class="glass-panel rounded-2xl p-4 space-y-3 border border-sky-400/25">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h2 id="settings-main-heading" class="text-base font-extrabold text-white flex flex-wrap items-center gap-2">⚙️ Verwaltung &amp; Einstellungen <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-950/90 border border-sky-400/35 text-sky-300">App v2.36.0</span></h2>
+                        <h2 id="settings-main-heading" class="text-base font-extrabold text-white flex flex-wrap items-center gap-2">⚙️ Verwaltung &amp; Einstellungen <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-950/90 border border-sky-400/35 text-sky-300">App v2.38.0</span></h2>
                         <p id="settings-main-subtitle" class="text-[11px] text-sky-200/75">Aufgeräumt nach Bereichen – alle Funktionen sind optional ein- und ausschaltbar (auch einzeln pro Mitarbeiter).</p>
                     </div>
                     <div id="settings-chef-acc-btns" data-chef-only="1" class="flex gap-1.5">
@@ -4146,8 +4146,8 @@
             window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        const APP_VERSION = '2.36.0';
-        const APP_VERSION_CODE = 23600;
+        const APP_VERSION = '2.38.0';
+        const APP_VERSION_CODE = 23800;
         const STORAGE_KEY = 'red_railtime_state_v1';
         const LIVE_SHIFT_BACKUP_KEY = 'red_railtime_live_backup_v1';
         const SESSION_KEY = 'red_railtime_session_v1';
@@ -4157,7 +4157,7 @@
         const RIL100_STAND_LABEL = '30.11.2026';
 
         const DEFAULT_EMPLOYEES = {
-            emp_dario: { id: 'emp_dario', name: 'Dario Ricklefs', role: 'chef', email: 'info@ricklefs-eisenbahn.de', homeCity: '26655 Westerstede', homeStation: 'HOCH Westerstede-Ocholt', active: true, autoCarDetect: true, hasBahnCard100: false, updatedAt: 0 },
+            emp_dario: { id: 'emp_dario', name: 'Dario Ricklefs', role: 'chef', email: 'info@ricklefs-eisenbahn.de', mailScannerUrl: 'https://script.google.com/macros/s/AKfycbyJUvXC0vxnINJ2Qr0Bvim_eLY02xZ4u4eFRnX8oPEK-2z3VuTYTvRJv7kl_ixb4eYC/exec', homeCity: '26655 Westerstede', homeStation: 'HOCH Westerstede-Ocholt', active: true, autoCarDetect: true, hasBahnCard100: false, updatedAt: 0 },
             emp_gilbert: { id: 'emp_gilbert', name: 'Gilbert Kramer', role: 'employee', email: 'kramer@red-rail.de', homeCity: 'Fulda', homeStation: 'FFU Fulda', active: true, autoCarDetect: true, hasBahnCard100: true, updatedAt: 0 },
             emp_florian: { id: 'emp_florian', name: 'Florian Buchholz', role: 'employee', email: 'buchholz@red-rail.de', resetEmail: 'florian-buchholz@gmx.de', homeCity: '', homeStation: '', active: true, autoCarDetect: true, hasBahnCard100: false, updatedAt: 0 }
         };
@@ -23962,10 +23962,16 @@ ZWBS|Brest-Severny|Bf`;
             const tom = addDaysToIso(today, 1);
             const tUml = String(typedUmlauf || '').trim().toLowerCase();
             const tTrn = String(typedTrain || '').trim().toLowerCase();
+            const liveCustEl = document.getElementById('live-customer');
+            const selectedCust = liveCustEl ? String(liveCustEl.value || '').trim().toUpperCase() : '';
+            const delMap = (appState.deletedIds && appState.deletedIds.shifts) || {};
 
             const candidates = appState.shifts.filter(s => {
-                if (!s || s.employeeId !== empId || s.status !== 'geplant') return false;
-                return s.date === today || s.date === yest || s.date === tom;
+                if (!s || !s.id || delMap[s.id]) return false;
+                if (s.employeeId !== empId || s.status !== 'geplant') return false;
+                const endIso = (typeof getShiftEndDate === 'function') ? getShiftEndDate(s) : (s.endDate || s.date);
+                const coversToday = (s.date <= today && endIso >= today);
+                return coversToday || s.date === today || s.date === yest || s.date === tom;
             });
             if (!candidates.length) return null;
 
@@ -23979,14 +23985,14 @@ ZWBS|Brest-Severny|Bf`;
             let bestScore = Infinity;
             candidates.forEach(s => {
                 const sDt = toStartDateObj(s);
-                const diffMin = (now.getTime() - sDt.getTime()) / 60000; // positiv = später als geplant, negativ = früher als geplant
-                // Relevantes Fenster: bis 6 Std. vor geplantem Beginn oder bis 10 Std. nach geplantem Beginn
-                const inWindow = (diffMin >= -360 && diffMin <= 600);
-                const isTodayOnly = (s.date === today && candidates.filter(c => c.date === today).length === 1);
-                if (!inWindow && !isTodayOnly) return;
+                const diffMin = (now.getTime() - sDt.getTime()) / 60000;
+                const inWindow = (diffMin >= -720 && diffMin <= 960);
+                const isTodayShift = (s.date === today);
+                if (!inWindow && !isTodayShift) return;
 
                 let score = Math.abs(diffMin);
-                if (s.date === today) score -= 45;
+                if (isTodayShift) score -= 60;
+                if (selectedCust && String(s.customer || '').toUpperCase() === selectedCust) score -= 120;
                 if (tUml && s.umlauf && String(s.umlauf).trim().toLowerCase() === tUml) score -= 500;
                 if (tTrn && s.train && String(s.train).trim().toLowerCase().includes(tTrn)) score -= 400;
                 if (score < bestScore) {
@@ -23994,7 +24000,13 @@ ZWBS|Brest-Severny|Bf`;
                     best = s;
                 }
             });
-            return best;
+            if (best) return best;
+            const todayMatches = candidates.filter(s => s.date === today);
+            if (todayMatches.length) {
+                const custMatch = selectedCust ? todayMatches.find(s => String(s.customer || '').toUpperCase() === selectedCust) : null;
+                return custMatch || todayMatches[0];
+            }
+            return candidates[0] || null;
         }
 
         function classifyActivitySemanticBucket(act) {
@@ -32291,7 +32303,7 @@ out center tags;`;
             const pref = `${currentViewYear}-${String(currentViewMonth+1).padStart(2,'0')}`;
             const delMap = (appState && appState.deletedIds && appState.deletedIds.shifts) || {};
             if (!isChefRole()) {
-                return appState.shifts.filter(s => s && s.id && !delMap[s.id])
+                return (Array.isArray(appState && appState.shifts) ? appState.shifts : []).filter(s => s && s.id && !delMap[s.id])
                     .filter(s => s && s.date && s.date.startsWith(pref) && s.employeeId === currentUser.id)
                     .sort((a,b) => (a.date+a.start).localeCompare(b.date+b.start));
             }
@@ -33714,7 +33726,14 @@ out center tags;`;
                     retBanner.classList.add('hidden');
                 }
             }
-            document.getElementById('calendar-month-label').textContent = `${MONTH_NAMES[currentViewMonth]} ${currentViewYear}`;
+            if (typeof currentViewYear !== 'number' || isNaN(currentViewYear) || currentViewYear < 2000 || currentViewYear > 2100) {
+                currentViewYear = new Date().getFullYear();
+            }
+            if (typeof currentViewMonth !== 'number' || isNaN(currentViewMonth) || currentViewMonth < 0 || currentViewMonth > 11) {
+                currentViewMonth = new Date().getMonth();
+            }
+            const calLabelEl = document.getElementById('calendar-month-label');
+            if (calLabelEl) calLabelEl.textContent = `${MONTH_NAMES[currentViewMonth] || ''} ${currentViewYear}`;
             const shifts = getVisibleShifts();
             const calShifts = getCalendarVisibleShifts();
             const empFilter = isChefRole() ? (document.getElementById('employee-filter-select').value || 'emp_dario') : (currentUser ? currentUser.id : 'emp_dario');
@@ -33825,7 +33844,9 @@ out center tags;`;
                 </div>`;
             }
             const calGridEl = document.getElementById('calendar-grid');
-            calGridEl.innerHTML = g;
+            if (calGridEl) {
+                calGridEl.innerHTML = g || '<div class="col-span-8 text-center text-xs text-sky-300/75 py-6">Kalender wird geladen…</div>';
+            }
             if (!calGridEl.dataset.shiftDelegated) {
                 calGridEl.dataset.shiftDelegated = '1';
                 let tapState = null;
