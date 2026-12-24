@@ -5,20 +5,23 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
     steps:
       - name: Repository auschecken
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Node.js einrichten
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '20'
 
       - name: Java 17 einrichten
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -74,6 +77,7 @@ jobs:
               '<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
               '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />',
               '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+    '<uses-permission android:name="android.permission.VIBRATE" />',
               '<uses-permission android:name="android.permission.WAKE_LOCK" />',
               '<uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />',
               '<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
@@ -118,6 +122,10 @@ jobs:
                   android:enabled="true"
                   android:exported="false"
                   android:foregroundServiceType="location" />
+              <receiver
+                  android:name=".GoogleDocScannerPlugin$BgWakeupReceiver"
+                  android:enabled="true"
+                  android:exported="false" />
           </application>"""
               xml = xml.replace("</application>", svc_xml, 1)
 
@@ -228,7 +236,8 @@ jobs:
               g = f.read()
           deps = [
               "    implementation 'com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1'",
-              "    implementation 'com.google.mlkit:text-recognition:16.0.1'"
+              "    implementation 'com.google.mlkit:text-recognition:16.0.1'",
+              "    implementation 'com.google.android.gms:play-services-location:21.3.0'"
           ]
           for dep in deps:
               key = dep.split("'")[1].split(":")[1]
@@ -324,3 +333,38 @@ jobs:
         with:
           name: RED-RailTime-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Direkt-Download (GitHub Release) & In-App-Update-Hinweis veröffentlichen
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - << 'EOF' > /tmp/rt_ver.env
+          import json, re
+          with open("package.json", "r", encoding="utf-8") as f:
+              pkg = json.load(f)
+          ver = str(pkg.get("version", "2.57.1")).strip()
+          parts = [int(x) for x in re.findall(r"\d+", ver)[:3]]
+          while len(parts) < 3:
+              parts.append(0)
+          vcode = parts[0] * 10000 + parts[1] * 100 + parts[2]
+          print(f"RT_VER={ver}")
+          print(f"RT_VCODE={vcode}")
+          EOF
+          source /tmp/rt_ver.env
+          cp android/app/build/outputs/apk/debug/app-debug.apk "RED-RailTime-Update.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "RED-RailTime-v${RT_VER}.apk"
+          TAG="v${RT_VER}"
+          NOTES="Automatisches Android-Update für RED RailTime v${RT_VER} (versionCode ${RT_VCODE}). Einfach RED-RailTime-Update.apk auf dem Handy/Tablet antippen und auf Aktualisieren tippen – alle Daten bleiben erhalten."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "RED-RailTime-Update.apk" "RED-RailTime-v${RT_VER}.apk" --clobber
+          else
+            gh release create "$TAG" "RED-RailTime-Update.apk" "RED-RailTime-v${RT_VER}.apk" --title "RED RailTime v${RT_VER}" --notes "$NOTES" --latest
+          fi
+          DOWNLOAD_URL="https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/RED-RailTime-Update.apk"
+          RELEASE_URL="https://github.com/${GITHUB_REPOSITORY}/releases/latest"
+          SIZE_MB=$(python3 -c 'import os; print(round(os.path.getsize("RED-RailTime-Update.apk") / (1024*1024), 1))')
+          NOW_MS=$(python3 -c 'import time; print(int(time.time()*1000))')
+          JSON_BODY=$(python3 -c "import json; print(json.dumps({'version': '${RT_VER}', 'versionCode': int('${RT_VCODE}'), 'fileName': 'RED-RailTime-v${RT_VER}.apk', 'downloadUrl': '${DOWNLOAD_URL}', 'releaseUrl': '${RELEASE_URL}', 'sizeMb': float('${SIZE_MB}'), 'source': 'github', 'updatedAt': int('${NOW_MS}')}))")
+          curl -sS -X PUT -H "Content-Type: application/json" -d "$JSON_BODY" "https://red-rail-time-default-rtdb.europe-west1.firebasedatabase.app/red_railtime_live/_apk_latest.json" >/dev/null || true
+          echo "OK: 1-Klick-APK-Link bereit: ${DOWNLOAD_URL}"
+
