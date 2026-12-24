@@ -314,6 +314,21 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
+          GRADLE_FILE="android/app/build.gradle"
+          if [ -f "$GRADLE_FILE" ] && ! grep -q "play-services-location" "$GRADLE_FILE"; then
+            python3 - <<'PY'
+p = "android/app/build.gradle"
+with open(p, "r", encoding="utf-8") as f:
+    s = f.read()
+dep = '    implementation "com.google.android.gms:play-services-location:21.3.0"\n'
+if "dependencies {" in s:
+    s = s.replace("dependencies {\n", "dependencies {\n" + dep, 1)
+elif "dependencies{" in s:
+    s = s.replace("dependencies{\n", "dependencies{\n" + dep, 1)
+with open(p, "w", encoding="utf-8") as f:
+    f.write(s)
+PY
+          fi
           ./gradlew assembleDebug
 
       - name: Update-Signatur der fertigen APK verifizieren
@@ -342,7 +357,7 @@ jobs:
           import json, re
           with open("package.json", "r", encoding="utf-8") as f:
               pkg = json.load(f)
-          ver = str(pkg.get("version", "2.57.1")).strip()
+          ver = str(pkg.get("version", "2.57.2")).strip()
           parts = [int(x) for x in re.findall(r"\d+", ver)[:3]]
           while len(parts) < 3:
               parts.append(0)

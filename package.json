@@ -1,6 +1,6 @@
 {
   "name": "red-railtime",
-  "version": "2.57.1",
+  "version": "2.57.2",
   "description": "RED RailTime v159 – Fix: Gilberts E-Mail auf kramer@red-rail.de korrigiert + alle v158-Features (Abgerechnet nur Chef, 4 Kalender-Farben, Nachtschicht-Brücken in Einstellungen, v2.57.1 / versionCode 25701)",
   "private": true,
   "scripts": {
