@@ -134,6 +134,7 @@ jobs:
                       <action android:name="android.intent.action.BOOT_COMPLETED" />
                       <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                       <action android:name="de.ricklefs.railtime.ACTION_BG_DOZE_WAKEUP" />
+                      <action android:name="de.ricklefs.railtime.ACTION_FUSED_BG_LOCATION" />
                   </intent-filter>
               </receiver>
           </application>"""
@@ -367,7 +368,7 @@ PY
           import json, re
           with open("package.json", "r", encoding="utf-8") as f:
               pkg = json.load(f)
-          ver = str(pkg.get("version", "2.58.40")).strip()
+          ver = str(pkg.get("version", "2.58.45")).strip()
           parts = [int(x) for x in re.findall(r"\d+", ver)[:3]]
           while len(parts) < 3:
               parts.append(0)

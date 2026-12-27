@@ -505,30 +505,76 @@ public class GoogleDocScannerPlugin extends Plugin {
         call.resolve(res);
     }
 
+    private static int batOptPromptAttempts = 0;
+    private static int bgLocPromptAttempts = 0;
+
+    private void launchSettingsIntentSafe(Intent primary, Intent fallback1, Intent fallback2) {
+        final android.app.Activity act = getActivity();
+        final android.content.Context ctx = getContext();
+        Runnable task = () -> {
+            Intent[] candidates = new Intent[]{ primary, fallback1, fallback2 };
+            for (Intent cand : candidates) {
+                if (cand == null) continue;
+                try {
+                    if (act != null && !act.isFinishing()) {
+                        act.startActivity(cand);
+                        return;
+                    } else if (ctx != null) {
+                        cand.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        ctx.startActivity(cand);
+                        return;
+                    }
+                } catch (Throwable ignored) {}
+            }
+        };
+        if (act != null) {
+            act.runOnUiThread(task);
+        } else {
+            task.run();
+        }
+    }
+
     @PluginMethod
     public void requestIgnoreBatteryOptimization(PluginCall call) {
+        JSObject res = new JSObject();
         try {
             android.content.Context ctx = getContext();
+            boolean preferSettings = Boolean.TRUE.equals(call.getBoolean("preferSettings", false));
+            boolean ignored = true;
+            String openedMode = "already_ok";
             if (ctx != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
                 android.os.PowerManager pm = (android.os.PowerManager) ctx.getSystemService(android.content.Context.POWER_SERVICE);
-                if (pm != null && !pm.isIgnoringBatteryOptimizations(ctx.getPackageName())) {
-                    try {
-                        Intent i = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
-                        i.setData(Uri.parse("package:" + ctx.getPackageName()));
-                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                        ctx.startActivity(i);
-                    } catch (Exception fallbackEx) {
-                        Intent i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                        i.setData(Uri.parse("package:" + ctx.getPackageName()));
-                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                        ctx.startActivity(i);
+                ignored = (pm != null && pm.isIgnoringBatteryOptimizations(ctx.getPackageName()));
+                if (!ignored) {
+                    String pkgUri = "package:" + ctx.getPackageName();
+                    Intent directPrompt = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+                    directPrompt.setData(Uri.parse(pkgUri));
+
+                    Intent appDetails = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                    appDetails.setData(Uri.parse(pkgUri));
+
+                    Intent batList = new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+
+                    // Auf Samsung OneUI / Pixel / Xiaomi blockt Android einen wiederholten Direkt-Popup oft stillschweigend -> ab 2. Aufruf direkt App-Info öffnen!
+                    boolean useAppDetailsFirst = preferSettings || (batOptPromptAttempts >= 1);
+                    batOptPromptAttempts++;
+                    if (useAppDetailsFirst) {
+                        openedMode = "app_details";
+                        launchSettingsIntentSafe(appDetails, batList, directPrompt);
+                    } else {
+                        openedMode = "direct_dialog";
+                        launchSettingsIntentSafe(directPrompt, appDetails, batList);
                     }
                 }
             }
-            getBatteryOptimizationStatus(call);
+            res.put("batteryOptIgnored", ignored);
+            res.put("opened", !ignored);
+            res.put("mode", openedMode);
+            call.resolve(res);
         } catch (Exception e) {
-            JSObject res = new JSObject();
             res.put("batteryOptIgnored", false);
+            res.put("opened", false);
+            res.put("mode", "error");
             call.resolve(res);
         }
     }
@@ -538,8 +584,10 @@ public class GoogleDocScannerPlugin extends Plugin {
         JSObject res = new JSObject();
         try {
             android.content.Context ctx = getContext();
+            boolean preferSettings = Boolean.TRUE.equals(call.getBoolean("preferSettings", false));
             if (ctx == null) {
                 res.put("granted", false);
+                res.put("opened", false);
                 call.resolve(res);
                 return;
             }
@@ -554,30 +602,68 @@ public class GoogleDocScannerPlugin extends Plugin {
                 res.put("fine", fine);
                 res.put("background", bg);
                 res.put("granted", fine && bg);
-                if (fine && !bg && getActivity() != null) {
-                    androidx.core.app.ActivityCompat.requestPermissions(
-                        getActivity(),
-                        new String[]{ android.Manifest.permission.ACCESS_BACKGROUND_LOCATION },
-                        44802
-                    );
-                } else if (!fine && getActivity() != null) {
-                    androidx.core.app.ActivityCompat.requestPermissions(
-                        getActivity(),
-                        new String[]{
-                            android.Manifest.permission.ACCESS_FINE_LOCATION,
-                            android.Manifest.permission.ACCESS_COARSE_LOCATION
-                        },
-                        44801
-                    );
+                final android.app.Activity act = getActivity();
+                if (!fine) {
+                    if (preferSettings || bgLocPromptAttempts >= 2) {
+                        Intent appDetails = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                        appDetails.setData(Uri.parse("package:" + ctx.getPackageName()));
+                        launchSettingsIntentSafe(appDetails, null, null);
+                        res.put("opened", true);
+                        res.put("mode", "app_details");
+                    } else if (act != null) {
+                        bgLocPromptAttempts++;
+                        act.runOnUiThread(() -> {
+                            try {
+                                androidx.core.app.ActivityCompat.requestPermissions(
+                                    act,
+                                    new String[]{
+                                        android.Manifest.permission.ACCESS_FINE_LOCATION,
+                                        android.Manifest.permission.ACCESS_COARSE_LOCATION
+                                    },
+                                    44801
+                                );
+                            } catch (Throwable ignored) {}
+                        });
+                        res.put("opened", true);
+                        res.put("mode", "fine_dialog");
+                    }
+                } else if (!bg) {
+                    // Android 11+ ignoriert wiederholtes requestPermissions(ACCESS_BACKGROUND_LOCATION) stillschweigend -> direkt App-Info öffnen!
+                    if (preferSettings || bgLocPromptAttempts >= 1) {
+                        Intent appDetails = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                        appDetails.setData(Uri.parse("package:" + ctx.getPackageName()));
+                        launchSettingsIntentSafe(appDetails, null, null);
+                        res.put("opened", true);
+                        res.put("mode", "app_details");
+                    } else if (act != null) {
+                        bgLocPromptAttempts++;
+                        act.runOnUiThread(() -> {
+                            try {
+                                androidx.core.app.ActivityCompat.requestPermissions(
+                                    act,
+                                    new String[]{ android.Manifest.permission.ACCESS_BACKGROUND_LOCATION },
+                                    44802
+                                );
+                            } catch (Throwable ignored) {}
+                        });
+                        res.put("opened", true);
+                        res.put("mode", "bg_dialog");
+                    }
+                } else {
+                    res.put("opened", false);
+                    res.put("mode", "already_ok");
                 }
             } else {
                 res.put("fine", fine);
                 res.put("background", fine);
                 res.put("granted", fine);
+                res.put("opened", false);
+                res.put("mode", "already_ok");
             }
             call.resolve(res);
         } catch (Exception e) {
             res.put("granted", false);
+            res.put("opened", false);
             call.resolve(res);
         }
     }
@@ -704,8 +790,23 @@ public class GoogleDocScannerPlugin extends Plugin {
     private static final int MAX_BG_BUFFER = 600;
     private static volatile boolean bgServiceRunning = false;
     private static volatile String lastKnownStatusText = "Standort wird permanent erfasst";
+    private static volatile long lastJsBridgeDispatchMs = 0L;
+    private static volatile double lastJsDispatchLat = Double.NaN;
+    private static volatile double lastJsDispatchLng = Double.NaN;
+    private static final java.util.concurrent.ExecutorService bgWakeupExecutor = java.util.concurrent.Executors.newSingleThreadExecutor();
 
     public static void dispatchBgLocationFix(double lat, double lng, float acc, float speed, long ts, String provider) {
+        long nowMs = System.currentTimeMillis();
+        double moved = (!Double.isNaN(lastJsDispatchLat) && !Double.isNaN(lastJsDispatchLng))
+            ? bgHaversineMeters(lastJsDispatchLat, lastJsDispatchLng, lat, lng)
+            : 99999.0;
+        if ((nowMs - lastJsBridgeDispatchMs) < 3000L && moved < 25.0) {
+            return;
+        }
+        lastJsBridgeDispatchMs = nowMs;
+        lastJsDispatchLat = lat;
+        lastJsDispatchLng = lng;
+
         JSObject obj = new JSObject();
         obj.put("lat", lat);
         obj.put("lng", lng);
@@ -724,7 +825,7 @@ public class GoogleDocScannerPlugin extends Plugin {
         if (inst != null) {
             try {
                 inst.notifyListeners("bgLocationFix", obj);
-            } catch (Exception ignored) {}
+            } catch (Throwable ignored) {}
         }
     }
 
@@ -761,9 +862,16 @@ public class GoogleDocScannerPlugin extends Plugin {
             req.add("android.permission.POST_NOTIFICATIONS");
         }
         if (!req.isEmpty()) {
+            final String[] permsArr = req.toArray(new String[0]);
             try {
-                androidx.core.app.ActivityCompat.requestPermissions(act, req.toArray(new String[0]), 44805);
-            } catch (Exception ignored) {}
+                act.runOnUiThread(() -> {
+                    try {
+                        if (!act.isFinishing()) {
+                            androidx.core.app.ActivityCompat.requestPermissions(act, permsArr, 44805);
+                        }
+                    } catch (Throwable ignored) {}
+                });
+            } catch (Throwable ignored) {}
         }
     }
 
@@ -885,17 +993,118 @@ public class GoogleDocScannerPlugin extends Plugin {
     private static volatile int bgCloudLastHttpCode = 0;
     private static volatile long bgCloudLastOkTs = 0L;
 
+    private static final String ACTION_FUSED_BG_LOCATION = "de.ricklefs.railtime.ACTION_FUSED_BG_LOCATION";
+    private static final int BG_FUSED_PI_REQ_CODE = 49118;
+
     private static void saveBgCloudConfig(Context ctx, String cloudBaseRoot, String cloudSecret, String empId, String empName) {
         if (ctx == null) return;
         try {
             SharedPreferences sp = ctx.getApplicationContext().getSharedPreferences(BG_CLOUD_PREFS, Context.MODE_PRIVATE);
             SharedPreferences.Editor ed = sp.edit();
-            if (cloudBaseRoot != null) ed.putString("cloud_base_root", cloudBaseRoot.trim());
+            if (cloudBaseRoot != null && !cloudBaseRoot.trim().isEmpty()) ed.putString("cloud_base_root", cloudBaseRoot.trim());
             if (cloudSecret != null) ed.putString("cloud_secret", cloudSecret.trim());
-            if (empId != null) ed.putString("emp_id", empId.trim());
-            if (empName != null) ed.putString("emp_name", empName.trim());
-            ed.apply();
-        } catch (Exception ignored) {}
+            if (empId != null && !empId.trim().isEmpty()) {
+                ed.putString("emp_id", empId.trim());
+                ed.putBoolean("user_exited_cleanly", false);
+            }
+            if (empName != null && !empName.trim().isEmpty()) ed.putString("emp_name", empName.trim());
+            ed.commit();
+        } catch (Throwable ignored) {}
+    }
+
+    private static android.app.PendingIntent buildFusedBgPendingIntent(Context ctx, boolean noCreate) {
+        Context appCtx = ctx.getApplicationContext();
+        Intent intent = new Intent(appCtx, BgWakeupReceiver.class);
+        intent.setAction(ACTION_FUSED_BG_LOCATION);
+        int flags = noCreate ? android.app.PendingIntent.FLAG_NO_CREATE : android.app.PendingIntent.FLAG_UPDATE_CURRENT;
+        // FusedLocationProviderClient.requestLocationUpdates(..., PendingIntent) benötigt FLAG_MUTABLE ab Android 12!
+        if (Build.VERSION.SDK_INT >= 31) {
+            flags |= android.app.PendingIntent.FLAG_MUTABLE;
+        }
+        return android.app.PendingIntent.getBroadcast(appCtx, BG_FUSED_PI_REQ_CODE, intent, flags);
+    }
+
+    private static void registerFusedPendingIntentUpdates(Context ctx, long intervalMs) {
+        if (ctx == null) return;
+        try {
+            Context appCtx = ctx.getApplicationContext();
+            boolean hasFine = androidx.core.content.ContextCompat.checkSelfPermission(
+                appCtx, android.Manifest.permission.ACCESS_FINE_LOCATION
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            boolean hasCoarse = androidx.core.content.ContextCompat.checkSelfPermission(
+                appCtx, android.Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            if (!hasFine && !hasCoarse) return;
+            long iv = Math.max(15000L, Math.min(300000L, intervalMs));
+            com.google.android.gms.location.FusedLocationProviderClient client =
+                com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(appCtx);
+            com.google.android.gms.location.LocationRequest req =
+                new com.google.android.gms.location.LocationRequest.Builder(
+                    hasFine ? com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY
+                            : com.google.android.gms.location.Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+                    iv
+                )
+                .setMinUpdateIntervalMillis(Math.max(10000L, iv / 2L))
+                .setMaxUpdateDelayMillis(iv)
+                .setWaitForAccurateLocation(false)
+                .build();
+            android.app.PendingIntent pi = buildFusedBgPendingIntent(appCtx, false);
+            if (pi != null) {
+                client.requestLocationUpdates(req, pi);
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private static void unregisterFusedPendingIntentUpdates(Context ctx) {
+        if (ctx == null) return;
+        try {
+            Context appCtx = ctx.getApplicationContext();
+            android.app.PendingIntent pi = buildFusedBgPendingIntent(appCtx, true);
+            if (pi != null) {
+                com.google.android.gms.location.LocationServices
+                    .getFusedLocationProviderClient(appCtx)
+                    .removeLocationUpdates(pi);
+                pi.cancel();
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private static android.location.Location fetchFreshFusedLocationSync(Context ctx, long timeoutMs) {
+        if (ctx == null) return null;
+        try {
+            Context appCtx = ctx.getApplicationContext();
+            boolean hasFine = androidx.core.content.ContextCompat.checkSelfPermission(
+                appCtx, android.Manifest.permission.ACCESS_FINE_LOCATION
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            boolean hasCoarse = androidx.core.content.ContextCompat.checkSelfPermission(
+                appCtx, android.Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            if (!hasFine && !hasCoarse) return null;
+            com.google.android.gms.location.FusedLocationProviderClient client =
+                com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(appCtx);
+            com.google.android.gms.location.CurrentLocationRequest clr =
+                new com.google.android.gms.location.CurrentLocationRequest.Builder()
+                    .setPriority(hasFine ? com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY
+                                         : com.google.android.gms.location.Priority.PRIORITY_BALANCED_POWER_ACCURACY)
+                    .setMaxUpdateAgeMillis(30000L)
+                    .setDurationMillis(Math.max(3000L, timeoutMs))
+                    .build();
+            com.google.android.gms.tasks.CancellationTokenSource cts = new com.google.android.gms.tasks.CancellationTokenSource();
+            try {
+                android.location.Location loc = Tasks.await(
+                    client.getCurrentLocation(clr, cts.getToken()),
+                    Math.max(3500L, timeoutMs + 500L),
+                    java.util.concurrent.TimeUnit.MILLISECONDS
+                );
+                if (loc != null) return loc;
+            } catch (Throwable ignored) {
+                try { cts.cancel(); } catch (Throwable ignored2) {}
+            }
+            try {
+                return Tasks.await(client.getLastLocation(), 2500L, java.util.concurrent.TimeUnit.MILLISECONDS);
+            } catch (Throwable ignored) {}
+        } catch (Throwable ignored) {}
+        return null;
     }
 
     @PluginMethod
@@ -1031,7 +1240,7 @@ public class GoogleDocScannerPlugin extends Plugin {
                     diag.put("permBg", dBg);
                     diag.put("batOk", dBat);
                     diag.put("bgSvc", bgServiceRunning);
-                    diag.put("ver", "2.58.40");
+                    diag.put("ver", "2.58.45");
                 } catch (Exception ignored) {}
 
                 org.json.JSONObject patchBody = new org.json.JSONObject();
@@ -1061,9 +1270,9 @@ public class GoogleDocScannerPlugin extends Plugin {
                     bgCloudLastLng = lng;
                     bgCloudLastSpeedKmh = speedKmh;
                 }
-            } catch (Exception ignored) {
+            } catch (Throwable ignored) {
             } finally {
-                try { if (pushWl != null && pushWl.isHeld()) pushWl.release(); } catch (Exception ignored) {}
+                try { if (pushWl != null && pushWl.isHeld()) pushWl.release(); } catch (Throwable ignored) {}
             }
         });
     }
@@ -1461,6 +1670,7 @@ public class GoogleDocScannerPlugin extends Plugin {
             } catch (Exception ignored) {}
         }
         cancelBgDozeAlarm(ctx);
+        unregisterFusedPendingIntentUpdates(ctx);
         try {
             if (ctx != null) ctx.stopService(new Intent(ctx, BgLocationService.class));
         } catch (Throwable ignored) {}
@@ -1563,6 +1773,7 @@ public class GoogleDocScannerPlugin extends Plugin {
                 .commit();
         } catch (Exception ignored) {}
         cancelBgDozeAlarm(ctx);
+        unregisterFusedPendingIntentUpdates(ctx);
         bgServiceRunning = false;
         try {
             ctx.stopService(new Intent(ctx, BgLocationService.class));
@@ -1594,16 +1805,30 @@ public class GoogleDocScannerPlugin extends Plugin {
             Double d = call.getDouble("pingTs");
             if (d != null) pingTs = d.longValue();
         } catch (Exception ignored) {}
+        final long effPingTs = pingTs > 0L ? pingTs : System.currentTimeMillis();
         BgLocationService svc = activeBgService;
         if (svc != null) {
-            svc.respondToChefLocationPing(pingTs > 0L ? pingTs : System.currentTimeMillis());
+            svc.respondToChefLocationPing(effPingTs);
             JSObject res = new JSObject();
             res.put("triggered", true);
             call.resolve(res);
             return;
         }
+        final Context appCtx = getContext() != null ? getContext().getApplicationContext() : null;
+        if (appCtx != null) {
+            bgCloudExecutor.execute(() -> {
+                try {
+                    android.location.Location loc = fetchFreshFusedLocationSync(appCtx, 5500L);
+                    if (loc != null) {
+                        long nowT = System.currentTimeMillis();
+                        pushNativeStandbyLocationToCloud(appCtx, loc.getLatitude(), loc.getLongitude(), loc.getAccuracy(), loc.hasSpeed() ? loc.getSpeed() : 0f, nowT, "fused_imm", false, true, effPingTs);
+                        enqueueNativeBgFix(appCtx, loc.getLatitude(), loc.getLongitude(), loc.getAccuracy(), loc.hasSpeed() ? loc.getSpeed() : 0f, nowT, "fused_imm");
+                    }
+                } catch (Throwable ignored) {}
+            });
+        }
         JSObject res = new JSObject();
-        res.put("triggered", false);
+        res.put("triggered", appCtx != null);
         call.resolve(res);
     }
 
@@ -1669,70 +1894,87 @@ public class GoogleDocScannerPlugin extends Plugin {
             if (context == null) return;
             final Context appCtx = context.getApplicationContext();
             final PendingResult pendingResult = goAsync();
-            new Thread(() -> {
-                android.os.PowerManager.WakeLock tempWl = null;
-                try {
-                    SharedPreferences sp = appCtx.getSharedPreferences(BG_CLOUD_PREFS, Context.MODE_PRIVATE);
-                    if (sp.getBoolean("user_exited_cleanly", false) || sp.getBoolean("standby_disabled_by_admin", false)) {
-                        cancelBgDozeAlarm(appCtx);
-                        return;
-                    }
-                    int sec = sp.getInt("interval_sec", 30);
-                    long nextDelayMs = Math.max(35000L, Math.min(120000L, sec * 1000L));
-                    scheduleBgDozeAlarm(appCtx, nextDelayMs);
+            final Intent rxIntent = intent;
+            try {
+                bgWakeupExecutor.execute(() -> {
+                    android.os.PowerManager.WakeLock tempWl = null;
+                    try {
+                        SharedPreferences sp = appCtx.getSharedPreferences(BG_CLOUD_PREFS, Context.MODE_PRIVATE);
+                        if (sp.getBoolean("user_exited_cleanly", false) || sp.getBoolean("standby_disabled_by_admin", false)) {
+                            cancelBgDozeAlarm(appCtx);
+                            unregisterFusedPendingIntentUpdates(appCtx);
+                            return;
+                        }
+                        int sec = sp.getInt("interval_sec", 30);
+                        long nextDelayMs = Math.max(45000L, Math.min(120000L, sec * 1000L));
+                        scheduleBgDozeAlarm(appCtx, nextDelayMs);
 
-                    android.os.PowerManager pm = (android.os.PowerManager) appCtx.getSystemService(Context.POWER_SERVICE);
-                    if (pm != null) {
-                        tempWl = pm.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "REDRailTime::DozeWakeTick");
-                        tempWl.setReferenceCounted(false);
-                        tempWl.acquire(18000L);
-                    }
+                        android.os.PowerManager pm = (android.os.PowerManager) appCtx.getSystemService(Context.POWER_SERVICE);
+                        if (pm != null) {
+                            tempWl = pm.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "REDRailTime::DozeWakeTick");
+                            tempWl.setReferenceCounted(false);
+                            tempWl.acquire(10000L);
+                        }
 
-                    BgLocationService svc = activeBgService;
-                    if (svc != null && bgServiceRunning) {
-                        svc.runStandbyHeartbeatTick();
-                        // Kurz warten, damit laufender GPS-Fix & Cloud-Push vor Ende von goAsync() fertig werden!
-                        try { Thread.sleep(6500L); } catch (InterruptedException ignoredSleep) {}
-                    } else {
+                        // 1) Direkt von Google Play Services FusedLocationProviderClient per PendingIntent geweckt!
+                        // Strikte Laufzeit < 2s -> 100 % ANR-sicher (Android Broadcast-Limit: 10s)
+                        try {
+                            if (rxIntent != null && com.google.android.gms.location.LocationResult.hasResult(rxIntent)) {
+                                com.google.android.gms.location.LocationResult lr = com.google.android.gms.location.LocationResult.extractResult(rxIntent);
+                                android.location.Location fusedLoc = (lr != null) ? lr.getLastLocation() : null;
+                                if (fusedLoc != null) {
+                                    long nowT = System.currentTimeMillis();
+                                    long rawT = fusedLoc.getTime();
+                                    long ts = (rawT > 0L && Math.abs(nowT - rawT) <= 60000L) ? rawT : nowT;
+                                    pushNativeStandbyLocationToCloud(appCtx, fusedLoc.getLatitude(), fusedLoc.getLongitude(), fusedLoc.getAccuracy(), fusedLoc.hasSpeed() ? fusedLoc.getSpeed() : 0f, ts, "fused_bg", false, true, 0L);
+                                    enqueueNativeBgFix(appCtx, fusedLoc.getLatitude(), fusedLoc.getLongitude(), fusedLoc.getAccuracy(), fusedLoc.hasSpeed() ? fusedLoc.getSpeed() : 0f, ts, "fused_bg");
+                                    dispatchBgLocationFix(fusedLoc.getLatitude(), fusedLoc.getLongitude(), fusedLoc.getAccuracy(), fusedLoc.hasSpeed() ? fusedLoc.getSpeed() : 0f, ts, "fused_bg");
+                                    checkChefLocationPingInStandby(appCtx, activeBgService);
+                                    try { Thread.sleep(1500L); } catch (InterruptedException ignoredSleep) {}
+                                    return;
+                                }
+                            }
+                        } catch (Throwable ignored) {}
+
+                        // 2) Falls der laufende Foreground-Service aktiv ist -> nur kurz anstoßen (er hat eigenen WakeLock!)
+                        BgLocationService svc = activeBgService;
+                        if (svc != null && bgServiceRunning) {
+                            svc.runStandbyHeartbeatTick();
+                            try { Thread.sleep(1500L); } catch (InterruptedException ignoredSleep) {}
+                            return;
+                        }
+
+                        // 3) Nach Neustart/Doze ohne laufenden Service -> wenn erlaubt wiederbeleben + schnellen Fix (< 3,5s) holen!
                         boolean hasFine = androidx.core.content.ContextCompat.checkSelfPermission(
                             appCtx, android.Manifest.permission.ACCESS_FINE_LOCATION
                         ) == android.content.pm.PackageManager.PERMISSION_GRANTED;
                         boolean hasCoarse = androidx.core.content.ContextCompat.checkSelfPermission(
                             appCtx, android.Manifest.permission.ACCESS_COARSE_LOCATION
                         ) == android.content.pm.PackageManager.PERMISSION_GRANTED;
-                        if (hasFine || hasCoarse) {
+                        boolean hasBg = (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) || (androidx.core.content.ContextCompat.checkSelfPermission(
+                            appCtx, android.Manifest.permission.ACCESS_BACKGROUND_LOCATION
+                        ) == android.content.pm.PackageManager.PERMISSION_GRANTED);
+
+                        if (hasFine && hasBg) {
                             try {
-                                android.location.LocationManager lm = (android.location.LocationManager) appCtx.getSystemService(Context.LOCATION_SERVICE);
-                                if (lm != null) {
-                                    final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
-                                    final java.util.concurrent.atomic.AtomicReference<android.location.Location> freshRef = new java.util.concurrent.atomic.AtomicReference<>(null);
-                                    if (Build.VERSION.SDK_INT >= 30) {
-                                        java.util.List<String> provs = new java.util.ArrayList<>();
-                                        if (Build.VERSION.SDK_INT >= 31 && lm.hasProvider(android.location.LocationManager.FUSED_PROVIDER)) {
-                                            provs.add(android.location.LocationManager.FUSED_PROVIDER);
-                                        }
-                                        if (lm.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER)) {
-                                            provs.add(android.location.LocationManager.NETWORK_PROVIDER);
-                                        }
-                                        if (hasFine && lm.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER)) {
-                                            provs.add(android.location.LocationManager.GPS_PROVIDER);
-                                        }
-                                        for (String prov : provs) {
-                                            try {
-                                                android.os.CancellationSignal cs = new android.os.CancellationSignal();
-                                                lm.getCurrentLocation(prov, cs, androidx.core.content.ContextCompat.getMainExecutor(appCtx), loc -> {
-                                                    if (loc != null && freshRef.compareAndSet(null, loc)) {
-                                                        latch.countDown();
-                                                    }
-                                                });
-                                            } catch (Exception ignored2) {}
-                                        }
-                                        try { latch.await(7000L, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (InterruptedException ignored3) {}
-                                    }
-                                    android.location.Location chosen = freshRef.get();
-                                    String srcTag = "native_doze";
-                                    if (chosen == null) {
-                                        srcTag = "last_doze";
+                                Intent revSvc = new Intent(appCtx, BgLocationService.class);
+                                revSvc.putExtra("intervalSec", sec);
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                    appCtx.startForegroundService(revSvc);
+                                } else {
+                                    appCtx.startService(revSvc);
+                                }
+                            } catch (Throwable ignoredRevive) {}
+                        }
+                        if (hasFine || hasCoarse) {
+                            registerFusedPendingIntentUpdates(appCtx, Math.max(60000L, sec * 1000L));
+                            android.location.Location chosen = fetchFreshFusedLocationSync(appCtx, 3500L);
+                            String srcTag = "fused_doze";
+                            if (chosen == null) {
+                                srcTag = "last_doze";
+                                try {
+                                    android.location.LocationManager lm = (android.location.LocationManager) appCtx.getSystemService(Context.LOCATION_SERVICE);
+                                    if (lm != null) {
                                         String[] fbProvs = Build.VERSION.SDK_INT >= 31
                                             ? new String[]{android.location.LocationManager.FUSED_PROVIDER, android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.NETWORK_PROVIDER}
                                             : new String[]{android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.NETWORK_PROVIDER};
@@ -1740,28 +1982,29 @@ public class GoogleDocScannerPlugin extends Plugin {
                                             try {
                                                 android.location.Location cand = lm.getLastKnownLocation(p);
                                                 if (cand != null && (chosen == null || cand.getTime() > chosen.getTime())) chosen = cand;
-                                            } catch (Exception ignored2) {}
+                                            } catch (Throwable ignored2) {}
                                         }
                                     }
-                                    if (chosen != null) {
-                                        long t = System.currentTimeMillis();
-                                        pushNativeStandbyLocationToCloud(appCtx, chosen.getLatitude(), chosen.getLongitude(), chosen.getAccuracy(), chosen.hasSpeed() ? chosen.getSpeed() : 0f, t, srcTag, true, true, 0L);
-                                        enqueueNativeBgFix(appCtx, chosen.getLatitude(), chosen.getLongitude(), chosen.getAccuracy(), chosen.hasSpeed() ? chosen.getSpeed() : 0f, t, srcTag);
-                                    }
-                                }
-                            } catch (Exception ignored) {}
+                                } catch (Throwable ignoredLm) {}
+                            }
+                            if (chosen != null) {
+                                long t = System.currentTimeMillis();
+                                pushNativeStandbyLocationToCloud(appCtx, chosen.getLatitude(), chosen.getLongitude(), chosen.getAccuracy(), chosen.hasSpeed() ? chosen.getSpeed() : 0f, t, srcTag, true, true, 0L);
+                                enqueueNativeBgFix(appCtx, chosen.getLatitude(), chosen.getLongitude(), chosen.getAccuracy(), chosen.hasSpeed() ? chosen.getSpeed() : 0f, t, srcTag);
+                            }
                         }
                         checkChefLocationPingInStandby(appCtx, null);
                         checkChefShiftAlertInStandby(appCtx);
-                        // Warten bis der HTTPS-Upload im Executor durch ist
-                        try { Thread.sleep(3500L); } catch (InterruptedException ignoredSleep) {}
+                        try { Thread.sleep(1800L); } catch (InterruptedException ignoredSleep) {}
+                    } catch (Throwable ignored) {
+                    } finally {
+                        try { if (tempWl != null && tempWl.isHeld()) tempWl.release(); } catch (Throwable ignored) {}
+                        try { pendingResult.finish(); } catch (Throwable ignored) {}
                     }
-                } catch (Throwable ignored) {
-                } finally {
-                    try { if (tempWl != null && tempWl.isHeld()) tempWl.release(); } catch (Exception ignored) {}
-                    try { pendingResult.finish(); } catch (Exception ignored) {}
-                }
-            }, "REDRailTime-DozeWake").start();
+                });
+            } catch (Throwable outerErr) {
+                try { pendingResult.finish(); } catch (Throwable ignored) {}
+            }
         }
     }
 
@@ -1983,7 +2226,10 @@ public class GoogleDocScannerPlugin extends Plugin {
         private static final String CHANNEL_ID = "red_railtime_bg_gps_v2";
         private static final int NOTIF_ID = 49100;
         private android.location.LocationManager locMgr;
-        // Native Android LocationManager (inkl. Android 12+ FUSED_PROVIDER – 100 % ohne Play-Services-Compile-Abhängigkeit)
+        // Dual-Engine: Google Play Services FusedLocationProviderClient + PendingIntent UND nativer Android LocationManager!
+        private com.google.android.gms.location.FusedLocationProviderClient fusedClient;
+        private com.google.android.gms.location.LocationCallback fusedCallback;
+        private android.os.HandlerThread fusedLocThread;
         private android.os.PowerManager.WakeLock wakeLock;
         private long minTimeMs = 15000L;
         private final android.os.Handler heartbeatHandler = new android.os.Handler(android.os.Looper.getMainLooper());
@@ -2213,8 +2459,9 @@ public class GoogleDocScannerPlugin extends Plugin {
             try {
                 acquireWakeLock();
                 long now = System.currentTimeMillis();
-                long hbIv = Math.max(minTimeMs, 30000L);
-                if (now - lastFixReceivedMs >= hbIv) {
+                long hbIv = Math.max(minTimeMs, 25000L);
+                boolean needsFreshPush = (now - bgCloudLastOkTs >= hbIv) || (now - lastFixReceivedMs >= hbIv);
+                if (needsFreshPush) {
                     boolean hasFine = androidx.core.content.ContextCompat.checkSelfPermission(
                         BgLocationService.this, android.Manifest.permission.ACCESS_FINE_LOCATION
                     ) == android.content.pm.PackageManager.PERMISSION_GRANTED;
@@ -2222,8 +2469,27 @@ public class GoogleDocScannerPlugin extends Plugin {
                         BgLocationService.this, android.Manifest.permission.ACCESS_COARSE_LOCATION
                     ) == android.content.pm.PackageManager.PERMISSION_GRANTED;
                     if (hasFine || hasCoarse) {
-                        // Erst frischen Fix über FUSED + NETWORK/GPS anfordern; Cache-Fallback NUR nach 5s falls nichts ankam (verhindert Throttle-Drop!)
                         final java.util.concurrent.atomic.AtomicBoolean freshArrived = new java.util.concurrent.atomic.AtomicBoolean(false);
+                        // 1) Google Play Services FusedLocationProviderClient (funktioniert auch in Gebäuden, Tasche & Doze!)
+                        try {
+                            if (fusedClient == null) {
+                                fusedClient = com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(BgLocationService.this);
+                            }
+                            com.google.android.gms.location.CurrentLocationRequest clr =
+                                new com.google.android.gms.location.CurrentLocationRequest.Builder()
+                                    .setPriority(hasFine ? com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY
+                                                         : com.google.android.gms.location.Priority.PRIORITY_BALANCED_POWER_ACCURACY)
+                                    .setMaxUpdateAgeMillis(25000L)
+                                    .setDurationMillis(4500L)
+                                    .build();
+                            fusedClient.getCurrentLocation(clr, null).addOnSuccessListener(loc -> {
+                                if (loc != null && freshArrived.compareAndSet(false, true)) {
+                                    onLocationChanged(loc);
+                                }
+                            });
+                        } catch (Throwable ignoredFused) {}
+
+                        // 2) Parallel nativer Android LocationManager (FUSED + NETWORK + GPS)
                         if (Build.VERSION.SDK_INT >= 30 && locMgr != null) {
                             java.util.List<String> provs = new java.util.ArrayList<>();
                             if (Build.VERSION.SDK_INT >= 31 && locMgr.hasProvider(android.location.LocationManager.FUSED_PROVIDER)) {
@@ -2242,9 +2508,11 @@ public class GoogleDocScannerPlugin extends Plugin {
                                             onLocationChanged(loc);
                                         }
                                     });
-                                } catch (Exception ignored) {}
+                                } catch (Throwable ignored) {}
                             }
                         }
+
+                        // 3) Zuverlässiger Standby-Heartbeat-Fallback: nach 4,5 s ungedrosselt melden, damit Handy online sichtbar bleibt!
                         heartbeatHandler.postDelayed(() -> {
                             if (!freshArrived.get() && bgServiceRunning) {
                                 android.location.Location best = getBestLastKnownLocation();
@@ -2257,18 +2525,39 @@ public class GoogleDocScannerPlugin extends Plugin {
                                         best.hasSpeed() ? best.getSpeed() : 0f,
                                         System.currentTimeMillis(),
                                         best.getProvider(),
-                                        true
+                                        true,
+                                        true,
+                                        0L
                                     );
+                                } else if (fusedClient != null) {
+                                    try {
+                                        fusedClient.getLastLocation().addOnSuccessListener(fl -> {
+                                            if (fl != null) {
+                                                pushNativeStandbyLocationToCloud(
+                                                    BgLocationService.this,
+                                                    fl.getLatitude(),
+                                                    fl.getLongitude(),
+                                                    fl.getAccuracy(),
+                                                    fl.hasSpeed() ? fl.getSpeed() : 0f,
+                                                    System.currentTimeMillis(),
+                                                    "fused_last",
+                                                    true,
+                                                    true,
+                                                    0L
+                                                );
+                                            }
+                                        });
+                                    } catch (Throwable ignoredLast) {}
                                 }
                             }
-                        }, 5000L);
+                        }, 4500L);
                     }
                 }
                 // Doze-Wecker nachstellen & Chef-Abruf / Schicht-Benachrichtigungen prüfen
                 scheduleBgDozeAlarm(BgLocationService.this, Math.max(45000L, minTimeMs * 2L));
                 checkChefLocationPingInStandby(BgLocationService.this, BgLocationService.this);
                 checkChefShiftAlertInStandby(BgLocationService.this);
-            } catch (Exception ignored) {}
+            } catch (Throwable ignored) {}
         }
 
         private final Runnable heartbeatRunnable = new Runnable() {
@@ -2312,6 +2601,29 @@ public class GoogleDocScannerPlugin extends Plugin {
                             pingTs
                         );
                     }
+
+                    // 1b) Parallel Google Play Services FusedLocationProviderClient (schnellster Indoor-/Standby-Fix!)
+                    try {
+                        if (fusedClient == null) {
+                            fusedClient = com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(BgLocationService.this);
+                        }
+                        com.google.android.gms.location.CurrentLocationRequest clr =
+                            new com.google.android.gms.location.CurrentLocationRequest.Builder()
+                                .setPriority(hasFine ? com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY
+                                                     : com.google.android.gms.location.Priority.PRIORITY_BALANCED_POWER_ACCURACY)
+                                .setMaxUpdateAgeMillis(15000L)
+                                .setDurationMillis(6000L)
+                                .build();
+                        fusedClient.getCurrentLocation(clr, null).addOnSuccessListener(loc -> {
+                            if (loc != null) {
+                                long fixT = System.currentTimeMillis();
+                                lastFixReceivedMs = fixT;
+                                pushNativeStandbyLocationToCloud(BgLocationService.this, loc.getLatitude(), loc.getLongitude(), loc.getAccuracy(), loc.hasSpeed() ? loc.getSpeed() : 0f, fixT, "fused_ping", false, true, pingTs);
+                                enqueueNativeBgFix(BgLocationService.this, loc.getLatitude(), loc.getLongitude(), loc.getAccuracy(), loc.hasSpeed() ? loc.getSpeed() : 0f, fixT, "fused_ping");
+                                dispatchBgLocationFix(loc.getLatitude(), loc.getLongitude(), loc.getAccuracy(), loc.hasSpeed() ? loc.getSpeed() : 0f, fixT, "fused_ping");
+                            }
+                        });
+                    } catch (Throwable ignoredFusedPing) {}
 
                     // 2) Parallel frischen Fix von FUSED (Android 12+), GPS UND NETWORK anfordern (klappt auch drinnen/im Zug!)
                     if (Build.VERSION.SDK_INT >= 30) {
@@ -2419,13 +2731,13 @@ public class GoogleDocScannerPlugin extends Plugin {
             startNativePingSseListener();
             startNativeShiftAlertSseListener();
             scheduleBgDozeAlarm(this, Math.max(45000L, minTimeMs * 2L));
-            if (bgCloudLastOkTs == 0L) {
+            if (bgCloudLastOkTs == 0L || (System.currentTimeMillis() - bgCloudLastOkTs) > 20000L) {
                 try {
                     android.location.Location initLoc = getBestLastKnownLocation();
                     if (initLoc != null) {
                         pushNativeStandbyLocationToCloud(this, initLoc.getLatitude(), initLoc.getLongitude(), initLoc.getAccuracy(), initLoc.hasSpeed() ? initLoc.getSpeed() : 0f, System.currentTimeMillis(), initLoc.getProvider(), false, true, 0L);
                     }
-                } catch (Exception ignored) {}
+                } catch (Throwable ignored) {}
             }
             heartbeatHandler.removeCallbacks(heartbeatRunnable);
             heartbeatHandler.postDelayed(heartbeatRunnable, 15000L);
@@ -2437,13 +2749,24 @@ public class GoogleDocScannerPlugin extends Plugin {
             return START_STICKY;
         }
 
+        private volatile long lastNotifNotifyMs = 0L;
+        private volatile String lastNotifSentText = "";
+
         public void updateNotificationText(String text) {
             try {
+                String safe = (text != null) ? text.trim() : "";
+                long now = System.currentTimeMillis();
+                if (safe.equals(lastNotifSentText) && (now - lastNotifNotifyMs) < 30000L) return;
+                if ((now - lastNotifNotifyMs) < 12000L && lastNotifSentText.length() > 0 && safe.startsWith(lastNotifSentText.replaceAll("\\s*·\\s*\\d{2}:\\d{2}$", ""))) {
+                    return;
+                }
                 android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
                 if (nm != null) {
-                    nm.notify(NOTIF_ID, buildNotification(text));
+                    nm.notify(NOTIF_ID, buildNotification(safe));
+                    lastNotifSentText = safe;
+                    lastNotifNotifyMs = now;
                 }
-            } catch (Exception ignored) {}
+            } catch (Throwable ignored) {}
         }
 
         private void createNotificationChannel() {
@@ -2522,50 +2845,94 @@ public class GoogleDocScannerPlugin extends Plugin {
                 ) == android.content.pm.PackageManager.PERMISSION_GRANTED;
                 if (!hasFine && !hasCoarse) return;
 
-                // Nativer Android-Standortdienst (FUSED_PROVIDER ab Android 12 + GPS + NETWORK + PASSIVE)
-
-                android.location.Location bestInit = null;
-                if (Build.VERSION.SDK_INT >= 31) {
-                    try {
-                        if (locMgr.hasProvider(android.location.LocationManager.FUSED_PROVIDER)) {
-                            locMgr.requestLocationUpdates(android.location.LocationManager.FUSED_PROVIDER, minTimeMs, 0f, this, android.os.Looper.getMainLooper());
-                            android.location.Location fl = locMgr.getLastKnownLocation(android.location.LocationManager.FUSED_PROVIDER);
-                            if (fl != null && (bestInit == null || fl.getTime() > bestInit.getTime())) bestInit = fl;
+                // 1) Google Play Services FusedLocationProviderClient (Callback auf eigenem HandlerThread + PendingIntent für Deep-Doze!)
+                boolean fusedStarted = false;
+                try {
+                    if (fusedClient == null) {
+                        fusedClient = com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(this);
+                    }
+                    if (fusedCallback != null) {
+                        try { fusedClient.removeLocationUpdates(fusedCallback); } catch (Throwable ignoredRm) {}
+                    }
+                    if (fusedLocThread == null || !fusedLocThread.isAlive()) {
+                        fusedLocThread = new android.os.HandlerThread("REDRailTime-FusedLoc");
+                        fusedLocThread.start();
+                    }
+                    com.google.android.gms.location.LocationRequest fusedReq =
+                        new com.google.android.gms.location.LocationRequest.Builder(
+                            hasFine ? com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY
+                                    : com.google.android.gms.location.Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+                            minTimeMs
+                        )
+                        .setMinUpdateIntervalMillis(Math.max(8000L, minTimeMs / 2L))
+                        .setMaxUpdateDelayMillis(minTimeMs)
+                        .setWaitForAccurateLocation(false)
+                        .build();
+                    fusedCallback = new com.google.android.gms.location.LocationCallback() {
+                        @Override
+                        public void onLocationResult(com.google.android.gms.location.LocationResult res) {
+                            if (res == null) return;
+                            android.location.Location fl = res.getLastLocation();
+                            if (fl != null) {
+                                onLocationChanged(fl);
+                            }
                         }
-                    } catch (Exception ignored) {}
-                }
-                if (hasFine && locMgr.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER)) {
-                    // minDistM = 0f: auch bei Halt vor Signalen/Bahnhöfen im Standby regelmäßige Updates
-                    locMgr.requestLocationUpdates(android.location.LocationManager.GPS_PROVIDER, minTimeMs, 0f, this, android.os.Looper.getMainLooper());
-                    try {
-                        android.location.Location gl = locMgr.getLastKnownLocation(android.location.LocationManager.GPS_PROVIDER);
-                        if (gl != null && (bestInit == null || gl.getTime() > bestInit.getTime())) bestInit = gl;
-                    } catch (Exception ignored) {}
-                }
-                if (locMgr.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER)) {
-                    locMgr.requestLocationUpdates(android.location.LocationManager.NETWORK_PROVIDER, Math.max(minTimeMs, 25000L), 0f, this, android.os.Looper.getMainLooper());
-                    try {
-                        android.location.Location nl = locMgr.getLastKnownLocation(android.location.LocationManager.NETWORK_PROVIDER);
-                        if (nl != null && (bestInit == null || nl.getTime() > bestInit.getTime())) bestInit = nl;
-                    } catch (Exception ignored) {}
+                    };
+                    fusedClient.requestLocationUpdates(fusedReq, fusedCallback, fusedLocThread.getLooper());
+                    // Ruhiger Deep-Doze-Wächter (>= 60 s): kein Callback-Gewitter bei laufendem Service, aber sicheres Aufwachen im Tiefschlaf
+                    registerFusedPendingIntentUpdates(this, Math.max(minTimeMs * 2L, 60000L));
+                    fusedClient.getLastLocation().addOnSuccessListener(fl -> {
+                        if (fl != null && bgCloudLastOkTs == 0L) {
+                            onLocationChanged(fl);
+                        }
+                    });
+                    fusedStarted = true;
+                } catch (Throwable ignoredFusedStart) {}
+
+                // 2) Nativer Android-Standortdienst: wenn Fused aktiv läuft nur stromsparender PASSIVE_PROVIDER (60 FPS, kein Doppel-Spam);
+                //    nur falls Google Play Services nicht verfügbar sind als vollwertiger Fallback!
+                android.location.Location bestInit = getBestLastKnownLocation();
+                if (!fusedStarted) {
+                    if (Build.VERSION.SDK_INT >= 31) {
+                        try {
+                            if (locMgr.hasProvider(android.location.LocationManager.FUSED_PROVIDER)) {
+                                locMgr.requestLocationUpdates(android.location.LocationManager.FUSED_PROVIDER, minTimeMs, 0f, this, android.os.Looper.getMainLooper());
+                            }
+                        } catch (Throwable ignored) {}
+                    }
+                    if (hasFine && locMgr.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER)) {
+                        try {
+                            locMgr.requestLocationUpdates(android.location.LocationManager.GPS_PROVIDER, minTimeMs, 0f, this, android.os.Looper.getMainLooper());
+                        } catch (Throwable ignored) {}
+                    }
+                    if (locMgr.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER)) {
+                        try {
+                            locMgr.requestLocationUpdates(android.location.LocationManager.NETWORK_PROVIDER, Math.max(minTimeMs, 25000L), 0f, this, android.os.Looper.getMainLooper());
+                        } catch (Throwable ignored) {}
+                    }
                 }
                 if (hasFine && locMgr.isProviderEnabled(android.location.LocationManager.PASSIVE_PROVIDER)) {
-                    locMgr.requestLocationUpdates(android.location.LocationManager.PASSIVE_PROVIDER, Math.max(minTimeMs, 20000L), 25f, this, android.os.Looper.getMainLooper());
+                    try {
+                        locMgr.requestLocationUpdates(android.location.LocationManager.PASSIVE_PROVIDER, Math.max(minTimeMs, 30000L), 35f, this, android.os.Looper.getMainLooper());
+                    } catch (Throwable ignored) {}
                 }
                 if (bestInit != null) {
                     onLocationChanged(bestInit);
                     // Nach initialem Cache-Fix sofortigen frischen Live-Fix nicht blockieren
                     bgCloudLastPushTs = 0L;
                 }
-            } catch (Exception ignored) {}
+            } catch (Throwable ignored) {}
         }
 
         @Override
         public void onLocationChanged(android.location.Location loc) {
             if (loc == null) return;
             try {
-            long ts = loc.getTime() > 0 ? loc.getTime() : System.currentTimeMillis();
-            lastFixReceivedMs = System.currentTimeMillis();
+            long nowMs = System.currentTimeMillis();
+            long rawFixTs = loc.getTime();
+            // Wenn das Handy im Standby ruhig liegt, liefert Android oft eine validierte Position mit älterem Fix-Zeitstempel -> frische Empfangszeit nutzen!
+            long ts = (rawFixTs > 0L && Math.abs(nowMs - rawFixTs) <= 60000L) ? rawFixTs : nowMs;
+            lastFixReceivedMs = nowMs;
             pushNativeStandbyLocationToCloud(
                 this,
                 loc.getLatitude(),
@@ -2628,6 +2995,8 @@ public class GoogleDocScannerPlugin extends Plugin {
             try { if (bgScheduler != null) { bgScheduler.shutdownNow(); bgScheduler = null; } } catch (Exception ignored) {}
             try { heartbeatHandler.removeCallbacks(heartbeatRunnable); } catch (Exception ignored) {}
 
+            try { if (fusedClient != null && fusedCallback != null) fusedClient.removeLocationUpdates(fusedCallback); } catch (Throwable ignored) {}
+            try { if (fusedLocThread != null) { fusedLocThread.quitSafely(); fusedLocThread = null; } } catch (Throwable ignored) {}
             try { if (locMgr != null) locMgr.removeUpdates(this); } catch (Throwable ignored) {}
             try { if (wakeLock != null && wakeLock.isHeld()) wakeLock.release(); } catch (Throwable ignored) {}
             try { stopForeground(true); } catch (Throwable ignored) {}

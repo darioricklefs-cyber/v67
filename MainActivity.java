@@ -37,6 +37,12 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void handleIncomingShareIntent(Intent intent) {
+        try {
+            handleIncomingShareIntentInternal(intent);
+        } catch (Throwable ignored) {}
+    }
+
+    private void handleIncomingShareIntentInternal(Intent intent) {
         if (intent == null || intent.getBooleanExtra("rt_share_consumed", false)) return;
         String action = intent.getAction();
         if (!Intent.ACTION_SEND.equals(action) && !Intent.ACTION_SEND_MULTIPLE.equals(action)) return;
