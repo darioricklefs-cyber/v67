@@ -1240,7 +1240,7 @@ public class GoogleDocScannerPlugin extends Plugin {
                     diag.put("permBg", dBg);
                     diag.put("batOk", dBat);
                     diag.put("bgSvc", bgServiceRunning);
-                    diag.put("ver", "2.58.45");
+                    diag.put("ver", "2.58.46");
                 } catch (Exception ignored) {}
 
                 org.json.JSONObject patchBody = new org.json.JSONObject();
